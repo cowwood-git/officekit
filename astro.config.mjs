@@ -1,5 +1,7 @@
 // @ts-check
 
+import { createReadStream, existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { createLastmod } from './scripts/sitemap-lastmod.mjs';
@@ -25,6 +27,27 @@ function dropUnusedOrtWasm() {
           delete bundle[file];
         }
       }
+    },
+  };
+}
+
+/**
+ * 글씨 공부 실험(/lab/handwriting/)의 손글씨 글꼴. 재배포 조건이 글꼴마다 달라 저장소·배포본에
+ * 넣지 않고, git에서 뺀 `lab-fonts/` 폴더를 개발 서버에서만 `/lab-fonts/`로 내어 준다.
+ */
+function serveLabFonts() {
+  return {
+    name: 'officekit:lab-fonts',
+    apply: /** @type {const} */ ('serve'),
+    /** @param {import('vite').ViteDevServer} server */
+    configureServer(server) {
+      server.middlewares.use('/lab-fonts', (req, res, next) => {
+        const name = basename(decodeURIComponent((req.url ?? '').split('?')[0] ?? ''));
+        const file = join(process.cwd(), 'lab-fonts', name);
+        if (!name || !existsSync(file)) return next();
+        res.setHeader('Content-Type', name.endsWith('.otf') ? 'font/otf' : 'font/ttf');
+        createReadStream(file).pipe(res);
+      });
     },
   };
 }
@@ -57,7 +80,7 @@ export default defineConfig({
   vite: {
     // PDF 압축 워커가 mupdf(top-level await·wasm)를 불러오므로 ES 모듈 워커로 묶는다.
     worker: { format: 'es', plugins: () => [dropUnusedOrtWasm()] },
-    plugins: [dropUnusedOrtWasm()],
+    plugins: [dropUnusedOrtWasm(), serveLabFonts()],
     // 미리 묶으면 mupdf 가 wasm 파일 위치(import.meta.url)를 잃는다.
     optimizeDeps: { exclude: ['mupdf', 'onnxruntime-web'] },
   },
