@@ -45,7 +45,8 @@ function serveLabFonts() {
         const name = basename(decodeURIComponent((req.url ?? '').split('?')[0] ?? ''));
         const file = join(process.cwd(), 'lab-fonts', name);
         if (!name || !existsSync(file)) return next();
-        res.setHeader('Content-Type', name.endsWith('.otf') ? 'font/otf' : 'font/ttf');
+        const ext = name.split('.').pop() ?? 'ttf';
+        res.setHeader('Content-Type', `font/${ext}`);
         createReadStream(file).pipe(res);
       });
     },

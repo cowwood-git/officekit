@@ -19,9 +19,11 @@ export function getStaticPaths() {
   <body>
     <div class="controls">
       <label>학년 <select id="hw-grade"></select></label>
-      <button type="button" id="hw-prev" aria-label="이전 장">◀</button>
-      <label>장 <select id="hw-page"></select></label>
-      <button type="button" id="hw-next" aria-label="다음 장">▶</button>
+      <label title="고른 날이 속한 주의 월요일부터 1주가 시작됩니다">시작 주 <input type="date" id="hw-start" /></label>
+      <button type="button" id="hw-prev" aria-label="전날">◀</button>
+      <label>날짜 <input type="date" id="hw-date" /></label>
+      <button type="button" id="hw-next" aria-label="다음 날">▶</button>
+      <button type="button" id="hw-today">오늘</button>
       <label>글꼴 <select id="hw-font"></select></label>
       <label
         >양 <select id="hw-density">
@@ -29,10 +31,12 @@ export function getStaticPaths() {
           <option value="light">가볍게 (새 문장 2개)</option>
         </select></label
       >
-      <button type="button" id="hw-print" class="primary">이 장 인쇄</button>
-      <button type="button" id="hw-print-week">이번 주 6장 인쇄</button>
+      <button type="button" id="hw-print" class="primary">이 날 인쇄</button>
+      <button type="button" id="hw-print-week">이번 주 7장 인쇄</button>
+      <p id="hw-info" class="info"></p>
       <p id="hw-status" class="status"></p>
     </div>
+    <div id="hw-calendar" class="calendar"></div>
     <div id="hw-sheets"></div>
 
     <script>
@@ -99,6 +103,96 @@ export function getStaticPaths() {
       }
       .status:empty {
         display: none;
+      }
+      .info {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .calendar {
+        width: 210mm;
+        max-width: calc(100% - 32px);
+        margin: 8mm auto 0;
+        padding: 10px;
+        box-sizing: border-box;
+        background: #fff;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+      .cal-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+      .cal-head button {
+        font: inherit;
+      }
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .cal-grid i {
+        font-style: normal;
+        text-align: center;
+        color: var(--muted);
+      }
+      .cal-grid .day {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-height: 44px;
+        padding: 3px 5px;
+        border: 1px solid #dde4eb;
+        border-radius: 4px;
+        background: #fff;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .cal-grid .day span {
+        overflow: hidden;
+        width: 100%;
+        color: #4b5b6b;
+        font-size: 11px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .cal-grid .weekend {
+        background: #f6f8fb;
+      }
+      .cal-grid .other {
+        opacity: 0.45;
+      }
+      .cal-grid .off span {
+        color: #b9c3cd;
+      }
+      .cal-grid .today {
+        border-color: #d08a00;
+      }
+      .cal-grid .selected {
+        border-color: #2b6cb0;
+        box-shadow: inset 0 0 0 1px #2b6cb0;
+        background: #eef5fc;
+      }
+      .sheet.gap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 4mm;
+      }
+      .reflect h3 {
+        margin: 0 0 1mm;
+        font-size: 3.6mm;
+      }
+      .reflect h3 small {
+        margin-left: 2mm;
+        color: var(--muted);
+        font-weight: 400;
       }
 
       .sheet {
@@ -299,7 +393,9 @@ export function getStaticPaths() {
         body {
           background: #fff;
         }
-        .controls {
+        .controls,
+        .calendar,
+        .sheet.gap {
           display: none;
         }
         .sheet {

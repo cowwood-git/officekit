@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import {
+  addDays,
+  mondayOf,
+  monthGrid,
+  pageIndexFor,
+  weekdayIndex,
+} from '../src/lab/handwriting/calendar';
 import { layoutCells, ROW_CELLS } from '../src/lab/handwriting/cells';
 import {
   buildPage,
   DAYS_PER_WEEK,
   dailyReviews,
   PAGES_PER_WEEK,
-  pageLabels,
+  pageCount,
+  pageLabel,
   REVIEW_COUNT,
+  REVIEW_GAPS,
+  SUNDAY_COUNT,
 } from '../src/lab/handwriting/schedule';
 import { GRADES, TOPICS } from '../src/lab/handwriting/topics';
 
@@ -34,8 +44,9 @@ describe('주제 데이터', () => {
   for (const grade of GRADES) {
     const topics = TOPICS[grade];
 
-    it(`${grade}학년은 4주치(평일 20일) 주제가 있다`, () => {
-      expect(topics).toHaveLength(4 * DAYS_PER_WEEK);
+    const weeks = grade === 5 || grade === 7 ? 52 : 4;
+    it(`${grade}학년은 ${weeks}주치 주제가 있고 id가 겹치지 않는다`, () => {
+      expect(topics).toHaveLength(weeks * DAYS_PER_WEEK);
       expect(new Set(topics.map((topic) => topic.id)).size).toBe(topics.length);
     });
 
@@ -63,11 +74,23 @@ describe('주제 데이터', () => {
 describe('하루 한 장 일정', () => {
   const topics = TOPICS[4];
 
-  it('한 주는 평일 5장 + 토요일 시험 1장이다', () => {
-    const labels = pageLabels(topics);
-    expect(labels).toHaveLength(4 * PAGES_PER_WEEK);
-    expect(labels[5]).toContain('토요일');
+  it('한 주는 평일 5장 + 토요일 시험 + 일요일 복습, 7장이다', () => {
+    expect(pageCount(topics)).toBe(4 * PAGES_PER_WEEK);
+    expect(pageCount(TOPICS[5])).toBe(52 * PAGES_PER_WEEK);
+    expect(pageLabel(topics, 0)).toBe(topics[0]?.title);
+    expect(pageLabel(topics, 5)).toBe('받아쓰기 시험');
+    expect(pageLabel(topics, 6)).toBe('일요 복습');
+    expect(pageLabel(topics, 7)).toBe(topics[5]?.title);
+    expect(pageLabel(topics, -1)).toBeNull();
+    expect(pageLabel(topics, pageCount(topics))).toBeNull();
     expect(buildPage(4, topics, 5).kind).toBe('test');
+    expect(buildPage(4, topics, 6).kind).toBe('sunday');
+  });
+
+  it('5학년은 월 과학·화 사회·수 국어·목 수학(생활)·금 역사 순이다', () => {
+    const week = TOPICS[5].slice(5, 10).map((topic) => topic.subject);
+    expect(week).toEqual(['과학', '사회', '국어', '수학', '역사']);
+    expect(TOPICS[5][2 * DAYS_PER_WEEK + 3]?.subject).toBe('생활');
   });
 
   it('첫날은 복습이 없고, 이후에는 지난 주제만 복습한다', () => {
@@ -80,16 +103,17 @@ describe('하루 한 장 일정', () => {
     }
   });
 
-  it('주제가 쌓이면 학년별 복습 문항 수를 채우고 간격(1·3·7·14일)을 지킨다', () => {
-    const reviews = dailyReviews(topics, 15, 4);
-    expect(reviews).toHaveLength(REVIEW_COUNT[4]);
-    expect(reviews.map((item) => item.ago)).toEqual([1, 3, 7, 14]);
+  it('주제가 쌓이면 학년별 복습 문항 수를 채우고 간격을 지킨다', () => {
+    expect(dailyReviews(topics, 15, 4).map((item) => item.ago)).toEqual([1, 3, 7, 14]);
+    const g7 = dailyReviews(TOPICS[7], 100, 7);
+    expect(g7).toHaveLength(REVIEW_COUNT[7]);
+    expect(g7.map((item) => item.ago)).toEqual([...REVIEW_GAPS[7]]);
   });
 
   it('같은 날 같은 문장을 두 번 복습하지 않는다', () => {
     for (const grade of GRADES) {
-      for (let day = 0; day < TOPICS[grade].length; day++) {
-        const keys = dailyReviews(TOPICS[grade], day, grade).map(
+      for (let page = 0; page < pageCount(TOPICS[grade]); page++) {
+        const keys = buildPage(grade, TOPICS[grade], page).reviews.map(
           (item) => `${item.before}${item.blank}${item.after}`,
         );
         expect(new Set(keys).size).toBe(keys.length);
@@ -98,13 +122,39 @@ describe('하루 한 장 일정', () => {
   });
 
   it('토요일 시험은 그 주 주제마다 받아쓰기 1문장과 빈칸 1문항을 낸다', () => {
-    const page = buildPage(6, TOPICS[6], PAGES_PER_WEEK * 2 - 1);
+    const page = buildPage(6, TOPICS[6], PAGES_PER_WEEK + 5);
     if (page.kind !== 'test') throw new Error('시험 장이어야 함');
     expect(page.dictation).toHaveLength(DAYS_PER_WEEK);
     expect(page.reviews).toHaveLength(DAYS_PER_WEEK);
     for (const [i, review] of page.reviews.entries()) {
       expect(page.dictation[i]).not.toBe(`${review.before}${review.blank}${review.after}`);
     }
+  });
+
+  it('일요일은 이번 주 5문항 + 오래된 주제로 복습을 채우고 토요일 문장과 겹치지 않는다', () => {
+    const week = 20;
+    const sunday = buildPage(5, TOPICS[5], week * PAGES_PER_WEEK + 6);
+    const saturday = buildPage(5, TOPICS[5], week * PAGES_PER_WEEK + 5);
+    if (sunday.kind !== 'sunday' || saturday.kind !== 'test') throw new Error('주말 장이어야 함');
+    expect(sunday.reviews).toHaveLength(SUNDAY_COUNT);
+    expect(sunday.titles).toHaveLength(DAYS_PER_WEEK);
+    const thisWeek = sunday.reviews.filter((item) => item.ago === 0);
+    expect(thisWeek).toHaveLength(DAYS_PER_WEEK);
+    expect(sunday.reviews.filter((item) => item.ago > DAYS_PER_WEEK)).toHaveLength(
+      SUNDAY_COUNT - DAYS_PER_WEEK,
+    );
+    const used = new Set([
+      ...saturday.dictation,
+      ...saturday.reviews.map((item) => `${item.before}${item.blank}${item.after}`),
+    ]);
+    for (const item of thisWeek)
+      expect(used.has(`${item.before}${item.blank}${item.after}`)).toBe(false);
+  });
+
+  it('첫 주 일요일도 이번 주 문항은 채운다', () => {
+    const sunday = buildPage(4, topics, 6);
+    if (sunday.kind !== 'sunday') throw new Error('일요일 장이어야 함');
+    expect(sunday.reviews.filter((item) => item.ago === 0)).toHaveLength(DAYS_PER_WEEK);
   });
 
   it('가볍게 하면 새 문장은 2개로 줄지만 복습은 그대로다', () => {
@@ -116,6 +166,35 @@ describe('하루 한 장 일정', () => {
   });
 
   it('범위를 벗어난 장은 오류를 낸다', () => {
-    expect(() => buildPage(4, topics, 4 * PAGES_PER_WEEK)).toThrow(RangeError);
+    expect(() => buildPage(4, topics, pageCount(topics))).toThrow(RangeError);
+    expect(() => buildPage(4, topics, -1)).toThrow(RangeError);
+  });
+});
+
+describe('달력', () => {
+  it('요일은 월요일을 0으로 센다', () => {
+    expect(weekdayIndex('2026-11-23')).toBe(0);
+    expect(weekdayIndex('2026-11-29')).toBe(6);
+    expect(mondayOf('2026-11-26')).toBe('2026-11-23');
+  });
+
+  it('시작일이 속한 주 월요일이 0번 장이다', () => {
+    expect(pageIndexFor('2026-11-25', '2026-11-23')).toBe(0);
+    expect(pageIndexFor('2026-11-25', '2026-11-29')).toBe(6);
+    expect(pageIndexFor('2026-11-25', '2026-11-30')).toBe(7);
+    expect(pageIndexFor('2026-11-25', '2026-11-22')).toBe(-1);
+  });
+
+  it('달·해를 넘어가도 날짜를 정확히 센다', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(pageIndexFor('2026-01-05', '2027-01-04')).toBe(364);
+  });
+
+  it('달력 표는 월요일에 시작해 일요일에 끝나는 온전한 주들이다', () => {
+    const days = monthGrid('2026-11-15');
+    expect(days[0]).toBe('2026-10-26');
+    expect(days.at(-1)).toBe('2026-12-06');
+    expect(days.length % 7).toBe(0);
   });
 });

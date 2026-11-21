@@ -1,9 +1,12 @@
 import type { Grade, Sentence, Topic } from './types';
 
-/** 평일 5일은 주제 공부, 토요일은 그 주 받아쓰기 시험. */
+/** 평일 5일은 주제 공부, 토요일은 그 주 받아쓰기 시험, 일요일은 오래된 주제 복습. */
 export const DAYS_PER_WEEK = 5;
-export const PAGES_PER_WEEK = DAYS_PER_WEEK + 1;
+export const PAGES_PER_WEEK = 7;
 const WEEKDAYS = ['월', '화', '수', '목', '금'] as const;
+
+export const gradeLabel = (grade: Grade): string =>
+  grade === 7 ? '중학교 1학년' : `초등 ${grade}학년`;
 
 /**
  * 복습 간격(공부한 날 수 기준). 에빙하우스 망각 곡선처럼 배운 직후에 가장 많이 잊으므로
@@ -12,9 +15,14 @@ const WEEKDAYS = ['월', '화', '수', '목', '금'] as const;
  */
 export const REVIEW_GAPS: Readonly<Record<Grade, readonly number[]>> = {
   4: [1, 3, 7, 14],
+  5: [1, 3, 7, 14, 30],
   6: [1, 3, 7, 14, 30],
+  7: [1, 3, 7, 14, 30, 60],
 };
-export const REVIEW_COUNT: Readonly<Record<Grade, number>> = { 4: 4, 6: 6 };
+export const REVIEW_COUNT: Readonly<Record<Grade, number>> = { 4: 4, 5: 5, 6: 6, 7: 6 };
+/** 일요일 장기 복습 간격. 평일 간격보다 길게 잡아 오래된 주제를 다시 꺼낸다. */
+export const SUNDAY_GAPS: readonly number[] = [10, 20, 40, 60, 90, 120];
+export const SUNDAY_COUNT = 10;
 
 export type Density = 'normal' | 'light';
 
@@ -22,7 +30,7 @@ export interface ReviewItem {
   readonly before: string;
   readonly blank: string;
   readonly after: string;
-  /** 며칠(공부한 날) 전에 배운 문장인지. 0은 시험 장의 '이번 주'. */
+  /** 며칠(공부한 날) 전에 배운 문장인지. 0은 '이번 주'. */
   readonly ago: number;
   readonly topic: string;
 }
@@ -47,7 +55,16 @@ export interface TestPage {
   readonly reviews: readonly ReviewItem[];
 }
 
-export type StudyPage = DailyPage | TestPage;
+export interface SundayPage {
+  readonly kind: 'sunday';
+  readonly grade: Grade;
+  readonly week: number;
+  readonly reviews: readonly ReviewItem[];
+  /** 이번 주 주제 제목. 가장 기억에 남는 것을 골라 한 문장 쓰기. */
+  readonly titles: readonly string[];
+}
+
+export type StudyPage = DailyPage | TestPage | SundayPage;
 
 export function splitBlank(sentence: Sentence): { before: string; after: string } {
   const at = sentence.text.indexOf(sentence.blank);
@@ -64,12 +81,19 @@ function reviewItem(topic: Topic, index: number, ago: number): ReviewItem {
   return { ...splitBlank(sentence), blank: sentence.blank, ago, topic: topic.title };
 }
 
-/** 그날의 복습 문항. 간격에 맞는 주제를 먼저 고르고, 앞쪽 날처럼 모자라면 최근 주제로 채운다. */
-export function dailyReviews(topics: readonly Topic[], day: number, grade: Grade): ReviewItem[] {
-  const target = REVIEW_COUNT[grade];
-  const used = new Set<string>();
+/**
+ * `day`(그날 공부할 날 번호) 기준으로 복습 문항을 고른다. 간격에 맞는 주제를 먼저 고르고,
+ * 앞쪽 날처럼 모자라면 `fillFrom`일 전부터 최근 주제로 채운다.
+ */
+function pickReviews(
+  topics: readonly Topic[],
+  day: number,
+  gaps: readonly number[],
+  target: number,
+  fillFrom: number,
+  used: Set<string> = new Set(),
+): ReviewItem[] {
   const picked: ReviewItem[] = [];
-
   const take = (ago: number): boolean => {
     const topic = topics[day - ago];
     if (!topic || ago <= 0) return false;
@@ -85,22 +109,29 @@ export function dailyReviews(topics: readonly Topic[], day: number, grade: Grade
     return false;
   };
 
-  for (const gap of REVIEW_GAPS[grade]) {
+  for (const gap of gaps) {
     if (picked.length < target) take(gap);
   }
   let progress = true;
   while (picked.length < target && progress) {
     progress = false;
-    for (let ago = 1; ago <= day && picked.length < target; ago++) {
+    for (let ago = fillFrom; ago <= day && picked.length < target; ago++) {
       if (take(ago)) progress = true;
     }
   }
   return picked.sort((a, b) => a.ago - b.ago);
 }
 
+export function dailyReviews(topics: readonly Topic[], day: number, grade: Grade): ReviewItem[] {
+  return pickReviews(topics, day, REVIEW_GAPS[grade], REVIEW_COUNT[grade], 1);
+}
+
 export function weekCount(topics: readonly Topic[]): number {
   return Math.floor(topics.length / DAYS_PER_WEEK);
 }
+
+/** 그 주 토요일 받아쓰기로 쓰는 문장 번호(주제마다). 일요일 복습은 이것과 다른 문장을 쓴다. */
+const dictationIndex = (week: number, i: number, count: number): number => (week + i) % count;
 
 export function buildPage(
   grade: Grade,
@@ -111,8 +142,9 @@ export function buildPage(
   const week = Math.floor(pageIndex / PAGES_PER_WEEK);
   const slot = pageIndex % PAGES_PER_WEEK;
   if (pageIndex < 0 || week >= weekCount(topics)) {
-    throw new RangeError(`${grade}학년에 ${pageIndex + 1}번째 장이 없습니다.`);
+    throw new RangeError(`${gradeLabel(grade)}에 ${pageIndex + 1}번째 장이 없습니다.`);
   }
+  const weekTopics = topics.slice(week * DAYS_PER_WEEK, (week + 1) * DAYS_PER_WEEK);
 
   if (slot < DAYS_PER_WEEK) {
     const day = week * DAYS_PER_WEEK + slot;
@@ -130,27 +162,58 @@ export function buildPage(
     };
   }
 
-  const weekTopics = topics.slice(week * DAYS_PER_WEEK, (week + 1) * DAYS_PER_WEEK);
-  const dictation = weekTopics.map((topic, i) => {
-    const sentence = topic.sentences[(week + i) % topic.sentences.length];
-    if (!sentence) throw new Error(`${topic.id} 받아쓰기 문장이 없습니다.`);
-    return sentence.text;
+  if (slot === DAYS_PER_WEEK) {
+    const dictation = weekTopics.map((topic, i) => {
+      const sentence = topic.sentences[dictationIndex(week, i, topic.sentences.length)];
+      if (!sentence) throw new Error(`${topic.id} 받아쓰기 문장이 없습니다.`);
+      return sentence.text;
+    });
+    // 받아쓰기로 쓴 문장과 겹치지 않게 다음 문장을 빈칸으로 낸다.
+    const reviews = weekTopics.map((topic, i) =>
+      reviewItem(
+        topic,
+        (dictationIndex(week, i, topic.sentences.length) + 1) % topic.sentences.length,
+        0,
+      ),
+    );
+    return { kind: 'test', grade, week, dictation, reviews };
+  }
+
+  // 일요일: 오래된 주제를 긴 간격으로 다시 꺼내고, 이번 주 주제는 토요일과 다른 문장으로 한 번 더.
+  const nextDay = (week + 1) * DAYS_PER_WEEK;
+  const used = new Set<string>();
+  const thisWeek = weekTopics.map((topic, i) => {
+    const index = (dictationIndex(week, i, topic.sentences.length) + 2) % topic.sentences.length;
+    used.add(`${week * DAYS_PER_WEEK + i}:${index}`);
+    return reviewItem(topic, index, 0);
   });
-  // 받아쓰기로 쓴 문장과 겹치지 않게 다음 문장을 빈칸으로 낸다.
-  const reviews = weekTopics.map((topic, i) =>
-    reviewItem(topic, (week + i + 1) % topic.sentences.length, 0),
+  const older = pickReviews(
+    topics,
+    nextDay,
+    SUNDAY_GAPS,
+    SUNDAY_COUNT - thisWeek.length,
+    DAYS_PER_WEEK + 1,
+    used,
   );
-  return { kind: 'test', grade, week, dictation, reviews };
+  return {
+    kind: 'sunday',
+    grade,
+    week,
+    reviews: [...thisWeek, ...older.sort((a, b) => b.ago - a.ago)],
+    titles: weekTopics.map((topic) => topic.title),
+  };
 }
 
-export function pageLabels(topics: readonly Topic[]): string[] {
-  const labels: string[] = [];
-  for (let week = 0; week < weekCount(topics); week++) {
-    for (let slot = 0; slot < DAYS_PER_WEEK; slot++) {
-      const topic = topics[week * DAYS_PER_WEEK + slot];
-      labels.push(`${week + 1}주 ${WEEKDAYS[slot]}요일 — ${topic?.title ?? ''}`);
-    }
-    labels.push(`${week + 1}주 토요일 — 받아쓰기 시험`);
-  }
-  return labels;
+/** 달력·목록에 보일 짧은 이름. 데이터가 없는 장이면 null. */
+export function pageLabel(topics: readonly Topic[], pageIndex: number): string | null {
+  const week = Math.floor(pageIndex / PAGES_PER_WEEK);
+  const slot = pageIndex % PAGES_PER_WEEK;
+  if (pageIndex < 0 || week >= weekCount(topics)) return null;
+  if (slot === DAYS_PER_WEEK) return '받아쓰기 시험';
+  if (slot === DAYS_PER_WEEK + 1) return '일요 복습';
+  return topics[week * DAYS_PER_WEEK + slot]?.title ?? null;
+}
+
+export function pageCount(topics: readonly Topic[]): number {
+  return weekCount(topics) * PAGES_PER_WEEK;
 }
