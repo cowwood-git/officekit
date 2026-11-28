@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/consts';
+import { BUSINESS_FORMS, KIDS_FORMS } from '@/data/form-sections';
+import { tools } from '@/data/tools';
 import { breadcrumbSchema, organizationSchema } from '@/lib/schema';
+
+const toolCount = tools.length;
+const formCount = BUSINESS_FORMS.length;
+const kidsCount = KIDS_FORMS.length;
 
 const site = Astro.site ?? new URL(SITE.url);
 const jsonLd = [
@@ -58,11 +64,46 @@ const jsonLd = [
         <li>결과를 숨기고 가입을 유도하는 “무료 체험”</li>
       </ul>
 
+      <h2>무엇이 있나</h2>
+      <p>
+        옷깃에는 지금 <a href="/tools/">업무 도구 {toolCount}개</a>와
+        <a href="/forms/">업무 양식 {formCount}종</a>, <a href="/kids/">어린이 학습 공책 {kidsCount}종</a>이
+        있습니다.
+      </p>
+      <ul>
+        <li>
+          <strong>파일 도구</strong> — PDF 합치기·나누기·압축, 이미지 변환, HWP·DOCX·PPTX 보기, CSV 정리처럼
+          파일을 열고 바꾸는 작업. 모두 브라우저 안에서 처리합니다.
+        </li>
+        <li>
+          <strong>업무 양식</strong> — 견적서·거래명세서·근로계약서·급여명세서 같은 서류를 칸만 채워 PDF로
+          받습니다. 입력한 내용은 내 브라우저에만 저장됩니다.
+        </li>
+        <li>
+          <strong>계산·확인 도구</strong> — 날짜 계산, 공휴일, 파일 해시처럼 결과를 바로 확인하는 작은 도구.
+        </li>
+        <li>
+          <strong>어린이 학습 공책</strong> — 받아쓰기·따라 쓰기 공책을 학년에 맞춰 인쇄합니다.
+        </li>
+      </ul>
+
+      <h2>양식은 이렇게 관리합니다</h2>
+      <p>
+        양식은 빈칸만 있는 서식이 아니라, 무엇을 어떻게 적어야 하는지까지 안내하는 것을 목표로 합니다.
+        근로계약서·임금명세서처럼 법으로 적어야 할 항목이 정해진 서류는 근로기준법 등 관련 법령의 기재
+        사항을 기준으로 항목을 만들고, 채용 서류에는 채용절차법상 물어서는 안 되는 항목을 경고합니다.
+      </p>
+      <p>
+        최저임금·공휴일처럼 해마다 바뀌는 값은 연도별로 관리하고, 새해가 되면 갱신하지 않은 값이 남아
+        있는지 자동 검사로 확인합니다. 그래도 틀린 곳을 발견하시면 <a href="/contact/">문의</a>로 알려 주세요.
+        양식은 작성을 돕는 도구일 뿐 법률 자문을 대신하지 않습니다.
+      </p>
+
       <h2>운영</h2>
       <p>
         옷깃은 대한민국에서 만들고 운영합니다. 도구 제안, 오류 제보, 제휴 문의는
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>로 보내주세요. 오류 제보에는 사용한 브라우저와
-        파일 형식을 함께 적어주시면 큰 도움이 됩니다.
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>로 보내주세요. 제보할 때 적어 주시면 좋은 내용은
+        <a href="/contact/">문의 페이지</a>에 정리해 두었습니다.
       </p>
       <p>
         소스 코드는 <a href={SITE.source} rel="noopener">GitHub</a>에서 AGPL-3.0으로
