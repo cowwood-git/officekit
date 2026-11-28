@@ -145,6 +145,20 @@ const relatedHubs = hub.related
       </ul>
     </section>
 
+    {
+      hub.tips && (
+        <section class="prose hub-prose hub-tips" aria-labelledby="hub-tips-title">
+          <h2 id="hub-tips-title">{hub.tips.title}</h2>
+          {hub.tips.items.map((tip) => (
+            <>
+              <h3>{tip.title}</h3>
+              <p>{tip.body}</p>
+            </>
+          ))}
+        </section>
+      )
+    }
+
     <div class="prose hub-prose">
       <h2>왜 브라우저에서 처리하나요?</h2>
       <p>
@@ -400,6 +414,11 @@ const relatedHubs = hub.related
 
   .hub-prose {
     margin-top: 2rem;
+  }
+
+  .hub-tips h3 {
+    margin-top: 1.2rem;
+    font-size: 1rem;
   }
 
   @media (max-width: 980px) {
