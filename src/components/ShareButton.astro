@@ -46,7 +46,6 @@ const mailto = `mailto:?subject=${encodeURIComponent(`옷깃 ${noun} 추천 — 
     hidden
   >
     <p class="share-heading">{heading}</p>
-    <p class="share-desc">링크를 복사해 카카오톡·문자·메일로 보내세요.</p>
     <div class="share-link">
       <input data-share-url-input readonly value={url} aria-label="공유 링크" />
       <button type="button" class="share-copy" data-share-copy>복사</button>
@@ -127,7 +126,6 @@ const mailto = `mailto:?subject=${encodeURIComponent(`옷깃 ${noun} 추천 — 
     font-weight: 800;
   }
 
-  .share-desc,
   .share-note {
     margin: 0;
     color: var(--muted);

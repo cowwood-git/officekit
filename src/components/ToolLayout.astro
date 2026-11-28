@@ -12,7 +12,7 @@ import { groupFor } from '@/data/app-groups';
 import { iconFor } from '@/data/app-icons';
 import { CATEGORIES, getTool, tx, type Tool } from '@/data/tools';
 import { type Variant, variantsFor } from '@/data/variants';
-import { DISCLAIMER } from '@/consts';
+import { CALC_TOOLS, DISCLAIMER } from '@/consts';
 import { FLOW_SLUGS } from '@/lib/file-flow';
 import { hubForTool, relatedToolsFor, workflowsFor } from '@/lib/related-tools';
 import type { Locale } from '@/i18n/ui';
@@ -238,7 +238,7 @@ const railOn =
             </li>
           ))}
         </ul>
-        <p class="notice notice-warn">{DISCLAIMER}</p>
+        {CALC_TOOLS.has(tool.slug) && <p class="notice notice-warn">{DISCLAIMER}</p>}
       </section>
     </div>
   </div>

@@ -42,7 +42,7 @@ export const visitReport: FormTemplate = {
       type: 'text',
       group: '기본 정보',
       placeholder: 'VR-20261117-001',
-      help: '작성일을 바꾸면 날짜에 맞춰 자동으로 바뀝니다. 직접 고쳐도 됩니다.',
+      help: '작성일에 맞춰 자동으로 바뀝니다(직접 수정 가능).',
     },
     {
       id: 'date',
@@ -171,7 +171,7 @@ export const visitReport: FormTemplate = {
       required: true,
       maxSelected: 5,
       editable: true,
-      help: '5칸 중 필요한 단계만 켜고, 이름을 직접 고칠 수 있습니다.',
+      help: '필요한 결재 칸만 켜고 이름을 고치세요.',
       span: 3,
     },
   ],

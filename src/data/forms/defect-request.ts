@@ -156,7 +156,7 @@ const fields: FormField[] = [
     required: true,
     maxSelected: 5,
     editable: true,
-    help: '5칸 중 필요한 단계만 켜고, 이름을 직접 고칠 수 있습니다.',
+    help: '필요한 결재 칸만 켜고 이름을 고치세요.',
     span: 3,
   },
 ];

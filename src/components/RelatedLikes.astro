@@ -12,7 +12,6 @@ const { slug } = Astro.props;
 
 <section class="related-likes" data-related-likes data-related-slug={slug} hidden>
   <h2>함께 좋아한 도구</h2>
-  <p class="related-likes-note">이 도구를 좋아한 사람들이 함께 좋아한 도구입니다.</p>
   <ul class="related-likes-list" data-related-likes-list role="list"></ul>
 </section>
 
@@ -80,10 +79,8 @@ const { slug } = Astro.props;
     font-size: 1rem;
   }
 
-  .related-likes-note {
-    margin: 0.25rem 0 0.6rem;
-    color: var(--muted);
-    font-size: 0.8rem;
+  .related-likes h2 + .related-likes-list {
+    margin-top: 0.6rem;
   }
 
   .related-likes-list {

@@ -59,7 +59,7 @@ for (const item of form.related ?? []) {
     slug: relatedForm.slug,
     title: relatedForm.title,
     role: formCategory(relatedForm.category).label,
-    note: relatedForm.lead,
+    note: '',
   });
 }
 
@@ -73,7 +73,7 @@ if (cards.length < 3) {
       slug: candidate.slug,
       title: candidate.title,
       role: formCategory(candidate.category).label,
-      note: candidate.lead,
+      note: '',
     });
   }
 }
@@ -110,7 +110,7 @@ const heading =
           <span class="related-body">
             <strong>{card.title}</strong>
             <span class="related-role">{card.role}</span>
-            <span class="related-note">{card.note}</span>
+            {card.note && <span class="related-note">{card.note}</span>}
           </span>
           <span class="related-arrow" aria-hidden="true">→</span>
         </a>

@@ -10,7 +10,7 @@ const fields: FormField[] = [
     type: 'text',
     group: '문서',
     placeholder: 'RC-20261117-001',
-    help: '작성일을 바꾸면 날짜에 맞춰 자동으로 바뀝니다. 직접 고쳐도 됩니다.',
+    help: '작성일에 맞춰 자동으로 바뀝니다(직접 수정 가능).',
   },
   {
     id: 'date',

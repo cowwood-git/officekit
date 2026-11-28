@@ -20,6 +20,15 @@ export const SITE = {
 /** 번역이 실제로 존재하는 로케일만 노출한다. 번역 페이지를 만들면 여기에 추가. */
 export const ENABLED_LOCALES = ['ko'] as const;
 
+/** 계산 결과 고지 — 숫자 결과를 업무에 바로 옮겨 쓰는 계산 도구에만 붙인다(모든 도구에 같은 문구를 반복하지 않는다). */
+export const CALC_TOOLS: ReadonlySet<string> = new Set([
+  'calculator',
+  'percent-calc',
+  'date-calc',
+  'unit-convert',
+  'quote-generator',
+]);
+
 /** 계산 결과 고지. */
 export const DISCLAIMER =
   '이 결과는 참고용입니다. 실제 업무 문서의 규격·보안 정책은 소속 기관의 안내를 우선하세요.';
