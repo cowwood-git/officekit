@@ -40,3 +40,7 @@ docs/
 
 # 글씨 공부 실험용 손글씨 글꼴 — 재배포 조건이 글꼴마다 달라 올리지 않는다.
 lab-fonts/
+
+# 재배포 금지 손글씨 글꼴 — 사이트에는 싣되 공개 저장소에는 올리지 않는다 (src/lib/handwriting/fonts.ts)
+public/fonts/handwriting/leeseoyun.ttf
+public/fonts/handwriting/ownglyph-euiyeon.ttf

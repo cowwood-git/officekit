@@ -83,6 +83,20 @@ const jsonLd = [
         meta={`공책 ${KIDS_FORMS.length}종`}
       />
 
+      <section class="kids-group" aria-labelledby="kids-daily-title">
+        <div class="kids-group-head">
+          <h2 id="kids-daily-title">날마다 한 장 공부</h2>
+        </div>
+        <a class="kids-feature" href="/kids/handwriting/">
+          <strong>글씨 공부 공책</strong>
+          <span>
+            날짜를 고르면 그날 한 장 — 지식 문장 따라 쓰기, 망각 곡선에 맞춘 빈칸 복습, 주말
+            받아쓰기까지. 초등 1학년부터 중학교 3학년까지.
+          </span>
+          <em>오늘 장 인쇄하기 →</em>
+        </a>
+      </section>
+
       {groups.map(({ bundle, forms }) => (
         <section class="kids-group" id={bundle.slug} aria-labelledby={`${bundle.slug}-title`}>
           <div class="kids-group-head">
@@ -175,6 +189,37 @@ const jsonLd = [
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .kids-feature {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 640px;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--line, #d8dee6);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .kids-feature:hover {
+    border-color: var(--accent-strong);
+  }
+
+  .kids-feature strong {
+    font-size: 1.05rem;
+  }
+
+  .kids-feature span {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .kids-feature em {
+    color: var(--accent-strong);
+    font-size: 0.88rem;
+    font-style: normal;
+    font-weight: 700;
   }
 
   .kids-notes {

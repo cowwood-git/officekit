@@ -1,0 +1,971 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import AppIcon from '@/components/AppIcon.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Faq from '@/components/Faq.astro';
+import HubHeader from '@/components/HubHeader.astro';
+import { SITE } from '@/consts';
+import { formCategory, KIDS_CATEGORY } from '@/data/form-categories';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FONTS } from '@/lib/handwriting/fonts';
+import { breadcrumbSchema, faqSchema } from '@/lib/schema';
+
+/**
+ * 글씨 공부 공책 — 날짜를 고르면 그날 한 장(따라 쓰기·혼자 쓰기·간격 복습)을 A4로 인쇄한다.
+ * 키즈 섹션이라 광고를 싣지 않는다(src/lib/ad-exclusions.ts). 글꼴 파일이 public/에 있는
+ * 것만 고를 수 있게 한다(원본 파일을 둘 때까지 목록에서 빠진다).
+ */
+const site = Astro.site ?? new URL(SITE.url);
+const pagePath = '/kids/handwriting/';
+const category = formCategory(KIDS_CATEGORY);
+const fonts = FONTS.filter((font) => fs.existsSync(path.join(process.cwd(), 'public', font.file)));
+
+const faq = [
+  {
+    q: '하루에 몇 장을 쓰나요?',
+    a: '하루 한 장입니다. 월~금은 주제 하나를 문장 세 개나 네 개로 익히며, 문장마다 따라쓰기 두 줄과 빈칸 두 줄을 씁니다. 토요일은 그 주 받아쓰기 시험, 일요일은 몇 주 전에 배운 문장까지 다시 떠올리는 복습 장입니다.',
+  },
+  {
+    q: '복습 문장은 어떻게 정하나요?',
+    a: '배운 직후에 가장 많이 잊는다는 망각 곡선과 간격 반복 연구를 따라, 1·3·7·14번 전(공부한 날 기준, 학년이 높을수록 30·60번 전까지)에 배운 문장을 빈칸 문제로 다시 냅니다. 초1~2는 하루 분량을 줄여 1·3·7번 전 문장 세 개만 복습합니다. 다시 읽기보다 떠올려 보는 것이 더 오래 남습니다.',
+  },
+  {
+    q: '중간에 며칠 빠지면 어떻게 하나요?',
+    a: '날짜마다 장이 정해져 있으니 빠진 날을 골라 나중에 인쇄하면 됩니다. 처음부터 다시 하려면 시작 주를 이번 주로 바꾸세요.',
+  },
+  {
+    q: '양면으로 인쇄하면 어떻게 되나요?',
+    a: '인쇄 방식을 «양면»으로 고르면 앞면에는 그날 새 문장을, 뒷면에는 복습을 인쇄합니다. 인쇄할 때 «양면(긴 쪽 넘김)»을 고르면 종이 한 장으로 하루 공부가 끝납니다. «단면»은 한 장에 새 문장과 복습을 모두 담습니다.',
+  },
+  {
+    q: '«이 문장의 개념 메모»는 무엇인가요?',
+    a: '전 학년 5과목 2,340주제에 개념 ID·단원·출처·흔한 오해를 붙였습니다. 모든 문장은 단원 출처를 기본으로 가지고, 검수에서 고친 고위험 문장은 문장별 보강 출처를 함께 보여 줍니다. 화면에서만 보이고 인쇄물에는 들어가지 않습니다.',
+  },
+  {
+    q: '금요일 «문장 잇기»는 무엇인가요?',
+    a: '금요일 새 주제를 하지 않고, 이번 주 월~금 5문장을 문장 은행으로 보여 주고 5~6문장짜리 짧은 글을 쓰게 합니다. 새 주제를 줄이는 대신 읽기·쓰기로 연결하는 방식이라, 기본값은 «새 문장»이고 필요할 때만 고르시면 됩니다.',
+  },
+  {
+    q: '이번 주 묶음에는 무엇이 들어가나요?',
+    a: '표지 1장, 월~일 7일 장, 마지막에 «이번 주 문장 잇기» 1장이 들어갑니다. 표지에는 그 주 주제와 7일 체크가 있고, 양면으로 고르면 표지 뒤 빈 면 다음에 월요일부터 앞뒤가 맞습니다. 일요일 뒤에는 이번 주 문장으로 짧은 글을 쓰는 장이 옵니다.',
+  },
+  {
+    q: '틀린 문장은 어떻게 다시 복습하나요?',
+    a: '인쇄 화면 아래 «오늘 틀린 문장»에서 아이가 틀린 번호를 체크해 저장하면, 다음 평일 장 복습에 «지난번»으로 먼저 나옵니다. «오답 PDF»를 누르면 틀린 문장만 모아 한 장으로 다시 뽑을 수 있습니다. 기록은 이 브라우저에만 저장되고 서버로 보내지 않습니다.',
+  },
+  {
+    q: '칸 크기는 얼마인가요?',
+    a: '학년에 따라 칸 크기가 다릅니다. 초1·2는 10mm 18칸, 초3부터 중3까지는 8mm 22칸입니다. 인쇄 배율을 100%로 두어야 칸 크기가 맞습니다.',
+  },
+];
+
+const jsonLd = [
+  faqSchema(faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    { name: category.label, path: '/kids/' },
+    { name: '글씨 공부 공책', path: pagePath },
+  ]),
+];
+---
+
+<BaseLayout
+  title="글씨 공부 공책 — 날짜별 따라 쓰기·받아쓰기·복습 인쇄"
+  description="초등 1학년부터 중학교 3학년까지 하루 한 장씩 지식 문장을 학년에 맞는 칸에 따라 쓰고, 망각 곡선에 맞춘 빈칸 복습과 주말 받아쓰기까지 날짜별로 A4에 인쇄합니다."
+  path={pagePath}
+  jsonLd={jsonLd}
+>
+  <article class="hw-page">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: '홈', href: '/' },
+          { label: category.label, href: '/kids/' },
+          { label: '글씨 공부 공책' },
+        ]}
+      />
+      <HubHeader
+        eyebrow="KIDS"
+        title="글씨 공부 공책"
+        lead="날짜를 고르면 그날 공부가 나옵니다. 새 문장을 따라 쓰고 혼자 써 본 뒤, 며칠 전 배운 문장은 빈칸으로 다시 떠올립니다. 양면으로 뽑으면 앞면은 새 문장, 뒷면은 복습입니다."
+        meta="초1~중3 1년치"
+      />
+    </div>
+
+    <div class="hw-tool" id="hw-root" data-fonts={fonts.map((font) => font.id).join(',')}>
+      <div class="container hw-workbench">
+        <section class="card hw-panel" aria-label="공책 설정">
+          <div class="hw-fields">
+            <div class="field">
+              <label for="hw-grade">학년</label>
+              <select id="hw-grade"></select>
+            </div>
+            <div class="field">
+              <label for="hw-start">시작 주</label>
+              <input type="date" id="hw-start" />
+              <span class="hint">고른 날이 속한 주 월요일이 1주 1일째</span>
+            </div>
+            <div class="field">
+              <label for="hw-font">따라 쓰기 글꼴</label>
+              <select id="hw-font"></select>
+            </div>
+            <div class="field">
+              <label for="hw-density">하루 양</label>
+              <select id="hw-density">
+                <option value="normal">보통 (그날 문장)</option>
+                <option value="light">가볍게 (앞 2문장)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hw-friday">금요일</label>
+              <select id="hw-friday">
+                <option value="topic">새 문장</option>
+                <option value="writing">문장 잇기</option>
+              </select>
+              <span class="hint">문장 잇기는 이번 주 5문장으로 짧은 글을 씁니다</span>
+            </div>
+            <div class="field">
+              <label for="hw-mode">인쇄 방식</label>
+              <select id="hw-mode">
+                <option value="single">단면 · 한 장에 복습까지</option>
+                <option value="duplex">양면 · 앞면 새 문장 / 뒷면 복습</option>
+              </select>
+              <span class="hint">양면은 인쇄할 때 «양면(긴 쪽 넘김)»을 고르세요</span>
+            </div>
+          </div>
+
+          <div class="hw-daybar">
+            <div class="field hw-date">
+              <label for="hw-date">인쇄할 날짜</label>
+              <div class="hw-date-row">
+                <button type="button" id="hw-prev" class="hw-step" aria-label="전날">
+                  <AppIcon name="caret-left" size={20} />
+                </button>
+                <input type="date" id="hw-date" />
+                <button type="button" id="hw-next" class="hw-step" aria-label="다음 날">
+                  <AppIcon name="caret-right" size={20} />
+                </button>
+                <button type="button" id="hw-today" class="btn btn-secondary">
+                  <AppIcon name="calendar-check" size={20} />
+                  오늘
+                </button>
+              </div>
+            </div>
+            <div class="hw-actions">
+              <button type="button" id="hw-pdf" class="btn">
+                <AppIcon name="file-arrow-down" size={20} />
+                PDF로 저장
+              </button>
+              <button type="button" id="hw-print" class="btn btn-secondary">
+                <AppIcon name="printer" size={20} />
+                인쇄
+              </button>
+              <button type="button" id="hw-pdf-week" class="btn btn-secondary">이번 주 PDF</button>
+              <button type="button" id="hw-print-week" class="btn btn-secondary">이번 주 인쇄</button>
+              <a class="btn btn-secondary" href="/kids/handwriting/concepts/">개념 찾기</a>
+            </div>
+          </div>
+          <p id="hw-info" class="hw-info"></p>
+          <p id="hw-status" class="hw-status" role="status"></p>
+          <div class="hw-name-row">
+            <p id="hw-filename" class="hw-filename"></p>
+            <button type="button" id="hw-copy-name" class="btn btn-secondary hw-copy-name">이름 복사</button>
+          </div>
+          <p id="hw-week-filename" class="hw-filename"></p>
+          <p id="hw-pdf-status" class="hw-status" role="status"></p>
+          <p class="hint">
+            «PDF로 저장»은 인쇄 대화상자 없이 이 이름으로 파일을 바로 내려받습니다. «인쇄»를
+            쓰면 인쇄 대화상자의 PDF 기본 이름으로도 이 이름이 들어갑니다.
+          </p>
+        </section>
+
+        <section class="card hw-calendar" id="hw-calendar" aria-label="달력"></section>
+
+        <section class="card hw-panel hw-miss" aria-label="오답 기록">
+          <div class="hw-miss-head">
+            <h2>오늘 틀린 문장</h2>
+            <p class="hint">
+              아이가 틀린 번호를 체크하면 다음 평일 장과 오답 복습장에 반영됩니다. 기록은 이
+              브라우저에만 저장되고 서버로 보내지 않습니다.
+            </p>
+          </div>
+          <div id="hw-miss-list" class="hw-miss-list"></div>
+          <div class="hw-miss-actions">
+            <button type="button" id="hw-miss-save" class="btn btn-secondary">기록 저장</button>
+            <button type="button" id="hw-miss-pdf" class="btn btn-secondary">오답 PDF</button>
+            <button type="button" id="hw-miss-print" class="btn btn-secondary">오답 인쇄</button>
+            <button type="button" id="hw-miss-clear" class="btn btn-secondary">기록 지우기</button>
+          </div>
+          <p id="hw-miss-status" class="hint" role="status"></p>
+        </section>
+
+        <details class="card hw-concept" id="hw-concept" hidden>
+          <summary>이 문장의 개념 메모</summary>
+          <div id="hw-concept-body" class="hw-concept-body"></div>
+        </details>
+      </div>
+      <div class="hw-preview">
+        <div id="hw-sheets"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="prose hw-notes">
+        <h2>이렇게 씁니다</h2>
+        <p>
+          처음에 <strong>시작 주</strong>를 고르면 그 주 월요일이 1주 1일째가 됩니다. 그 뒤로는
+          날짜만 고르면 그날 장이 정해져 있어 매일 같은 순서로 이어집니다. 문장마다
+          <strong>따라쓰기와 빈칸</strong>으로 연습합니다. 인쇄 방식을 «양면»으로 고르면 앞면에
+          새 문장을 넣고 복습을 뒷면으로 보내, 앞면에 한 번 더 쓸 공간을 확보합니다. 과목은
+          학년마다 다릅니다.
+          예를 들어 5학년은 월요일 과학, 화요일 사회, 수요일 국어, 목요일 수학(가끔 생활 속 수학),
+          금요일 역사이고, 초1~2는 국어·통합·이야기·수학·생활로 이어집니다.
+          토요일은 그 주 다섯 주제로 받아쓰기 시험을, 일요일은 오래전에 배운 문장까지 다시
+          꺼내는 복습을 합니다. 인쇄 화면 아래에서 그날 틀린 문장을 체크해 두면 다음 평일
+          장에 «지난번»으로 먼저 나오고, «오답 PDF»로 틀린 문장만 모아 다시 뽑을 수
+          있습니다. 이 기록은 브라우저에만 저장되며 다른 기기와 동기화되지 않습니다.
+          «이번 주 PDF»를 누르면 표지·7일 장·문장 잇기 장이 한 파일로 한 번에 나옵니다.
+          금요일을 «문장 잇기»로 고르면 금요일 장이 작문 페이지로 바뀌고, 묶음 마지막의
+          문장 잇기 장은 따로 붙지 않습니다. 모든 학년에서 화면 아래 «이 문장의 개념 메모»에서
+          개념 ID·단원·출처·흔한 오해를 확인할 수 있고, «개념 찾기»에서 2,340개념을 검색할 수 있습니다.
+        </p>
+        <h2>PDF로 저장하거나 인쇄할 때</h2>
+        <p>
+          «PDF로 저장»은 화면에 보이는 그대로를 A4 PDF 한 파일로 내려받습니다(파일 이름에
+          학년·날짜·주제·모드·글꼴이 들어갑니다). 종이로 낼 때는 «인쇄»를 누르고 A4 세로,
+          배율 100%, 여백 없음으로 인쇄하세요. 정답은 장 맨 아래에 거꾸로 적혀 있어
+          아이가 다 쓴 뒤 종이를 돌려 확인할 수 있습니다. 문장은 교과서를 옮기지 않고 새로 쓴
+          것이며, 학년 수준에 맞춘 지식 문장입니다.
+        </p>
+        <h2>글꼴</h2>
+        <ul>
+          {
+            fonts.map((font) => (
+              <li>
+                {font.label} — {font.credit}, {font.license} (
+                <a href={font.source} rel="noopener" target="_blank">
+                  출처
+                </a>
+                )
+              </li>
+            ))
+          }
+        </ul>
+        <p>
+          글꼴 파일은 저작권자가 배포한 그대로 이 사이트에서 내려받으며, 고를 때에만 불러옵니다.
+          이 페이지에는 광고를 싣지 않습니다.
+        </p>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import { start } from '@/scripts/handwriting';
+
+  start().catch((error: unknown) => console.error(error));
+</script>
+
+<style is:global>
+  @font-face {
+    font-family: 'HW Nanum';
+    src: url('/fonts/NanumGothic-OfficeKit.ttf') format('truetype');
+    font-display: swap;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .hw-tool {
+    --cell: 9mm;
+    --line: #9fb2c5;
+    --guide: #e3e9ef;
+    --trace: #a7b2bd;
+    --ink: #1f2933;
+    --muted: #7b8a99;
+  }
+  #hw-sheets .sheet.guide-faint {
+    --guide: #f0f3f6;
+  }
+  .hw-tool * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .hw-workbench {
+    display: grid;
+    gap: 1rem;
+  }
+  .hw-panel {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .hw-miss-head {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .hw-miss-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .hw-miss-list {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .hw-miss-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .hw-miss-item input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--ink);
+  }
+  .hw-miss-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: #eef3f8;
+    color: #33475b;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .hw-miss-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .self-check {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3mm;
+    margin: 1mm 0 0;
+    font-size: 3mm;
+    color: var(--muted);
+  }
+  .self-check b {
+    color: var(--ink);
+  }
+
+  .hw-concept summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .hw-concept-body {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+  }
+  .hw-concept-body dl {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+  }
+  .hw-concept-body dt {
+    color: var(--muted);
+  }
+  .hw-concept-body dd {
+    margin: 0;
+  }
+  .hw-concept-body code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    background: #eef3f8;
+    font-size: 0.85em;
+  }
+  .hw-concept-misconception {
+    padding-left: 0.6rem;
+    border-left: 3px solid #d9a441;
+  }
+  .hw-concept-sentences {
+    margin: 0;
+    padding-left: 1rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .hw-concept-sentences b {
+    margin-right: 0.25rem;
+  }
+  .hw-concept-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  #hw-sheets .cover {
+    gap: 4mm;
+  }
+  #hw-sheets .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 2mm;
+    border-bottom: 0.35mm solid #33475b;
+    font-size: 3.4mm;
+  }
+  #hw-sheets .cover-top strong {
+    font-size: 4.2mm;
+  }
+  #hw-sheets .cover-week {
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+  }
+  #hw-sheets .cover-week b {
+    font-size: 14mm;
+    line-height: 1;
+    color: #33475b;
+  }
+  #hw-sheets .cover-week span {
+    font-size: 3.8mm;
+    color: var(--muted);
+  }
+  #hw-sheets .cover-title {
+    margin: 0;
+    font-size: 6mm;
+  }
+  #hw-sheets .cover-topics {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.2mm;
+  }
+  #hw-sheets .cover-topics li {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    font-size: 4.2mm;
+  }
+  #hw-sheets .cover-check {
+    border-top: 0.25mm solid var(--line);
+    padding-top: 3mm;
+  }
+  #hw-sheets .cover-check h3 {
+    margin: 0 0 2mm;
+    font-size: 3.6mm;
+  }
+  #hw-sheets .cover-check ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2mm;
+  }
+  #hw-sheets .cover-check li {
+    display: grid;
+    justify-items: center;
+    gap: 1mm;
+    font-size: 3mm;
+  }
+  #hw-sheets .cover-check small {
+    color: var(--muted);
+    font-size: 2.6mm;
+  }
+  #hw-sheets .cover-box {
+    width: 7mm;
+    height: 7mm;
+    border: 0.3mm solid var(--line);
+    border-radius: 1mm;
+  }
+  #hw-sheets .cover-note {
+    margin: 0;
+    font-size: 3.2mm;
+    color: var(--muted);
+  }
+  #hw-sheets .cover-goal {
+    margin: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    font-size: 3.6mm;
+  }
+  #hw-sheets .cover-goal i {
+    flex: 1;
+    height: 5mm;
+    border-bottom: 0.25mm solid var(--ink);
+  }
+  #hw-sheets .cover .stamp {
+    align-self: flex-end;
+  }
+  #hw-sheets .word-bank {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.8mm;
+    font-size: 3.3mm;
+  }
+  #hw-sheets .word-bank li {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+  }
+  #hw-sheets .word-bank b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 5mm;
+    height: 5mm;
+    border-radius: 50%;
+    background: #eef3f8;
+    color: #33475b;
+    font-size: 2.8mm;
+  }
+  #hw-sheets .write-area {
+    margin-top: 1mm;
+  }
+  #hw-sheets .blank {
+    justify-content: center;
+    align-items: center;
+    color: var(--muted);
+    font-size: 3.5mm;
+    text-align: center;
+  }
+  .hw-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+  .hw-daybar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .hw-date-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .hw-date-row input {
+    width: auto;
+    min-width: 11rem;
+  }
+  .hw-step {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .hw-calendar .app-icon-svg {
+    display: block;
+    fill: currentColor;
+  }
+  .hw-step:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+  .hw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hw-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hw-filename {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+  .hw-copy-name {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  .hw-info,
+  .hw-status {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .hw-status:empty {
+    display: none;
+  }
+  .hw-preview {
+    overflow-x: auto;
+    margin-top: 1.5rem;
+    padding: 6mm 0;
+    background: var(--surface-muted);
+  }
+  #hw-sheets {
+    color: #1f2933;
+    font-family: 'HW Nanum', sans-serif;
+  }
+  .hw-notes {
+    margin-top: 2rem;
+  }
+
+  .hw-calendar .cal-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+  }
+  .hw-calendar .cal-head strong {
+    min-width: 8.5rem;
+    text-align: center;
+    font-size: 1.05rem;
+  }
+  .hw-calendar .cal-head .hw-step {
+    width: 40px;
+    height: 40px;
+  }
+  .hw-calendar .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .hw-calendar .cal-grid > i {
+    padding-bottom: 0.2rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-style: normal;
+    font-weight: 700;
+    text-align: center;
+  }
+  .hw-calendar .cal-grid > i:nth-child(6) {
+    color: #2b6cb0;
+  }
+  .hw-calendar .cal-grid > i:nth-child(7) {
+    color: #c0392b;
+  }
+  .hw-calendar .day {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 4.2rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+  .hw-calendar .day:hover {
+    border-color: var(--accent);
+  }
+  .hw-calendar .day b {
+    font-size: 0.95rem;
+  }
+  .hw-calendar .day span {
+    overflow: hidden;
+    width: 100%;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .hw-calendar .day.weekend {
+    background: var(--surface-muted);
+  }
+  .hw-calendar .day.weekend span {
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+  .hw-calendar .day.other {
+    opacity: 0.4;
+  }
+  .hw-calendar .day.off span {
+    color: var(--muted);
+  }
+  .hw-calendar .day.today b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    height: 1.7em;
+    margin: -0.15em 0 0 -0.2em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .hw-calendar .day.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  @media (max-width: 640px) {
+    .hw-calendar .cal-grid {
+      gap: 3px;
+    }
+    .hw-calendar .day {
+      min-height: 3.2rem;
+      padding: 0.3rem;
+    }
+    .hw-calendar .day span {
+      font-size: 0.68rem;
+    }
+  }
+
+      #hw-sheets .sheet.gap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 4mm;
+      }
+      #hw-sheets .reflect h3 {
+        margin: 0 0 1mm;
+        font-size: 3.6mm;
+      }
+      #hw-sheets .reflect h3 small {
+        margin-left: 2mm;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      #hw-sheets .sheet {
+        width: 210mm;
+        height: 297mm;
+        box-sizing: border-box;
+        padding: 11mm 15mm;
+        margin: 8mm auto;
+        background: #fff;
+        box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+        display: flex;
+        flex-direction: column;
+        gap: 3mm;
+        overflow: hidden;
+      }
+      #hw-sheets .sheet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 2mm;
+        border-bottom: 0.35mm solid #33475b;
+        font-size: 3.2mm;
+      }
+      #hw-sheets .sheet-head strong {
+        font-size: 3.6mm;
+        margin-right: 3mm;
+      }
+      #hw-sheets .who i {
+        display: inline-block;
+        width: 26mm;
+        margin: 0 3mm 0 1mm;
+        border-bottom: 0.25mm solid var(--ink);
+      }
+      #hw-sheets .topic {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        font-size: 5.4mm;
+      }
+      #hw-sheets .subject {
+        padding: 0.6mm 2.2mm;
+        border-radius: 2mm;
+        background: #eef3f8;
+        color: #33475b;
+        font-size: 3mm;
+      }
+      #hw-sheets .guide {
+        margin: 0;
+        font-size: 3mm;
+        color: var(--muted);
+      }
+
+      #hw-sheets .sentences {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2.2mm;
+      }
+      #hw-sheets .sentence {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8mm;
+      }
+      #hw-sheets .num {
+        position: absolute;
+        left: -7mm;
+        top: 0;
+        font-size: 3.4mm;
+        font-weight: 700;
+      }
+      #hw-sheets .grid {
+        position: relative;
+        width: calc(var(--cell) * var(--cols, 20));
+        border-top: 0.25mm solid var(--line);
+        border-left: 0.25mm solid var(--line);
+      }
+      #hw-sheets .grid-label {
+        position: absolute;
+        left: -7mm;
+        top: 4.5mm;
+        font-size: 2.4mm;
+        color: var(--muted);
+      }
+      #hw-sheets .row {
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 20), var(--cell));
+      }
+      #hw-sheets .cell {
+        height: var(--cell);
+        box-sizing: border-box;
+        border-right: 0.25mm solid var(--line);
+        border-bottom: 0.25mm solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--trace-font);
+        font-size: var(--glyph, 6.6mm);
+        line-height: 1;
+        color: var(--trace);
+        background-image:
+          linear-gradient(
+            to right,
+            transparent calc(50% - 0.12mm),
+            var(--guide) calc(50% - 0.12mm),
+            var(--guide) calc(50% + 0.12mm),
+            transparent calc(50% + 0.12mm)
+          ),
+          linear-gradient(
+            to bottom,
+            transparent calc(50% - 0.12mm),
+            var(--guide) calc(50% - 0.12mm),
+            var(--guide) calc(50% + 0.12mm),
+            transparent calc(50% + 0.12mm)
+          );
+      }
+
+      #hw-sheets .review h3 {
+        margin: 0 0 1mm;
+        font-size: 3.6mm;
+      }
+      #hw-sheets .review h3 small {
+        font-weight: 400;
+        font-size: 2.8mm;
+        color: var(--muted);
+        margin-left: 2mm;
+      }
+      #hw-sheets .review ol {
+        margin: 0;
+        padding-left: 6mm;
+        font-size: 4mm;
+      }
+      #hw-sheets .review li {
+        min-height: 8.6mm;
+      }
+      #hw-sheets .review li .q {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        min-height: 8.6mm;
+      }
+      #hw-sheets .blank {
+        display: inline-flex;
+        margin: 0 1mm;
+        border-top: 0.25mm solid var(--line);
+        border-left: 0.25mm solid var(--line);
+      }
+      #hw-sheets .blank .cell {
+        width: var(--blank, 8mm);
+        height: var(--blank, 8mm);
+      }
+      #hw-sheets .ago {
+        margin-left: 2mm;
+        font-size: 2.6mm;
+        color: var(--muted);
+      }
+
+      #hw-sheets .sheet-foot {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 6mm;
+      }
+      #hw-sheets .more {
+        margin: 0 0 2mm;
+        font-size: 3.2mm;
+      }
+      #hw-sheets .answers {
+        margin: 0;
+        transform: rotate(180deg);
+        font-size: 2.6mm;
+        color: var(--muted);
+      }
+      #hw-sheets .stamp {
+        flex: none;
+        width: 18mm;
+        height: 18mm;
+        border: 0.4mm dashed #c3ccd6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.6mm;
+        color: #b3bec9;
+      }
+
+
+  @media print {
+    body > *:not(main),
+    .hw-page > .container,
+    .hw-workbench,
+    #hw-sheets .sheet.gap {
+      display: none !important;
+    }
+    body,
+    main {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    .hw-preview {
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+    #hw-sheets .sheet {
+      margin: 0;
+      box-shadow: none;
+      break-after: page;
+    }
+    #hw-sheets .sheet:last-child {
+      break-after: auto;
+    }
+  }
+</style>
