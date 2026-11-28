@@ -15,6 +15,7 @@ import { bundlesForForm } from '@/data/form-bundles';
 import { SITE } from '@/consts';
 import { breadcrumbSchema, faqSchema } from '@/lib/schema';
 import { formDisclaimer } from '@/lib/form-disclaimer';
+import { formGuideFor } from '@/data/form-guides';
 import type { FormBlock, FormTemplate } from '@/lib/doc/types';
 
 export function getStaticPaths() {
@@ -29,6 +30,7 @@ interface Props {
 }
 
 const { form } = Astro.props;
+const guide = formGuideFor(form.slug);
 const headerBlock = form.blocks.find(
   (block): block is Extract<FormBlock, { kind: 'header' }> => block.kind === 'header',
 );
@@ -188,6 +190,27 @@ const jsonLd = [
         <ul>
           {form.notes.map((item) => <li>{item}</li>)}
         </ul>
+
+        {guide && (
+          <>
+            <h2>작성 예시</h2>
+            <p>{guide.situation}</p>
+            <dl class="form-example">
+              {guide.lines.map((line) => (
+                <>
+                  <dt>{line.label}</dt>
+                  <dd>{line.text}</dd>
+                </>
+              ))}
+            </dl>
+            {guide.tip && <p class="form-example-tip">{guide.tip}</p>}
+
+            <h2>자주 하는 실수</h2>
+            <ul>
+              {guide.mistakes.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )}
       </div>
 
       <RelatedForms form={form} bundles={bundles} />
@@ -478,6 +501,45 @@ const jsonLd = [
     top: 1rem;
     min-width: 0;
     order: 1;
+  }
+
+  .form-example {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.45rem 1rem;
+    margin: 0.8rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+
+  .form-example dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .form-example dd {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .form-example-tip {
+    padding-left: 0.8rem;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 560px) {
+    .form-example {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+
+    .form-example dd {
+      margin-bottom: 0.5rem;
+    }
   }
 
   .form-prose {
