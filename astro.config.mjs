@@ -43,7 +43,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/offline'),
+      filter: (page) =>
+        !page.includes('/404') && !page.includes('/offline') && !page.endsWith('.json'),
       // 페이지가 밝힌 수정일만 쓴다(scripts/sitemap-lastmod.mjs). 날짜가 없으면 비운다.
       serialize(item) {
         const lastmod = lastmodOf(item.url);

@@ -102,7 +102,15 @@ export const TOOL_ICONS: Record<string, string> = {
 export const FALLBACK_ICON = 'file';
 
 /** 도구가 아닌 화면 요소용 아이콘. 이름이 `-fill` 로 끝나면 fill 굵기, 아니면 duotone 을 쓴다. */
-export const UI_ICONS = ['star', 'star-fill'] as const;
+export const UI_ICONS = [
+  'star',
+  'star-fill',
+  // 글씨 공부 공책(/kids/handwriting/) 날짜 이동·인쇄
+  'caret-left',
+  'caret-right',
+  'calendar-check',
+  'printer',
+] as const;
 
 export function iconFor(slug: string): string {
   return TOOL_ICONS[slug] ?? FALLBACK_ICON;

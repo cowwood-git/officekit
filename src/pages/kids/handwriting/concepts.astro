@@ -1,0 +1,259 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SITE } from '@/consts';
+import { formCategory, KIDS_CATEGORY } from '@/data/form-categories';
+import { gradeLabel } from '@/lib/handwriting/schedule';
+import { breadcrumbSchema } from '@/lib/schema';
+
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/kids/handwriting/concepts/';
+const category = formCategory(KIDS_CATEGORY);
+const grades = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const subjects = ['국어', '통합', '이야기', '수학', '생활', '과학', '사회', '역사', '세계'];
+const jsonLd = [
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    { name: category.label, path: '/kids/' },
+    { name: '글씨 공부 공책', path: '/kids/handwriting/' },
+    { name: '개념 찾기', path },
+  ]),
+];
+---
+
+<BaseLayout
+  title="개념 찾기 — 글씨 공부 공책"
+  description="초1부터 중3까지 글씨 공부 공책 2,340개념을 학년·과목·단원·검색어로 찾아보고, 그 주제의 공책 날짜로 바로 이동합니다."
+  path={path}
+  jsonLd={jsonLd}
+>
+  <article class="concept-page">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: '홈', href: '/' },
+          { label: category.label, href: '/kids/' },
+          { label: '글씨 공부', href: '/kids/handwriting/' },
+          { label: '개념 찾기' },
+        ]}
+      />
+
+      <header class="concept-head">
+        <p class="concept-eyebrow">초1 ~ 중3 · 2,340개념</p>
+        <h1>개념 찾기</h1>
+        <p class="concept-lead">
+          학년·과목·단원·검색어로 개념을 찾습니다. 제목을 누르면 그 주제의 공책 날짜로 바로
+          이동하고, 같은 제목의 다른 학년도 카드에 표시됩니다. 개념 메모와 출처는 화면에서만
+          보이고 인쇄물에는 들어가지 않습니다.
+        </p>
+      </header>
+
+      <section class="card concept-filters" aria-label="개념 검색 조건">
+        <div class="field concept-query">
+          <label for="concept-search">검색어</label>
+          <input
+            type="search"
+            id="concept-search"
+            placeholder="예: 광합성, 분수, 세종대왕, 축척"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="concept-grade">학년</label>
+          <select id="concept-grade">
+            <option value="">전체 학년</option>
+            {grades.map((grade) => <option value={grade}>{gradeLabel(grade)}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="concept-subject">과목</label>
+          <select id="concept-subject">
+            <option value="">전체 과목</option>
+            {subjects.map((subject) => <option value={subject}>{subject}</option>)}
+          </select>
+        </div>
+      </section>
+
+      <p id="concept-count" class="concept-count" role="status"></p>
+      <noscript>
+        <p class="concept-empty">개념 검색은 자바스크립트가 필요합니다. 글씨 공책은 자바스크립트 없이도 인쇄할 수 있습니다.</p>
+      </noscript>
+      <div id="concept-results" class="concept-results"></div>
+
+      <section class="concept-help">
+        <h2>이렇게 찾습니다</h2>
+        <ul>
+          <li>검색어는 제목·단원·개념 ID·출처·흔한 오해에서 함께 찾습니다.</li>
+          <li>학년과 과목을 고르면 그 범위에서만 결과를 보여 줍니다.</li>
+          <li>제목을 누르면 그 주제의 공책 날짜로 이동합니다. 시작 주는 공책 화면에서 바꿀 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <p class="concept-note">
+        개념 ID와 단원·출처는 2026-11-21 검수 기준입니다. 같은 개념이라도 학년마다 문장과
+        깊이가 다릅니다. 초1부터 중3까지 5과목 52주, 모두 2,340개념을 담았습니다.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
+<script>
+  import { start } from '@/scripts/concepts';
+
+  start();
+</script>
+
+<style>
+  .concept-page {
+    padding: 2.5rem 0 4rem;
+  }
+  .concept-head {
+    display: grid;
+    gap: 0.55rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .concept-eyebrow {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .concept-head h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    line-height: 1.15;
+  }
+  .concept-lead {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .concept-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    padding: 1.1rem;
+  }
+  .concept-query {
+    min-width: 0;
+  }
+  .concept-count {
+    margin: 1rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .concept-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .concept-card {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--bg);
+  }
+  .concept-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .concept-meta span {
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--line) 45%, transparent);
+  }
+  .concept-card h2 {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.35;
+  }
+  .concept-card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .concept-card h2 a:hover {
+    text-decoration: underline;
+  }
+  .concept-id {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .concept-id code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    background: color-mix(in srgb, var(--line) 45%, transparent);
+    font-size: 0.95em;
+  }
+  .concept-mis {
+    margin: 0;
+    padding-left: 0.6rem;
+    border-left: 3px solid #d9a441;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .concept-mis b {
+    color: var(--ink);
+  }
+  .concept-source {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .concept-source a {
+    color: inherit;
+  }
+  .concept-related {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .concept-related b {
+    color: var(--ink-soft);
+  }
+  .concept-related a {
+    color: inherit;
+  }
+  .concept-help {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .concept-help h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .concept-help ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .concept-empty,
+  .concept-note {
+    grid-column: 1 / -1;
+    margin: 0.6rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 760px) {
+    .concept-filters,
+    .concept-results {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
