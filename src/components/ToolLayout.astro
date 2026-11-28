@@ -10,6 +10,7 @@ import ToolIntro from '@/components/ToolIntro.astro';
 import { adsAllowed } from '@/lib/ad-exclusions';
 import { groupFor } from '@/data/app-groups';
 import { iconFor } from '@/data/app-icons';
+import { toolGuideFor } from '@/data/tool-guides';
 import { CATEGORIES, getTool, tx, type Tool } from '@/data/tools';
 import { type Variant, variantsFor } from '@/data/variants';
 import { CALC_TOOLS, DISCLAIMER } from '@/consts';
@@ -31,6 +32,8 @@ const title = variant?.h1 ?? toolTitle;
 const summary = variant?.summary ?? tx(tool.summary, locale);
 const updated = variant?.updated ?? tool.updated;
 const faq = variant?.faq ?? tool.faq;
+// 사용 예시는 본 도구 페이지에만 — 목적별 페이지에 붙이면 같은 글이 반복된다.
+const guide = variant ? undefined : toolGuideFor(tool.slug);
 // 원본 ↔ 목적별 페이지를 서로 잇는다(품질 관문 3번).
 const shortcuts = [
   ...(variant ? [{ href: `/tools/${tool.slug}/`, label: `${toolTitle} (모든 기능)` }] : []),
@@ -167,6 +170,26 @@ const railOn =
     </template>
 
     <div class="tool-foot">
+      {
+        guide && (
+          <section class="tool-guide">
+            <h2>이렇게 써 보세요</h2>
+            <p>{guide.situation}</p>
+            <ol>
+              {guide.steps.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+            {guide.tip && <p class="tool-guide-tip">{guide.tip}</p>}
+            <h2>자주 하는 실수</h2>
+            <ul>
+              {guide.mistakes.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
       <Faq items={faq} />
 
       {
@@ -441,6 +464,25 @@ const railOn =
   .related,
   .sources {
     margin-top: 2.5rem;
+  }
+
+  .tool-guide {
+    margin-bottom: 2.5rem;
+  }
+
+  .tool-guide ol,
+  .tool-guide ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .tool-guide-tip {
+    margin-bottom: 1.5rem;
+    padding-left: 0.8rem;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-soft);
   }
 
   h2 {
