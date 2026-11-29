@@ -473,8 +473,17 @@ const railOn =
     margin-top: 2.5rem;
   }
 
+  /* 위 도구 카드와 FAQ(.faq의 위 여백 3rem)와 같은 간격을 둔다. */
   .tool-guide {
-    margin-bottom: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .tool-guide * + h2 {
+    margin-top: 2rem;
+  }
+
+  .tool-guide h2 + p {
+    margin-bottom: 0.75rem;
   }
 
   .tool-guide ol,
