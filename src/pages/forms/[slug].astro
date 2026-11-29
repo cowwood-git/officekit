@@ -8,6 +8,7 @@ import LayoutMode from '@/components/forms/LayoutMode.astro';
 import ConfirmDialog from '@/components/forms/ConfirmDialog.astro';
 import CompanyPreset from '@/components/forms/CompanyPreset.astro';
 import RelatedForms from '@/components/forms/RelatedForms.astro';
+import { guidesForForm } from '@/data/guides';
 import ShareButton from '@/components/ShareButton.astro';
 import { isKidsForm } from '@/data/form-categories';
 import { FORM_FAMILIES, FORMS } from '@/data/forms';
@@ -31,6 +32,7 @@ interface Props {
 
 const { form } = Astro.props;
 const guide = formGuideFor(form.slug);
+const articles = guidesForForm(form.slug);
 const headerBlock = form.blocks.find(
   (block): block is Extract<FormBlock, { kind: 'header' }> => block.kind === 'header',
 );
@@ -208,6 +210,19 @@ const jsonLd = [
             <h2>자주 하는 실수</h2>
             <ul>
               {guide.mistakes.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )}
+
+        {articles.length > 0 && (
+          <>
+            <h2>더 읽어 보기</h2>
+            <ul>
+              {articles.map((article) => (
+                <li>
+                  <a href={`/guides/${article.slug}/`}>{article.title}</a>
+                </li>
+              ))}
             </ul>
           </>
         )}

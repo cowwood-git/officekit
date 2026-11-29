@@ -10,6 +10,7 @@ import ToolIntro from '@/components/ToolIntro.astro';
 import { adsAllowed } from '@/lib/ad-exclusions';
 import { groupFor } from '@/data/app-groups';
 import { iconFor } from '@/data/app-icons';
+import { guidesForTool } from '@/data/guides';
 import { toolGuideFor } from '@/data/tool-guides';
 import { CATEGORIES, getTool, tx, type Tool } from '@/data/tools';
 import { type Variant, variantsFor } from '@/data/variants';
@@ -45,6 +46,7 @@ const related = relatedToolsFor(tool.slug);
 // 형식 허브·작업 흐름으로도 잇는다(내부 링크 — src/lib/related-tools.ts).
 const hub = hubForTool(tool.slug);
 const toolWorkflows = workflowsFor(tool.slug);
+const toolArticles = locale === 'ko' ? guidesForTool(tool.slug) : [];
 const updatedLabel = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',
   month: 'long',
@@ -229,10 +231,15 @@ const railOn =
       }
 
       {
-        (hub || toolWorkflows.length > 0) && (
+        (hub || toolWorkflows.length > 0 || toolArticles.length > 0) && (
           <section class="related more">
             <h2>더 둘러보기</h2>
             <ul role="list">
+              {toolArticles.map((article) => (
+                <li>
+                  <a href={`/guides/${article.slug}/`}>가이드: {article.title}</a>
+                </li>
+              ))}
               {toolWorkflows.map((workflow) => (
                 <li>
                   <a href={`/workflows/${workflow.slug}/`}>작업 흐름: {workflow.title}</a>

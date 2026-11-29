@@ -1,0 +1,115 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/consts';
+import { GUIDE_CATEGORIES, GUIDES, type GuideCategory } from '@/data/guides';
+import { breadcrumbSchema, collectionPageSchema } from '@/lib/schema';
+
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/guides/';
+const title = '가이드 — 업무 서류와 파일 다루기';
+const description =
+  '근로계약서·퇴직금·주휴수당·세금계산서 같은 업무 서류 상식과, PDF·HWP·HEIC 파일을 다루는 방법을 예시와 출처를 붙여 정리한 글 모음입니다.';
+const jsonLd = [
+  collectionPageSchema(
+    site,
+    title,
+    description,
+    path,
+    GUIDES.map((guide) => ({
+      name: guide.title,
+      path: `/guides/${guide.slug}/`,
+      description: guide.description,
+    })),
+  ),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    { name: '가이드', path },
+  ]),
+];
+const groups = (Object.keys(GUIDE_CATEGORIES) as GuideCategory[])
+  .map((id) => ({ id, label: GUIDE_CATEGORIES[id], items: GUIDES.filter((guide) => guide.category === id) }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <div class="container page">
+    <Breadcrumbs items={[{ label: '홈', href: '/' }, { label: '가이드' }]} />
+    <header>
+      <p class="eyebrow">GUIDES</p>
+      <h1>가이드</h1>
+      <p class="lead">
+        양식을 채우기 전에, 파일을 올리기 전에 알아 두면 좋은 내용을 정리했습니다. 법과 세금에 관한 글은
+        조문과 정부 고시를 출처로 달았고, 계산은 직접 따라 할 수 있게 숫자 예시를 넣었습니다.
+      </p>
+    </header>
+
+    {
+      groups.map((group) => (
+        <section class="guide-group">
+          <h2>{group.label}</h2>
+          <ul>
+            {group.items.map((guide) => (
+              <li>
+                <a href={`/guides/${guide.slug}/`}>{guide.title}</a>
+                <p>{guide.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: 2.5rem 1rem;
+  }
+
+  .eyebrow {
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  h1 {
+    margin-top: 0.3rem;
+    font-size: var(--step-3);
+  }
+
+  .lead {
+    margin-top: 0.8rem;
+    max-width: 60ch;
+    color: var(--ink-soft);
+    font-size: var(--step-1);
+  }
+
+  .guide-group {
+    margin-top: 2.5rem;
+    max-width: var(--prose);
+  }
+
+  .guide-group h2 {
+    margin-bottom: 0.75rem;
+    font-size: var(--step-1);
+  }
+
+  .guide-group ul {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guide-group a {
+    font-weight: 700;
+  }
+
+  .guide-group p {
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+</style>

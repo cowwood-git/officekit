@@ -1,0 +1,188 @@
+---
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/consts';
+import { getForm } from '@/data/forms';
+import { GUIDE_CATEGORIES, GUIDES, getGuide } from '@/data/guides';
+import { getTool } from '@/data/tools';
+import { breadcrumbSchema } from '@/lib/schema';
+
+interface Props {
+  slug: string;
+}
+
+const guide = getGuide(Astro.props.slug);
+if (!guide) throw new Error(`${Astro.props.slug} 가이드를 찾을 수 없습니다.`);
+
+const site = Astro.site ?? new URL(SITE.url);
+const path = `/guides/${guide.slug}/`;
+const category = GUIDE_CATEGORIES[guide.category];
+
+const links = [
+  ...guide.tools.map((slug) => {
+    const tool = getTool(slug);
+    if (!tool) throw new Error(`${guide.slug}: 도구 ${slug} 없음`);
+    return { href: `/tools/${slug}/`, label: tool.title.ko, kind: '도구' };
+  }),
+  ...guide.forms.map((slug) => {
+    const form = getForm(slug);
+    if (!form) throw new Error(`${guide.slug}: 양식 ${slug} 없음`);
+    return { href: `/forms/${slug}/`, label: form.title, kind: '양식' };
+  }),
+];
+const others = GUIDES.filter((item) => item.category === guide.category && item.slug !== guide.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    datePublished: guide.published,
+    dateModified: guide.updated,
+    inLanguage: 'ko',
+    mainEntityOfPage: new URL(path, site).href,
+    author: { '@type': 'Organization', name: SITE.name, url: site.href },
+    publisher: { '@type': 'Organization', name: SITE.name, url: site.href },
+  },
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    { name: '가이드', path: '/guides/' },
+    { name: guide.title, path },
+  ]),
+];
+---
+
+<BaseLayout title={guide.title} description={guide.description} path={path} jsonLd={jsonLd}>
+  <article class="container page guide">
+    <Breadcrumbs
+      items={[
+        { label: '홈', href: '/' },
+        { label: '가이드', href: '/guides/' },
+        { label: guide.title },
+      ]}
+    />
+    <header>
+      <p class="eyebrow">{category}</p>
+      <h1>{guide.title}</h1>
+      <p class="lead">{guide.lead}</p>
+      <p class="guide-meta">
+        <time datetime={guide.published}>{guide.published}</time> 작성
+        {guide.updated !== guide.published && (
+          <>
+            · <time datetime={guide.updated}>{guide.updated}</time> 고침
+          </>
+        )}
+        · 옷깃 편집
+      </p>
+    </header>
+
+    <div class="prose">
+      <slot />
+
+      {
+        guide.legal && (
+          <p class="guide-legal">
+            이 글은 {guide.updated} 기준 법령을 정리한 일반 안내이며, 개별 사안에 대한 법률·세무 자문이
+            아닙니다. 회사 사정에 따라 결론이 달라질 수 있으니 고용노동부 고객상담센터(국번 없이 1350)나
+            국세청 상담센터(국번 없이 126), 또는 노무사·세무사에게 확인하세요.
+          </p>
+        )
+      }
+
+      {
+        links.length > 0 && (
+          <>
+            <h2>이 글과 함께 쓰는 도구·양식</h2>
+            <ul class="guide-links">
+              {links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a> <small>{link.kind}</small>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      {
+        guide.sources.length > 0 && (
+          <>
+            <h2>출처</h2>
+            <ul>
+              {guide.sources.map((source) => (
+                <li>
+                  <a href={source.href} rel={source.href.startsWith('/') ? undefined : 'noopener'}>
+                    {source.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      {
+        others.length > 0 && (
+          <>
+            <h2>같은 주제의 다른 글</h2>
+            <ul>
+              {others.map((item) => (
+                <li>
+                  <a href={`/guides/${item.slug}/`}>{item.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: 2.5rem 1rem;
+  }
+
+  .eyebrow {
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  h1 {
+    margin-top: 0.3rem;
+    font-size: var(--step-3);
+  }
+
+  .lead {
+    margin-top: 0.8rem;
+    max-width: 60ch;
+    color: var(--ink-soft);
+    font-size: var(--step-1);
+  }
+
+  .guide-meta {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  .prose {
+    margin-top: 2rem;
+  }
+
+  .guide-legal {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .guide-links small {
+    color: var(--ink-soft);
+  }
+</style>
