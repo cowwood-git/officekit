@@ -22,7 +22,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="이미지 회전·뒤집기 — 90° 회전, 좌우·상하 반전"
+  title="이미지 회전·뒤집기 — 90° 회전, 1° 기울기 보정, 좌우·상하 반전"
   description={tool.description.ko}
   path={path}
   jsonLd={jsonLd}
@@ -46,6 +46,7 @@ const jsonLd = [
 
         <div id="ir-stage" class="ir-stage">
           <canvas id="ir-canvas" aria-label="회전 미리보기"></canvas>
+          <div id="ir-guide" class="ir-guide" aria-hidden="true" hidden></div>
         </div>
 
         <div class="ir-toolbar">
@@ -62,6 +63,24 @@ const jsonLd = [
             ↕ 상하 반전
           </button>
           <button id="ir-reset-transform" class="btn btn-secondary" type="button">초기화</button>
+        </div>
+
+        <div class="ir-fine">
+          <label for="ir-fine">기울기 보정 <output id="ir-fine-value" for="ir-fine">0°</output></label>
+          <div class="ir-fine-row">
+            <button id="ir-fine-minus" class="btn btn-secondary" type="button" aria-label="왼쪽으로 1도">
+              −1°
+            </button>
+            <input id="ir-fine" type="range" min="-45" max="45" step="1" value="0" />
+            <button id="ir-fine-plus" class="btn btn-secondary" type="button" aria-label="오른쪽으로 1도">
+              +1°
+            </button>
+          </div>
+          <label class="ir-crop">
+            <input id="ir-crop" type="checkbox" checked />
+            빈 모서리 잘라내기
+          </label>
+          <small>격자선에 수평선·문서 가장자리를 맞추세요. 키보드 ←·→ 로도 1°씩 움직입니다.</small>
         </div>
 
         <div class="ir-output">
@@ -99,7 +118,8 @@ const jsonLd = [
       <h2>회전과 뒤집기 차이</h2>
       <p>
         <strong>회전</strong>은 이미지를 90° 단위로 돌립니다. 세로로 찍힌 사진을 바로 세우거나, 스캔본
-        방향을 맞출 때 씁니다. <strong>뒤집기</strong>는 거울처럼 좌우 또는 상하를 반전합니다. 사진 자체를
+        방향을 맞출 때 씁니다. <strong>기울기 보정</strong>은 1° 단위로 최대 45°까지 돌려, 살짝 비뚤게 찍힌
+        수평선이나 문서를 바로잡습니다. <strong>뒤집기</strong>는 거울처럼 좌우 또는 상하를 반전합니다. 사진 자체를
         돌리지 않고 방향만 바꾸므로 글자가 거꾸로 보일 수 있습니다.
       </p>
 
@@ -107,13 +127,19 @@ const jsonLd = [
       <ul>
         <li>휴대폰으로 찍은 사진이 옆으로 누워 있을 때</li>
         <li>스캔한 문서의 방향이 90° 돌아가 있을 때</li>
+        <li>바다·건물 사진의 수평선이 몇 도 기울어 있을 때</li>
         <li>셀카·제품 사진을 거울 모드로 바꾸고 싶을 때</li>
         <li>인쇄용 사진을 세로·가로 방향에 맞출 때</li>
       </ul>
 
       <h2>알아두세요</h2>
       <ul>
-        <li>회전은 <strong>90° 단위</strong>입니다. 1° 단위 미세 조정은 지원하지 않습니다.</li>
+        <li>
+          기울기 보정을 하면 네 모서리에 빈 곳이 생깁니다. <strong>빈 모서리 잘라내기</strong>를 켜 두면 원래
+          비율을 유지한 채 빈 곳이 보이지 않는 만큼만 남기고(가장자리가 조금 잘림), 끄면 이미지를 모두 담고
+          빈 곳을 흰색(JPG) 또는 투명(PNG·WebP)으로 채웁니다.
+        </li>
+        <li>90° 회전은 픽셀을 그대로 옮기지만, 1° 단위 회전은 픽셀을 다시 계산하므로 아주 조금 부드러워집니다.</li>
         <li>저장할 때 원본 해상도를 유지하며, EXIF 회전 정보는 결과에 반영되고 제거됩니다.</li>
         <li>GIF는 첫 프레임만 처리합니다. 애니메이션은 유지되지 않습니다.</li>
         <li>JPG로 저장하면 투명 영역이 흰색으로 채워집니다. 투명 배경은 PNG를 선택하세요.</li>
@@ -137,6 +163,7 @@ const jsonLd = [
 
 <style>
   .ir-stage {
+    position: relative;
     display: grid;
     place-items: center;
     max-width: 100%;
@@ -162,6 +189,66 @@ const jsonLd = [
       0 8px,
       8px -8px,
       -8px 0;
+  }
+
+  /* 기울기 보정 중 수평·수직을 맞춰 보는 격자. 미리보기 캔버스(패딩 안쪽) 위에 겹친다. */
+  .ir-guide {
+    position: absolute;
+    inset: 0.75rem;
+    background-image:
+      linear-gradient(to right, rgb(0 0 0 / 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.28) 1px, transparent 1px);
+    background-size: 12.5% 12.5%;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+    pointer-events: none;
+  }
+
+  .ir-guide[hidden] {
+    display: none;
+  }
+
+  .ir-fine {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .ir-fine > label:first-child {
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .ir-fine output {
+    margin-left: 0.35rem;
+    color: var(--accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ir-fine-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ir-fine-row .btn {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .ir-crop {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+  }
+
+  .ir-fine small {
+    color: var(--muted);
+    font-size: 0.78rem;
   }
 
   .ir-toolbar {

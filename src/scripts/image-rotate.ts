@@ -2,10 +2,11 @@ import { displayScale, type Size } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import {
-  canvasTransform,
+  clampFine,
   normalizeTurns,
   type QuarterTurns,
-  rotatedSize,
+  type RotationLayout,
+  rotationLayout,
 } from '@/lib/image-rotate';
 
 interface State {
@@ -13,6 +14,8 @@ interface State {
   bitmap: ImageBitmap;
   natural: Size;
   turns: QuarterTurns;
+  /** 미세 회전(°, -45~45). 양수는 시계 방향. */
+  fine: number;
   flipH: boolean;
   flipV: boolean;
   resultUrl?: string;
@@ -51,6 +54,12 @@ export function initImageRotate(): void {
   const flipHButton = byId<HTMLButtonElement>('ir-flip-h');
   const flipVButton = byId<HTMLButtonElement>('ir-flip-v');
   const resetButton = byId<HTMLButtonElement>('ir-reset-transform');
+  const fineRange = byId<HTMLInputElement>('ir-fine');
+  const fineValue = byId<HTMLElement>('ir-fine-value');
+  const fineMinus = byId<HTMLButtonElement>('ir-fine-minus');
+  const finePlus = byId<HTMLButtonElement>('ir-fine-plus');
+  const cropToggle = byId<HTMLInputElement>('ir-crop');
+  const guide = byId<HTMLElement>('ir-guide');
   const format = byId<HTMLSelectElement>('ir-format');
   const quality = byId<HTMLInputElement>('ir-quality');
   const qualityValue = byId<HTMLElement>('ir-quality-value');
@@ -95,34 +104,49 @@ export function initImageRotate(): void {
     if (download) download.hidden = true;
   };
 
-  const draw = (target: HTMLCanvasElement, width: number, height: number) => {
+  const currentLayout = (): RotationLayout | null =>
+    state
+      ? rotationLayout(
+          state.natural.width,
+          state.natural.height,
+          state.turns,
+          state.fine,
+          cropToggle?.checked ?? true,
+        )
+      : null;
+
+  /** 결과(또는 미리보기) 캔버스에 그린다. 원본은 늘 원래 비율로 그리고, 캔버스를 돌린다. */
+  const draw = (target: HTMLCanvasElement, layout: RotationLayout) => {
     if (!state) return;
     const context = target.getContext('2d');
     if (!context) return;
+    const { width, height } = target;
     context.clearRect(0, 0, width, height);
     if (format?.value === 'image/jpeg') {
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, width, height);
     }
-    const transform = canvasTransform(width, height, state.turns, state.flipH, state.flipV);
+    const scale = width / layout.width;
+    const { width: imageWidth, height: imageHeight } = state.natural;
     context.save();
-    context.translate(transform.translateX, transform.translateY);
-    context.rotate(transform.rotate);
-    context.scale(transform.scaleX, transform.scaleY);
-    context.drawImage(state.bitmap, -width / 2, -height / 2, width, height);
+    context.imageSmoothingQuality = 'high';
+    context.translate(width / 2, height / 2);
+    context.rotate(layout.radians);
+    context.scale((state.flipH ? -1 : 1) * scale, (state.flipV ? -1 : 1) * scale);
+    context.drawImage(state.bitmap, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight);
     context.restore();
   };
 
   const renderPreview = () => {
-    if (!state) return;
-    const size = rotatedSize(state.natural.width, state.natural.height, state.turns);
-    const scale = displayScale(size, {
+    const layout = currentLayout();
+    if (!state || !layout) return;
+    const scale = displayScale(layout, {
       width: PREVIEW_MAX_WIDTH,
       height: PREVIEW_MAX_HEIGHT,
     });
-    canvas.width = Math.max(1, Math.round(size.width * scale));
-    canvas.height = Math.max(1, Math.round(size.height * scale));
-    draw(canvas, canvas.width, canvas.height);
+    canvas.width = Math.max(1, Math.round(layout.width * scale));
+    canvas.height = Math.max(1, Math.round(layout.height * scale));
+    draw(canvas, layout);
     if (stage) {
       stage.style.width = `${canvas.width}px`;
       stage.style.height = `${canvas.height}px`;
@@ -130,9 +154,13 @@ export function initImageRotate(): void {
     canvas.style.width = `${canvas.width}px`;
     canvas.style.height = `${canvas.height}px`;
 
+    const angle = state.fine === 0 ? '' : ` · 기울기 ${state.fine > 0 ? '+' : ''}${state.fine}°`;
     if (info) {
-      info.textContent = `${size.width} × ${size.height}px · ${formatBytes(state.file.size)}`;
+      info.textContent = `${layout.width} × ${layout.height}px${angle} · ${formatBytes(state.file.size)}`;
     }
+    if (fineRange) fineRange.value = String(state.fine);
+    if (fineValue) fineValue.textContent = `${state.fine > 0 ? '+' : ''}${state.fine}°`;
+    if (guide) guide.hidden = state.fine === 0;
     if (flipHButton) flipHButton.setAttribute('aria-pressed', String(state.flipH));
     if (flipVButton) flipVButton.setAttribute('aria-pressed', String(state.flipV));
   };
@@ -162,6 +190,7 @@ export function initImageRotate(): void {
         bitmap,
         natural: { width: bitmap.width, height: bitmap.height },
         turns: 0,
+        fine: 0,
         flipH: false,
         flipV: false,
       };
@@ -207,10 +236,20 @@ export function initImageRotate(): void {
     update(() => {
       if (!state) return;
       state.turns = 0;
+      state.fine = 0;
       state.flipH = false;
       state.flipV = false;
     }),
   );
+
+  const setFine = (degrees: number) =>
+    update(() => {
+      if (state) state.fine = clampFine(degrees);
+    });
+  fineRange?.addEventListener('input', () => setFine(Number(fineRange.value)));
+  fineMinus?.addEventListener('click', () => setFine((state?.fine ?? 0) - 1));
+  finePlus?.addEventListener('click', () => setFine((state?.fine ?? 0) + 1));
+  cropToggle?.addEventListener('change', () => update(() => {}));
 
   format?.addEventListener('change', () => {
     clearResult();
@@ -232,11 +271,12 @@ export function initImageRotate(): void {
         status.textContent = '저장하는 중…';
 
         try {
-          const size = rotatedSize(state.natural.width, state.natural.height, state.turns);
+          const size = currentLayout();
+          if (!size) return;
           const output = document.createElement('canvas');
           output.width = size.width;
           output.height = size.height;
-          draw(output, size.width, size.height);
+          draw(output, size);
 
           const mime = format?.value ?? 'image/jpeg';
           const blob = await canvasToBlob(

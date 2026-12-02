@@ -799,25 +799,33 @@ export const tools: Tool[] = [
       ja: '画像の回転・反転',
     },
     summary: {
-      ko: '눕거나 거꾸로 찍힌 사진을 90°씩 돌리고, 거울처럼 좌우·상하 반전합니다.',
-      en: 'Rotate images by 90° or flip them horizontally and vertically.',
-      ja: '画像を90°回転、または左右・上下に反転します。',
+      ko: '눕거나 거꾸로 찍힌 사진을 90°씩 돌리고, 살짝 기운 사진은 1°씩 바로잡고, 좌우·상하 반전합니다.',
+      en: 'Rotate images by 90°, straighten them 1° at a time, or flip them horizontally and vertically.',
+      ja: '画像を90°回転、1°単位で傾きを補正、または左右・上下に反転します。',
     },
     description: {
-      ko: '이미지를 90° 단위로 회전하거나 좌우·상하로 뒤집어 저장합니다. 원본 해상도를 유지하고 JPG·PNG·WebP로 내려받으며 사진은 서버로 전송되지 않습니다.',
-      en: 'Rotate images in 90° steps or flip them horizontally and vertically. Keep the original resolution and export to JPG, PNG, or WebP.',
-      ja: '画像を90°単位で回転・反転し、元の解像度のままJPG・PNG・WebPで保存できます。',
+      ko: '이미지를 90° 단위로 회전하고, 기울어진 사진은 1° 단위로 최대 45°까지 바로잡으며, 좌우·상하로 뒤집어 저장합니다. 빈 모서리는 자동으로 잘라 낼 수 있고 JPG·PNG·WebP로 내려받으며 사진은 서버로 전송되지 않습니다.',
+      en: 'Rotate images in 90° steps, straighten tilted photos in 1° steps up to 45°, or flip them. Optionally crop the empty corners and export to JPG, PNG, or WebP.',
+      ja: '画像を90°単位で回転し、傾いた写真は1°単位(最大45°)で補正、左右・上下に反転してJPG・PNG・WebPで保存できます。',
     },
-    keywords: ['이미지 회전', '사진 돌리기', '이미지 뒤집기', '사진 반전', '사진 방향'],
-    updated: '2026-11-10',
+    keywords: [
+      '이미지 회전',
+      '사진 돌리기',
+      '이미지 뒤집기',
+      '사진 반전',
+      '사진 방향',
+      '사진 기울기 보정',
+      '수평 맞추기',
+    ],
+    updated: '2026-12-02',
     faq: [
       {
         q: '원본 화질이 떨어지나요?',
-        a: '회전은 원본 픽셀을 다시 배치하는 것이라 해상도가 유지됩니다. 다만 JPG로 저장하면 재압축이 일어나므로, 최고 화질이 필요하면 PNG를 선택하세요.',
+        a: '90° 회전은 원본 픽셀을 다시 배치하는 것이라 해상도가 유지됩니다. 1° 단위 기울기 보정은 픽셀을 새로 계산하므로 아주 조금 부드러워지고, 빈 모서리를 잘라 내면 그만큼 크기가 줄어듭니다. JPG로 저장하면 재압축이 일어나므로, 최고 화질이 필요하면 PNG를 선택하세요.',
       },
       {
         q: '미세하게 기울어진 사진도 바로잡을 수 있나요?',
-        a: '이 도구는 90° 단위 회전만 지원합니다. 1° 단위 미세 보정은 지원하지 않습니다.',
+        a: '네. 기울기 보정 슬라이더나 −1°·+1° 버튼으로 1° 단위, 최대 45°까지 돌릴 수 있습니다. 미리보기에 격자선이 나타나니 수평선이나 문서 가장자리를 맞추세요. 빈 모서리 잘라내기를 켜 두면 돌리면서 생긴 빈 곳 없이 원래 비율로 저장됩니다.',
       },
       {
         q: '여러 장을 한 번에 돌릴 수 있나요?',
