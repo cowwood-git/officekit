@@ -416,6 +416,26 @@ const { type } = Astro.props;
 }
 
 {
+  type === 'text-image' && (
+    <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
+      <use href="#demo-photo" x="92" y="22" width="88" height="66" />
+      <text class="demo-file-label" x="98" y="33"></text>
+      <g class="d-in-1" style="--fx:0px;--fy:-4px">
+        <text x="136" y="52" class="demo-accent-text" font-size="12" font-weight="800" text-anchor="middle">
+          가나다
+        </text>
+      </g>
+      <g class="d-in-2" style="--fx:0px;--fy:4px">
+        <rect x="106" y="70" width="60" height="12" rx="2" fill="var(--surface)" opacity="0.85" />
+        <text x="136" y="78.5" font-size="6.5" font-weight="700" text-anchor="middle" fill="var(--ink)">
+          사진 설명 한 줄
+        </text>
+      </g>
+    </svg>
+  )
+}
+
+{
   type === 'extract-image-text' && (
     <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
       <g class="txt-source">

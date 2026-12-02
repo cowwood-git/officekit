@@ -120,7 +120,22 @@ export const NEXT_BY_EXT: Record<string, string[]> = {
 };
 
 // 도구별 결과 형식 예외. 예: 스캔 결과 PDF는 OCR, 페이지 이미지는 이미지 OCR로.
+/** 이미지 결과(jpg·png·webp)에 같은 다음 도구를 붙일 때. */
+const imageNext = (list: string[]): Record<string, string[]> => ({
+  jpg: list,
+  jpeg: list,
+  png: list,
+  webp: list,
+});
+
 export const NEXT_BY_SLUG: Record<string, Record<string, string[]>> = {
+  // 모양을 다듬은 사진 → 글자 넣기로 이어지는 일이 많다(섬네일·사진 설명).
+  'image-crop': imageNext(['image-text', 'image-compress', 'image-mosaic']),
+  'image-rotate': imageNext(['image-text', 'image-compress', 'image-crop']),
+  'image-resize': imageNext(['image-text', 'image-compress', 'jpg-to-pdf']),
+  'image-collage': imageNext(['image-text', 'image-compress', 'jpg-to-pdf']),
+  'image-frame': imageNext(['image-text', 'image-compress', 'jpg-to-pdf']),
+  'image-text': imageNext(['image-compress', 'jpg-to-pdf', 'image-watermark']),
   'doc-scanner': {
     pdf: ['pdf-ocr', 'pdf-compress'],
     jpg: ['image-ocr', 'image-compress'],

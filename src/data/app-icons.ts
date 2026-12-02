@@ -42,6 +42,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'image-crop': 'selection',
   'image-mosaic': 'grid-nine',
   'image-watermark': 'copyright',
+  'image-text': 'text-t',
   'image-merge': 'square-split-horizontal',
   'image-split': 'square-split-vertical',
   'image-info': 'info',

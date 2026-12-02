@@ -216,6 +216,11 @@ export const WORK_STEPS: Record<string, WorkSpec> = {
     steps: ['이미지 읽기', '새 크기 계산', '고화질로 다시 그리기', '파일 묶기'],
     units: NORMAL,
   },
+  'image-text': {
+    title: '글자를 넣는 중',
+    steps: ['이미지 읽기', '글자 그리기', '파일 저장'],
+    units: LIGHT,
+  },
   'image-rotate': {
     title: '회전·반전하는 중',
     steps: ['이미지 읽기', '회전·반전 적용', '파일 저장'],

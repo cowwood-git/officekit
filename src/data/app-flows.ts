@@ -45,6 +45,7 @@ export const APP_FLOWS: Record<string, string> = {
   'image-mosaic': '이미지 → 모자이크',
   'image-ocr': '이미지 → 텍스트',
   'image-watermark': '이미지 → 워터마크',
+  'image-text': '이미지 → 글자 넣은 이미지',
   'image-merge': '여러 장 → 1장',
   'image-split': '1장 → 여러 조각',
   'image-info': '사진 → EXIF 확인·삭제',

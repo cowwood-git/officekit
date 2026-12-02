@@ -277,6 +277,11 @@ export const TOOL_HUBS: ToolHub[] = [
           href: '/tools/remove-background/',
         },
         {
+          need: '사진에 제목·설명 글자 쓰기',
+          tool: '이미지에 글자 넣기',
+          href: '/tools/image-text/',
+        },
+        {
           need: '사진 속 글자 옮겨 적기',
           tool: '이미지 OCR',
           href: '/tools/image-ocr/',

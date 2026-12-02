@@ -151,6 +151,7 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
   'image-mosaic': cap('image', ['protect', 'edit'], ['image'], ['image']),
   'image-ocr': cap('image', ['extract'], ['image'], ['txt'], ['ocr']),
   'image-watermark': cap('image', ['edit'], ['image'], ['image'], ['batch']),
+  'image-text': cap('image', ['edit'], ['image'], ['image']),
   'image-merge': cap('image', ['organize', 'edit'], ['image'], ['image']),
   'image-split': cap('image', ['organize', 'edit'], ['image'], ['image']),
   'image-info': cap('image', ['view'], ['image'], []),

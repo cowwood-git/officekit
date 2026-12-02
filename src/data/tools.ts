@@ -487,7 +487,69 @@ export const tools: Tool[] = [
         href: 'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Drawing_text',
       },
     ],
-    related: ['image-crop', 'image-mosaic', 'image-compress'],
+    related: ['image-text', 'image-crop', 'image-compress'],
+  },
+  {
+    slug: 'image-text',
+    category: 'image',
+    icon: '🔤',
+    title: {
+      ko: '이미지에 글자 넣기',
+      en: 'Add Text to Image',
+      ja: '画像に文字入れ',
+    },
+    summary: {
+      ko: '사진 위 원하는 자리에 제목·설명 글자를 끌어다 놓고 저장합니다.',
+      en: 'Place titles and captions anywhere on a photo by dragging, then save.',
+      ja: '写真の好きな位置にタイトルや説明文をドラッグで配置して保存します。',
+    },
+    description: {
+      ko: '사진에 글자 상자를 여러 개 넣고 끌어서 자리를 잡습니다. 크기·색·글꼴·굵기·테두리·그림자·배경 상자를 상자마다 정하고, 원본 해상도 그대로 JPG·PNG·WebP로 저장합니다. 사진은 서버로 전송되지 않습니다.',
+      en: 'Add several text boxes to a photo and drag them into place. Set size, color, font, outline, shadow, and background box per box, then export at full resolution. Nothing is uploaded.',
+      ja: '写真に複数のテキストボックスを追加し、ドラッグで配置。サイズ・色・フォント・縁取り・影・背景ボックスを個別に設定し、元の解像度で保存できます。',
+    },
+    keywords: [
+      '이미지에 글자 넣기',
+      '사진에 글씨 쓰기',
+      '사진 텍스트 넣기',
+      '섬네일 제목',
+      '사진 문구 넣기',
+      '캡처 설명 달기',
+    ],
+    updated: '2026-12-02',
+    faq: [
+      {
+        q: '글자를 여러 개 넣을 수 있나요?',
+        a: '네. “글자 추가”로 최대 12개의 글자 상자를 만들 수 있고, 상자마다 크기·색·글꼴·위치를 따로 정합니다. 위쪽 목록에서 상자를 고르거나 미리보기에서 글자를 눌러 선택합니다.',
+      },
+      {
+        q: '저장한 뒤에 글자를 고칠 수 있나요?',
+        a: '저장한 이미지에는 글자가 그려져 있어 다시 고칠 수 없습니다. 이 화면을 닫기 전이라면 글자를 고친 뒤 다시 저장하면 됩니다. 원본 사진은 따로 보관하세요.',
+      },
+      {
+        q: '배경이 복잡해서 글자가 안 보입니다.',
+        a: '배경 상자를 켜고 진하기를 40~60%로 두거나, 흰 글자에 검은 테두리를 켜세요. 그림자만으로 부족할 때 가장 확실한 방법입니다.',
+      },
+      {
+        q: '같은 글자를 여러 사진에 넣을 수 있나요?',
+        a: '“사진만 바꾸기”를 누르고 다음 사진을 고르면 지금 만든 글자 상자가 그대로 남습니다. 사진마다 저장하면 됩니다. 사진 크기가 달라도 글자 크기와 위치는 사진 대비 비율로 맞춰집니다.',
+      },
+    ],
+    sources: [
+      {
+        label: 'MDN — CanvasRenderingContext2D.fillText',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/fillText',
+      },
+      {
+        label: 'MDN — CSS Font Loading API (FontFace)',
+        href: 'https://developer.mozilla.org/en-US/docs/Web/API/FontFace',
+      },
+      {
+        label: '학교안심 받아쓰기 글꼴(한국교육학술정보원, SIL OFL 1.1)',
+        href: 'https://copyright.keris.or.kr/',
+      },
+    ],
+    related: ['image-watermark', 'image-crop', 'image-compress'],
   },
   {
     slug: 'image-merge',

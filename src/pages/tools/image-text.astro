@@ -1,0 +1,386 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { POSITION_PRESETS } from '@/lib/image-text';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+
+const tool = getTool('image-text');
+if (!tool) throw new Error('image-text 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/image-text/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '이미지에 글자 넣기', path },
+  ]),
+];
+---
+
+<BaseLayout
+  title="이미지에 글자 넣기 — 사진에 문구·제목·설명 쓰기"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">이미지에 글자 넣기</h2>
+
+      <label class="dropzone" id="it-drop" for="it-input">
+        <span class="dropzone-icon" aria-hidden="true">🔤</span>
+        <strong>글자를 넣을 이미지를 끌어다 놓으세요</strong>
+        <small>JPG · PNG · WebP · GIF 첫 프레임 · 50MB</small>
+        <input id="it-input" class="visually-hidden" type="file" accept="image/*" />
+      </label>
+
+      <p id="it-status" class="status" role="status" aria-live="polite"></p>
+      <p id="it-error" class="error" role="alert" hidden></p>
+
+      <div id="it-panel" hidden>
+        <p id="it-info" class="file-info-line"></p>
+
+        <div class="it-workspace">
+          <div class="it-stage">
+            <canvas
+              id="it-canvas"
+              tabindex="0"
+              aria-label="글자 넣기 미리보기. 글자를 끌어서 옮기거나, 선택한 글자를 방향키로 옮깁니다."
+            ></canvas>
+            <p class="it-hint">글자를 끌어서 옮기세요. 방향키 1%, Shift+방향키 5%씩 움직입니다.</p>
+          </div>
+
+          <div class="it-editor">
+            <div class="it-layer-bar">
+              <div id="it-layers" class="it-layers" role="group" aria-label="글자 상자 목록"></div>
+              <div class="it-layer-actions">
+                <button id="it-add" class="btn btn-secondary" type="button">+ 글자 추가</button>
+                <button id="it-remove" class="btn btn-secondary" type="button">선택한 글자 삭제</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="it-text">문구 <small>(Enter로 줄바꿈)</small></label>
+              <textarea id="it-text" rows="3" spellcheck="false"></textarea>
+            </div>
+
+            <div class="it-grid">
+              <div class="field">
+                <label for="it-font">글꼴</label>
+                <select id="it-font">
+                  <option value="sans">기본 고딕</option>
+                  <option value="nanum">나눔고딕</option>
+                  <option value="serif">명조</option>
+                  <option value="hand">손글씨(받아쓰기체)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="it-position">위치</label>
+                <select id="it-position">
+                  <option value="">직접 옮기기</option>
+                  {POSITION_PRESETS.map((preset) => <option value={preset.id}>{preset.label}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="it-size">크기 <span id="it-size-value">7%</span></label>
+                <input id="it-size" type="range" min="2" max="25" step="0.5" value="7" />
+              </div>
+              <div class="field">
+                <label for="it-align">줄 정렬</label>
+                <select id="it-align">
+                  <option value="left">왼쪽</option>
+                  <option value="center" selected>가운데</option>
+                  <option value="right">오른쪽</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="it-styles">
+              <label class="it-color-field">
+                <input id="it-color" type="color" value="#ffffff" />
+                글자색
+              </label>
+              <label class="check"><input id="it-bold" type="checkbox" checked /> 굵게</label>
+              <label class="check"><input id="it-shadow" type="checkbox" checked /> 그림자</label>
+              <span class="it-option">
+                <label class="check"><input id="it-stroke" type="checkbox" /> 테두리</label>
+                <input id="it-stroke-color" type="color" value="#000000" aria-label="테두리 색" />
+              </span>
+              <span class="it-option">
+                <label class="check"><input id="it-box" type="checkbox" /> 배경 상자</label>
+                <input id="it-box-color" type="color" value="#000000" aria-label="배경 상자 색" />
+              </span>
+            </div>
+            <div class="field">
+              <label for="it-box-opacity">배경 상자 진하기 <span id="it-box-opacity-value">50%</span></label>
+              <input id="it-box-opacity" type="range" min="10" max="100" step="5" value="50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="it-output">
+          <div class="field">
+            <label for="it-format">저장 형식</label>
+            <select id="it-format">
+              <option value="image/jpeg" selected>JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="it-quality">화질 <span id="it-quality-value">92%</span></label>
+            <input id="it-quality" type="range" min="0.6" max="0.95" step="0.05" value="0.92" />
+          </div>
+        </div>
+
+        <div class="tool-actions">
+          <button id="it-apply" class="btn" type="button">글자 넣은 이미지 저장</button>
+          <button id="it-replace" class="btn btn-secondary" type="button">사진만 바꾸기</button>
+        </div>
+
+        <div id="it-result" class="result-panel" tabindex="-1" hidden>
+          <p class="result-value">완성한 이미지</p>
+          <img id="it-result-image" class="result-image" alt="글자를 넣은 이미지 미리보기" />
+          <p id="it-result-summary" class="notice"></p>
+          <div class="tool-actions">
+            <a id="it-download" class="btn" href="#" hidden>결과 내려받기</a>
+          </div>
+        </div>
+
+        <div class="handoff-callout">
+          <div class="handoff-copy">
+            <strong>사진 전체에 같은 문구를 깔고 싶나요?</strong>
+            <p>“대외비”·연락처처럼 도용을 막는 문구는 반복 배치가 되는 이미지 워터마크가 더 빠릅니다.</p>
+          </div>
+          <a class="btn btn-secondary" href="/tools/image-watermark/" data-flow-handoff="image-watermark"
+            >이미지 워터마크로 →</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>워터마크와 무엇이 다른가요?</h2>
+      <p>
+        <strong>이미지 워터마크</strong>는 한 가지 문구를 사진 전체에 옅게 반복하거나 정해진 자리에 한 번 넣는
+        도구입니다. 이 도구는 <strong>글자 상자를 여러 개</strong> 만들어 각각 원하는 자리에 끌어다 놓고,
+        크기·색·글꼴·테두리·배경 상자를 따로 정할 수 있습니다. 섬네일 제목, 사진 설명, 캡처 화면의 안내 글처럼
+        “읽히라고 넣는 글자”에 맞습니다.
+      </p>
+
+      <h2>이럴 때 씁니다</h2>
+      <ul>
+        <li>블로그·쇼핑몰 섬네일에 큰 제목을 넣을 때</li>
+        <li>행사 사진에 날짜·장소를 적어 공유할 때</li>
+        <li>프로그램 캡처 화면에 “여기를 누르세요” 같은 안내를 달 때</li>
+        <li>현장 사진에 위치·점검 결과를 적어 보고서에 붙일 때</li>
+      </ul>
+
+      <h2>잘 읽히게 넣는 요령</h2>
+      <ul>
+        <li>
+          배경이 복잡한 사진에는 <strong>배경 상자</strong>를 켜고 진하기를 40~60%로 두면 사진을 크게 가리지 않고도
+          글자가 또렷해집니다.
+        </li>
+        <li>밝은 하늘·흰 벽 위의 흰 글자는 <strong>테두리</strong>를 검은색으로 켜면 읽힙니다.</li>
+        <li>
+          휴대폰에서 작게 보일 섬네일이라면 크기를 10% 이상으로 키우고, 한 줄은 열두 글자 안쪽으로 줄이는 편이
+          좋습니다.
+        </li>
+        <li>여러 글자 상자를 쓸 때는 제목·설명처럼 크기를 두 단계 정도로만 나누면 정돈되어 보입니다.</li>
+      </ul>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>저장할 때 원본 해상도를 그대로 유지합니다. 글자 크기는 사진 짧은 변 대비 비율이라 미리보기와 같은 자리·크기로 들어갑니다.</li>
+        <li>글자는 이미지에 그려 넣으므로 저장한 뒤에는 고칠 수 없습니다. 원본 사진은 따로 보관하세요.</li>
+        <li>
+          나눔고딕·손글씨는 고를 때 글꼴 파일을 한 번 내려받습니다. 기본 고딕·명조는 기기에 있는 글꼴을 쓰므로
+          윈도우·맥·휴대폰에서 모양이 조금 다를 수 있습니다.
+        </li>
+        <li>JPG로 저장하면 투명 영역이 흰색으로 채워집니다. 투명 배경은 PNG를 선택하세요.</li>
+        <li>“사진만 바꾸기”를 누르면 지금 만든 글자 상자를 그대로 두고 다른 사진에 같은 글자를 넣을 수 있습니다.</li>
+      </ul>
+
+      <h2>파일은 서버로 가지 않습니다</h2>
+      <p>
+        이미지를 읽고 글자를 그리는 일이 모두 브라우저 안에서 일어납니다. 개인 사진이나 회사 화면 캡처도 서버에
+        올리지 않고 글자를 넣을 수 있습니다. 자세한 원리는 <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initImageText } from '../../scripts/image-text';
+
+  initImageText();
+</script>
+
+<style>
+  .it-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .it-stage {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-muted);
+  }
+
+  #it-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: grab;
+    background:
+      linear-gradient(45deg, #e9ecef 25%, transparent 25%),
+      linear-gradient(-45deg, #e9ecef 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e9ecef 75%),
+      linear-gradient(-45deg, transparent 75%, #e9ecef 75%);
+    background-size: 16px 16px;
+    background-position:
+      0 0,
+      0 8px,
+      8px -8px,
+      -8px 0;
+  }
+
+  #it-canvas[data-dragging] {
+    cursor: grabbing;
+  }
+
+  #it-canvas:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .it-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .it-editor {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .it-layer-bar {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .it-layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .it-layers :global(.it-layer) {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .it-layers :global(.it-layer[aria-pressed='true']) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+
+  .it-layer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .it-layer-actions .btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  #it-text {
+    width: 100%;
+    resize: vertical;
+  }
+
+  .it-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .it-styles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+
+  .it-color-field,
+  .it-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .it-styles input[type='color'] {
+    width: 2rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: none;
+  }
+
+  .it-output {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+
+  .handoff-callout {
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 820px) {
+    .it-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .it-grid,
+    .it-output {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
