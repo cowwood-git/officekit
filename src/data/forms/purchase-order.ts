@@ -1,9 +1,12 @@
 import type { FormBlock, FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import {
   computeTotals,
+  DISCOUNT_HELP,
+  discountError,
+  formatSignedWon,
   formatWon,
   itemAmount,
-  parseAmount,
+  parseSignedAmount,
   type QuoteItem,
   type VatMode,
   vatModeLabel,
@@ -33,14 +36,14 @@ const toItems = (rows: FormRows): QuoteItem[] =>
     .map((row) => ({
       name: (row.name ?? '').trim(),
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     }));
 
 const rowAmount = (row: Record<string, string>): number =>
   itemAmount({
     name: row.name ?? '',
     quantity: Number(row.quantity ?? 0),
-    unitPrice: parseAmount(row.unitPrice ?? ''),
+    unitPrice: parseSignedAmount(row.unitPrice ?? ''),
   });
 
 const partyFields = (prefix: PartyPrefix, label: string): FormField[] => [
@@ -102,7 +105,7 @@ const itemsGroup: RepeatGroup = {
   id: 'items',
   label: '품목',
   group: '발주 조건',
-  help: '품목·규격·수량·단가를 입력하면 금액과 합계가 자동으로 계산됩니다. 빈 줄은 문서에 나오지 않습니다.',
+  help: `품목·규격·수량·단가를 입력하면 금액과 합계가 자동으로 계산됩니다. 빈 줄은 문서에 나오지 않습니다. ${DISCOUNT_HELP}`,
   minRows: 1,
   maxRows: 30,
   addLabel: '+ 품목 추가',
@@ -128,7 +131,7 @@ const itemsGroup: RepeatGroup = {
       width: 2,
     },
     { id: 'quantity', label: '수량', type: 'number', placeholder: '1', width: 1 },
-    { id: 'unitPrice', label: '단가', type: 'money', placeholder: '0', width: 1.5 },
+    { id: 'unitPrice', label: '단가', type: 'money', placeholder: '0', width: 1.5, signed: true },
     {
       id: 'amount',
       label: '금액',
@@ -139,7 +142,7 @@ const itemsGroup: RepeatGroup = {
   ],
   computeRow: (row) => {
     const amount = rowAmount(row);
-    return { amount: amount > 0 ? formatWon(amount) : '' };
+    return { amount: amount !== 0 ? formatSignedWon(amount) : '' };
   },
 };
 
@@ -235,7 +238,7 @@ const itemRows = (rows: FormRows, limit?: number): readonly (readonly string[])[
   const list = typeof limit === 'number' ? items.slice(0, limit) : items;
   return list.map((row, index) => {
     const quantity = Number(row.quantity ?? 0);
-    const unitPrice = parseAmount(row.unitPrice ?? '');
+    const unitPrice = parseSignedAmount(row.unitPrice ?? '');
     const amount = itemAmount({
       name: row.name ?? '',
       quantity,
@@ -246,8 +249,8 @@ const itemRows = (rows: FormRows, limit?: number): readonly (readonly string[])[
       (row.name ?? '').trim(),
       (row.spec ?? '').trim(),
       quantity > 0 ? String(quantity) : '',
-      unitPrice > 0 ? formatWon(unitPrice) : '',
-      amount > 0 ? formatWon(amount) : '',
+      unitPrice !== 0 ? formatSignedWon(unitPrice) : '',
+      amount !== 0 ? formatSignedWon(amount) : '',
     ];
   });
 };
@@ -455,9 +458,8 @@ export const purchaseOrder: FormTemplate = {
     if (items.some((item) => item.quantity <= 0)) {
       errors.push('수량은 1 이상이어야 합니다.');
     }
-    if (items.some((item) => item.unitPrice < 0)) {
-      errors.push('단가는 0원 이상이어야 합니다.');
-    }
+    const discount = discountError(items);
+    if (discount) errors.push(discount);
     return errors;
   },
   faq: [

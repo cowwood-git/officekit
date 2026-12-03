@@ -63,13 +63,28 @@ export function itemAmount(item: QuoteItem): number {
   return Math.round(Math.max(0, item.quantity) * item.unitPrice);
 }
 
-/** 부가세 별도·포함·없음을 모두 같은 합계 규칙으로 계산한다. */
-export function computeTotals(items: readonly QuoteItem[], mode: VatMode): QuoteTotals {
-  // 할인이 품목보다 커도 합계는 0원 아래로 내려가지 않는다.
-  const sum = Math.max(
+/** 품목 금액 합계. 할인 줄이 커도 0원 아래로 내려가지 않는다. */
+export function sumItems(items: readonly QuoteItem[]): number {
+  return Math.max(
     0,
     items.reduce((total, item) => total + itemAmount(item), 0),
   );
+}
+
+export const DISCOUNT_TOO_BIG = '할인 금액이 품목 금액 합계보다 큽니다.';
+
+/** 할인(음수) 줄이 품목 합계보다 크면 안내 문구, 아니면 null. */
+export function discountError(items: readonly QuoteItem[]): string | null {
+  const raw = items.reduce((total, item) => total + itemAmount(item), 0);
+  return items.some((item) => item.unitPrice < 0) && raw < 0 ? DISCOUNT_TOO_BIG : null;
+}
+
+/** 음수 단가 열 안내 — 품목 표 도움말 끝에 붙인다. */
+export const DISCOUNT_HELP = '할인·반품은 단가에 -60,000처럼 빼기(-)를 붙이면 합계에서 빠집니다.';
+
+/** 부가세 별도·포함·없음을 모두 같은 합계 규칙으로 계산한다. */
+export function computeTotals(items: readonly QuoteItem[], mode: VatMode): QuoteTotals {
+  const sum = sumItems(items);
   if (mode === 'none') return { supply: sum, vat: 0, total: sum };
   if (mode === 'included') {
     const supply = Math.round(sum / 1.1);
@@ -123,6 +138,7 @@ export function validateQuote(form: QuoteForm): string[] {
   const items = form.items.filter((item) => item.name.trim());
   if (items.length === 0) errors.push('품목을 하나 이상 입력하세요.');
   if (items.some((item) => item.quantity <= 0)) errors.push('수량은 1 이상이어야 합니다.');
-  if (items.some((item) => item.unitPrice < 0)) errors.push('단가는 0원 이상이어야 합니다.');
+  const discount = discountError(items);
+  if (discount) errors.push(discount);
   return errors;
 }

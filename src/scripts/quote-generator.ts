@@ -4,6 +4,7 @@ import {
   addDays,
   computeTotals,
   defaultDocumentNumber,
+  formatSignedWon,
   formatWon,
   itemAmount,
   type Party,
@@ -119,11 +120,19 @@ export function initQuoteGenerator(): void {
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   };
 
+  /** 단가는 할인 줄을 위해 음수도 받는다. */
+  const signedNumber = (value: string | undefined): number => {
+    const parsed = Number(value ?? 0);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+
   const readItems = (): QuoteItem[] =>
     Array.from(itemsBody.querySelectorAll<HTMLElement>('[data-item-row]')).map((row) => ({
       name: row.querySelector<HTMLInputElement>('[data-field="name"]')?.value.trim() ?? '',
       quantity: safeNumber(row.querySelector<HTMLInputElement>('[data-field="quantity"]')?.value),
-      unitPrice: safeNumber(row.querySelector<HTMLInputElement>('[data-field="unitPrice"]')?.value),
+      unitPrice: signedNumber(
+        row.querySelector<HTMLInputElement>('[data-field="unitPrice"]')?.value,
+      ),
     }));
 
   const readForm = (): QuoteForm => ({
@@ -157,11 +166,13 @@ export function initQuoteGenerator(): void {
       const quantity = safeNumber(
         row.querySelector<HTMLInputElement>('[data-field="quantity"]')?.value,
       );
-      const unitPrice = safeNumber(
+      const unitPrice = signedNumber(
         row.querySelector<HTMLInputElement>('[data-field="unitPrice"]')?.value,
       );
       const amount = row.querySelector<HTMLElement>('[data-item-amount]');
-      if (amount) amount.textContent = formatWon(itemAmount({ name: '', quantity, unitPrice }));
+      if (amount) {
+        amount.textContent = formatSignedWon(itemAmount({ name: '', quantity, unitPrice }));
+      }
     }
   };
 
@@ -172,6 +183,13 @@ export function initQuoteGenerator(): void {
     row.dataset.itemRow = 'true';
     row.setAttribute('role', 'listitem');
     row.innerHTML = `
+      <button class="item-handle" type="button" data-item-handle aria-label="품목 순서 옮기기" title="끌어서 순서 바꾸기 (방향키 ↑↓로도 옮길 수 있습니다)">
+        <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true" focusable="false">
+          <circle cx="2.5" cy="3" r="1.4" /><circle cx="7.5" cy="3" r="1.4" />
+          <circle cx="2.5" cy="8" r="1.4" /><circle cx="7.5" cy="8" r="1.4" />
+          <circle cx="2.5" cy="13" r="1.4" /><circle cx="7.5" cy="13" r="1.4" />
+        </svg>
+      </button>
       <label class="item-field item-name">
         <span class="item-label">품목명</span>
         <input data-field="name" type="text" placeholder="예: 웹사이트 디자인" aria-label="품목명" autocomplete="off" />
@@ -182,7 +200,7 @@ export function initQuoteGenerator(): void {
       </label>
       <label class="item-field item-price">
         <span class="item-label">단가</span>
-        <input data-field="unitPrice" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="단가" />
+        <input data-field="unitPrice" type="number" step="1" value="0" aria-label="단가" title="할인은 -60000처럼 빼기(-)를 붙입니다" />
       </label>
       <div class="item-field item-amount">
         <span class="item-label">금액</span>
@@ -206,6 +224,78 @@ export function initQuoteGenerator(): void {
     updateTotals();
     if (focus) row.querySelector<HTMLInputElement>('[data-field="name"]')?.focus();
   };
+
+  // 품목 순서 바꾸기 — 손잡이(⠿)를 끌거나, 손잡이에서 방향키 ↑↓.
+  const afterMove = (row: HTMLElement) => {
+    updateTotals();
+    // 다른 입력과 똑같이 취급해 이미 만든 PDF 결과를 무효로 돌린다.
+    row.querySelector('input')?.dispatchEvent(new Event('input', { bubbles: true }));
+    const position = Array.from(itemsBody.children).indexOf(row) + 1;
+    status.textContent = `품목을 ${position}번째로 옮겼습니다.`;
+  };
+
+  let drag: { row: HTMLElement; pointerId: number; moved: boolean } | null = null;
+
+  itemsBody.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || event.button !== 0) return;
+    const handle = target.closest<HTMLElement>('[data-item-handle]');
+    const row = handle?.closest<HTMLElement>('[data-item-row]');
+    if (!handle || !row) return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    row.classList.add('is-dragging');
+    drag = { row, pointerId: event.pointerId, moved: false };
+  });
+
+  itemsBody.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const { row } = drag;
+    const before = Array.from(itemsBody.children).find((child) => {
+      if (child === row) return false;
+      const rect = child.getBoundingClientRect();
+      return event.clientY < rect.top + rect.height / 2;
+    });
+    if (before) {
+      if (row.nextElementSibling !== before) {
+        itemsBody.insertBefore(row, before);
+        drag.moved = true;
+      }
+    } else if (itemsBody.lastElementChild !== row) {
+      itemsBody.append(row);
+      drag.moved = true;
+    }
+  });
+
+  const endDrag = (event: PointerEvent) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const { row, moved } = drag;
+    drag = null;
+    row.classList.remove('is-dragging');
+    if (moved) afterMove(row);
+  };
+  itemsBody.addEventListener('pointerup', endDrag);
+  itemsBody.addEventListener('pointercancel', endDrag);
+
+  itemsBody.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.matches('[data-item-handle]')) return;
+    const row = target.closest<HTMLElement>('[data-item-row]');
+    if (!row) return;
+    event.preventDefault();
+    if (event.key === 'ArrowUp') {
+      const previous = row.previousElementSibling;
+      if (!previous) return;
+      itemsBody.insertBefore(row, previous);
+    } else {
+      const next = row.nextElementSibling;
+      if (!next) return;
+      itemsBody.insertBefore(next, row);
+    }
+    target.focus();
+    afterMove(row);
+  });
 
   const loadPreset = () => {
     try {

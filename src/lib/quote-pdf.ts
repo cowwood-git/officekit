@@ -8,6 +8,7 @@ import { layoutDocument } from '@/lib/doc/layout';
 import type { DocumentSpec, FormBlock, FormValues } from '@/lib/doc/types';
 import {
   formatDate,
+  formatSignedWon,
   formatWon,
   itemAmount,
   type Party,
@@ -33,8 +34,8 @@ function buildSpec(form: QuoteForm, totals: QuoteTotals): DocumentSpec {
     String(index + 1),
     item.name,
     String(item.quantity),
-    formatWon(item.unitPrice),
-    formatWon(itemAmount(item)),
+    formatSignedWon(item.unitPrice),
+    formatSignedWon(itemAmount(item)),
   ]);
 
   const blocks: FormBlock[] = [

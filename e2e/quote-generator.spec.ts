@@ -53,6 +53,44 @@ test.describe('견적서·거래명세서', () => {
     expect(pages[0] ?? '').toContain('참고용');
   });
 
+  test('할인 줄은 음수로 빼고, 손잡이로 품목 순서를 바꾼다', async ({ page }) => {
+    await page.goto('/tools/quote-generator/');
+    await fillParties(page);
+    const rows = page.locator('#q-items-body [data-item-row]');
+    await rows.nth(0).locator('[data-field="name"]').fill('디자인');
+    await rows.nth(0).locator('[data-field="unitPrice"]').fill('500000');
+    await page.click('#q-add-item');
+    await rows.nth(1).locator('[data-field="name"]').fill('할인');
+    await rows.nth(1).locator('[data-field="unitPrice"]').fill('-50000');
+    await expect(rows.nth(1).locator('[data-item-amount]')).toHaveText('-50,000원');
+    await expect(page.locator('#q-supply')).toHaveText('450,000원');
+    await expect(page.locator('#q-total')).toHaveText('495,000원');
+
+    // 할인 줄을 첫 줄 위로 끈다.
+    const handle = rows.nth(1).locator('[data-item-handle]');
+    const from = await handle.boundingBox();
+    const to = await rows.nth(0).boundingBox();
+    if (!from || !to) throw new Error('row box');
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
+    await page.mouse.up();
+    await expect(rows.nth(0).locator('[data-field="name"]')).toHaveValue('할인');
+
+    // 방향키 ↓ 로 되돌린다.
+    await rows.nth(0).locator('[data-item-handle]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(rows.nth(0).locator('[data-field="name"]')).toHaveValue('디자인');
+    await expect(page.locator('#q-total')).toHaveText('495,000원');
+
+    await page.click('#q-generate');
+    await expect(page.locator('#q-result')).toBeVisible({ timeout: 60_000 });
+    const { buffer } = await captureDownload(page, () => page.click('#q-download'));
+    const pages = await extractPdfText(buffer);
+    expect(pages[0] ?? '').toContain('-50,000');
+    expect(pages[0] ?? '').toContain('495,000');
+  });
+
   test('부가세 포함 금액을 역산한다', async ({ page }) => {
     await page.goto('/tools/quote-generator/');
     await fillParties(page);

@@ -1,9 +1,12 @@
 import type { FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import {
   computeTotals,
+  DISCOUNT_HELP,
+  discountError,
+  formatSignedWon,
   formatWon,
   itemAmount,
-  parseAmount,
+  parseSignedAmount,
   type QuoteItem,
   type VatMode,
 } from '@/lib/quote';
@@ -19,7 +22,7 @@ const toVatMode = (value: string | undefined): VatMode => {
 const items: RepeatGroup = {
   id: 'items',
   label: '공급 품목',
-  help: '품목·규격·수량·단가를 적습니다. 금액과 합계가 자동으로 계산됩니다.',
+  help: `품목·규격·수량·단가를 적습니다. 금액과 합계가 자동으로 계산됩니다. ${DISCOUNT_HELP}`,
   minRows: 2,
   maxRows: 40,
   addLabel: '+ 품목 추가',
@@ -44,7 +47,7 @@ const items: RepeatGroup = {
       width: 2,
     },
     { id: 'quantity', label: '수량', type: 'number', required: true, placeholder: '1', width: 1 },
-    { id: 'unitPrice', label: '단가', type: 'money', placeholder: '0', width: 1.5 },
+    { id: 'unitPrice', label: '단가', type: 'money', placeholder: '0', width: 1.5, signed: true },
   ],
 };
 
@@ -196,7 +199,7 @@ const itemsOf = (rows: FormRows): QuoteItem[] =>
     .map((row) => ({
       name: (row.name ?? '').trim(),
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     }));
 
 export const supplyContract: FormTemplate = {
@@ -303,7 +306,7 @@ export const supplyContract: FormTemplate = {
             const item = {
               name: row.name ?? '',
               quantity: Number(row.quantity ?? 0),
-              unitPrice: parseAmount(row.unitPrice ?? ''),
+              unitPrice: parseSignedAmount(row.unitPrice ?? ''),
             };
             const amount = itemAmount(item);
             return [
@@ -311,8 +314,8 @@ export const supplyContract: FormTemplate = {
               item.name,
               (row.spec ?? '').trim(),
               String(item.quantity),
-              item.unitPrice > 0 ? formatWon(item.unitPrice) : '',
-              amount > 0 ? formatWon(amount) : '',
+              item.unitPrice !== 0 ? formatSignedWon(item.unitPrice) : '',
+              amount !== 0 ? formatSignedWon(amount) : '',
             ];
           }),
       minRows: 3,
@@ -355,6 +358,8 @@ export const supplyContract: FormTemplate = {
     if (list.some((item) => item.quantity <= 0)) {
       errors.push('수량은 1 이상이어야 합니다.');
     }
+    const discount = discountError(list);
+    if (discount) errors.push(discount);
     if (values.periodFrom && values.periodTo && values.periodTo < values.periodFrom) {
       errors.push('종료일은 시작일보다 빠를 수 없습니다.');
     }

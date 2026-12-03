@@ -7,7 +7,16 @@ import type {
   GridOverlay,
   GridRow,
 } from '@/lib/doc/types';
-import { formatWon, itemAmount, parseAmount } from '@/lib/quote';
+import {
+  DISCOUNT_HELP,
+  discountError,
+  formatSignedWon,
+  formatWon,
+  itemAmount,
+  parseAmount,
+  parseSignedAmount,
+  sumItems,
+} from '@/lib/quote';
 import { bizNoWarnings } from '@/lib/tax-limits';
 
 /** 시중 표준 영수증(95×135mm)을 A4에 그대로 배치한다. */
@@ -73,7 +82,7 @@ const items = {
   id: 'items',
   label: '품목',
   group: '영수 금액',
-  help: '품목을 적으면 공급대가가 자동 계산됩니다. 품목 없이 금액만 적어도 됩니다.',
+  help: `품목을 적으면 공급대가가 자동 계산됩니다. 품목 없이 금액만 적어도 됩니다. ${DISCOUNT_HELP}`,
   minRows: 1,
   maxRows: 5,
   addLabel: '+ 품목 추가',
@@ -89,7 +98,14 @@ const items = {
       maxLength: 60,
       width: 2.6,
     },
-    { id: 'unitPrice', label: '단가', type: 'money' as const, placeholder: '0', width: 1.4 },
+    {
+      id: 'unitPrice',
+      label: '단가',
+      type: 'money' as const,
+      placeholder: '0',
+      width: 1.4,
+      signed: true,
+    },
     { id: 'quantity', label: '수량', type: 'number' as const, placeholder: '1', width: 0.9 },
     {
       id: 'amount',
@@ -103,9 +119,9 @@ const items = {
     const amount = itemAmount({
       name: row.name ?? '',
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     });
-    return { amount: amount > 0 ? formatWon(amount) : '' };
+    return { amount: amount !== 0 ? formatSignedWon(amount) : '' };
   },
 };
 
@@ -158,12 +174,12 @@ const toItems = (rows: FormRows) =>
     .map((row) => ({
       name: (row.name ?? '').trim(),
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     }));
 
 const totalOf = (values: Record<string, string>, rows: FormRows): number => {
   const list = toItems(rows);
-  if (list.length > 0) return list.reduce((sum, row) => sum + itemAmount(row), 0);
+  if (list.length > 0) return sumItems(list);
   return parseAmount(values.amount ?? '');
 };
 
@@ -188,13 +204,13 @@ const gridRows = (
       height: 7,
       cells: [
         cell(item?.name ?? '', 40, { align: 'left', size: 6.8, padding: 1 }),
-        cell(item?.unitPrice ? formatWon(item.unitPrice) : '', 15, {
+        cell(item?.unitPrice ? formatSignedWon(item.unitPrice) : '', 15, {
           align: 'right',
           size: 6.8,
           padding: 1,
         }),
         cell(item?.quantity ? String(item.quantity) : '', 12, { size: 6.8 }),
-        cell(amount > 0 ? formatWon(amount) : '', 28, {
+        cell(amount !== 0 ? formatSignedWon(amount) : '', 28, {
           align: 'right',
           size: 6.8,
           padding: 1,
@@ -378,9 +394,9 @@ const blocks: FormBlock[] = [
     rows: (_v, rows) =>
       toItems(rows).map((row) => [
         row.name,
-        row.unitPrice ? formatWon(row.unitPrice) : '',
+        row.unitPrice ? formatSignedWon(row.unitPrice) : '',
         row.quantity ? String(row.quantity) : '',
-        formatWon(itemAmount(row)),
+        formatSignedWon(itemAmount(row)),
       ]),
     minRows: 2,
   },
@@ -435,7 +451,10 @@ export const standardReceipt: FormTemplate = {
     return { totalLabel: total > 0 ? formatWon(total) : '' };
   },
   warn: (values) => bizNoWarnings(values, [['supplierBiz', '공급자']]),
-  validate: () => [],
+  validate: (_v, rows) => {
+    const discount = discountError(toItems(rows));
+    return discount ? [discount] : [];
+  },
   sample: {
     docNo: 'RCT-20261120-001',
     date: '2026-11-20',

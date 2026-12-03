@@ -7,7 +7,15 @@ import type {
   GridCell,
   GridRow,
 } from '@/lib/doc/types';
-import { formatWon, itemAmount, parseAmount } from '@/lib/quote';
+import {
+  DISCOUNT_HELP,
+  discountError,
+  formatSignedWon,
+  formatWon,
+  itemAmount,
+  parseSignedAmount,
+  sumItems,
+} from '@/lib/quote';
 import { bizNoWarnings } from '@/lib/tax-limits';
 
 /** 실제 거래명세서(12.8×18.2cm). */
@@ -71,7 +79,7 @@ const items = {
   id: 'items',
   label: '품목',
   group: '품목',
-  help: '표준 거래명세서는 10줄까지 적습니다. 품목·규격·수량·단가를 입력하면 금액과 세액이 계산됩니다.',
+  help: `표준 거래명세서는 10줄까지 적습니다. 품목·규격·수량·단가를 입력하면 금액과 세액이 계산됩니다. ${DISCOUNT_HELP}`,
   minRows: 1,
   maxRows: 10,
   addLabel: '+ 품목 추가',
@@ -97,7 +105,14 @@ const items = {
       width: 1,
     },
     { id: 'quantity', label: '수량', type: 'number' as const, placeholder: '1', width: 0.9 },
-    { id: 'unitPrice', label: '단가', type: 'money' as const, placeholder: '0', width: 1.4 },
+    {
+      id: 'unitPrice',
+      label: '단가',
+      type: 'money' as const,
+      placeholder: '0',
+      width: 1.4,
+      signed: true,
+    },
     {
       id: 'amount',
       label: '공급가액',
@@ -110,9 +125,9 @@ const items = {
     const amount = itemAmount({
       name: row.name ?? '',
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     });
-    return { amount: amount > 0 ? formatWon(amount) : '' };
+    return { amount: amount !== 0 ? formatSignedWon(amount) : '' };
   },
 };
 
@@ -141,7 +156,7 @@ const toItems = (rows: FormRows) =>
       name: (row.name ?? '').trim(),
       spec: (row.spec ?? '').trim(),
       quantity: Number(row.quantity ?? 0),
-      unitPrice: parseAmount(row.unitPrice ?? ''),
+      unitPrice: parseSignedAmount(row.unitPrice ?? ''),
     }));
 
 const cell = (text: string, width: number, options: Partial<GridCell> = {}): GridCell => ({
@@ -177,9 +192,12 @@ const gridRows = (
         cell(item?.name ?? '', 52, { align: 'left', size: 6.8 }),
         cell(item?.spec ?? '', 18, { align: 'left', size: 6.8 }),
         cell(item?.quantity ? String(item.quantity) : '', 13, { size: 6.8 }),
-        cell(item?.unitPrice ? formatWon(item.unitPrice) : '', 23, { align: 'right', size: 6.8 }),
-        cell(amount > 0 ? formatWon(amount) : '', 32, { align: 'right', size: 6.8 }),
-        cell(tax > 0 ? formatWon(tax) : '', 30, { align: 'right', size: 6.8 }),
+        cell(item?.unitPrice ? formatSignedWon(item.unitPrice) : '', 23, {
+          align: 'right',
+          size: 6.8,
+        }),
+        cell(amount !== 0 ? formatSignedWon(amount) : '', 32, { align: 'right', size: 6.8 }),
+        cell(tax !== 0 ? formatSignedWon(tax) : '', 30, { align: 'right', size: 6.8 }),
       ],
     };
   });
@@ -345,8 +363,8 @@ const blocks: FormBlock[] = [
         row.name,
         row.spec,
         row.quantity ? String(row.quantity) : '',
-        row.unitPrice ? formatWon(row.unitPrice) : '',
-        formatWon(itemAmount(row)),
+        row.unitPrice ? formatSignedWon(row.unitPrice) : '',
+        formatSignedWon(itemAmount(row)),
       ]),
     minRows: 2,
   },
@@ -398,7 +416,7 @@ export const transactionSpec: FormTemplate = {
   blocks,
   printBlocks,
   compute: (_v, rows) => {
-    const supply = toItems(rows).reduce((sum, row) => sum + itemAmount(row), 0);
+    const supply = sumItems(toItems(rows));
     const tax = Math.round(supply * 0.1);
     return {
       supplyLabel: formatWon(supply),
@@ -408,7 +426,12 @@ export const transactionSpec: FormTemplate = {
     };
   },
   warn: (values) => bizNoWarnings(values, [['supplierBiz', '공급자']]),
-  validate: (_v, rows) => (toItems(rows).length === 0 ? ['품목을 한 줄 이상 입력하세요.'] : []),
+  validate: (_v, rows) => {
+    const list = toItems(rows);
+    if (list.length === 0) return ['품목을 한 줄 이상 입력하세요.'];
+    const discount = discountError(list);
+    return discount ? [discount] : [];
+  },
   sample: {
     docNo: 'TSP-20261118-001',
     date: '2026-11-18',

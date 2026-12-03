@@ -1,12 +1,12 @@
 import { formatDateDot } from '@/lib/doc/format';
 import type { FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
-import { formatWon, parseAmount } from '@/lib/quote';
+import { formatSignedWon, formatWon, parseSignedAmount } from '@/lib/quote';
 
 const items: RepeatGroup = {
   id: 'items',
   label: '사용 내역',
   group: '사용 정보',
-  help: '사용일·가맹점·내용·금액을 한 줄씩 적습니다. 합계와 건수가 자동으로 계산됩니다.',
+  help: '사용일·가맹점·내용·금액을 한 줄씩 적습니다. 합계와 건수가 자동으로 계산됩니다. 승인취소는 금액에 -45,000처럼 빼기(-)를 붙이면 합계에서 빠집니다.',
   minRows: 3,
   maxRows: 40,
   addLabel: '+ 사용 내역 추가',
@@ -45,6 +45,7 @@ const items: RepeatGroup = {
       required: true,
       placeholder: '0',
       width: 1.4,
+      signed: true,
     },
     {
       id: 'note',
@@ -179,7 +180,7 @@ const fields: FormField[] = [
 const itemsOf = (rows: FormRows): FormRows['items'] =>
   (rows.items ?? []).filter((row) => (row.merchant ?? '').trim());
 
-const amountOf = (row: Record<string, string>): number => parseAmount(row.amount ?? '');
+const amountOf = (row: Record<string, string>): number => parseSignedAmount(row.amount ?? '');
 
 export const corporateCardReport: FormTemplate = {
   slug: 'corporate-card-report',
@@ -263,7 +264,7 @@ export const corporateCardReport: FormTemplate = {
           row.usedAt ? formatDateDot(row.usedAt) : '',
           (row.merchant ?? '').trim(),
           (row.description ?? '').trim(),
-          amountOf(row) > 0 ? formatWon(amountOf(row)) : '',
+          amountOf(row) !== 0 ? formatSignedWon(amountOf(row)) : '',
           (row.note ?? '').trim(),
         ]),
       minRows: 3,
@@ -299,8 +300,11 @@ export const corporateCardReport: FormTemplate = {
     if (list.length === 0) {
       errors.push('법인카드 사용 내역을 한 줄 이상 입력하세요.');
     }
-    if (list.some((row) => amountOf(row) <= 0)) {
+    if (list.some((row) => amountOf(row) === 0)) {
       errors.push('사용 금액을 입력하세요.');
+    }
+    if (list.reduce((sum, row) => sum + amountOf(row), 0) < 0) {
+      errors.push('승인취소 금액이 사용 금액 합계보다 큽니다.');
     }
     return errors;
   },
