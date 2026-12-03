@@ -85,3 +85,21 @@ export function imageDpi(buffer: Buffer): number | null {
   const perMeter = buffer.readUInt32BE(phys + 4);
   return buffer[phys + 12] === 1 ? Math.round(perMeter * 0.0254) : null;
 }
+
+/** 줄 손잡이(⠿)를 끌어 target 줄 위로 옮긴다 — src/lib/row-reorder.ts. */
+export async function dragRowAbove(
+  page: import('@playwright/test').Page,
+  row: import('@playwright/test').Locator,
+  target: import('@playwright/test').Locator,
+): Promise<void> {
+  await target.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  const from = await row.locator('[data-drag-handle]').boundingBox();
+  const to = await target.boundingBox();
+  if (!from || !to) throw new Error('row box');
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
+  await page.mouse.up();
+}

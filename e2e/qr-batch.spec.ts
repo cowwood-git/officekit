@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import JSZip from 'jszip';
-import { captureDownload } from './fixtures';
+import { captureDownload, dragRowAbove } from './fixtures';
 
 test.describe('QR 코드 대량 생성', () => {
   test('예시 항목을 QR PNG ZIP으로 만든다', async ({ page }) => {
@@ -20,6 +20,23 @@ test.describe('QR 코드 대량 생성', () => {
     expect(first).not.toBeNull();
     const bytes = await first?.async('uint8array');
     expect(bytes?.subarray(0, 8)).toEqual(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+  });
+
+  test('손잡이를 끌거나 방향키로 항목 순서를 바꾼다', async ({ page }) => {
+    await page.goto('/tools/qr-batch/');
+    const rows = page.locator('#qb-rows .qb-row');
+    const alts = () =>
+      page
+        .locator('#qb-preview img')
+        .evaluateAll((images) => images.map((image) => (image as HTMLImageElement).alt));
+    await expect.poll(alts, { timeout: 10_000 }).toEqual(['홈페이지', 'PDF 합치기', '견적서']);
+
+    await dragRowAbove(page, rows.nth(2), rows.nth(0));
+    await expect.poll(alts, { timeout: 10_000 }).toEqual(['견적서', '홈페이지', 'PDF 합치기']);
+
+    await rows.nth(0).locator('[data-drag-handle]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(alts, { timeout: 10_000 }).toEqual(['홈페이지', '견적서', 'PDF 합치기']);
   });
 
   test('CSV의 내용과 파일 이름을 읽는다', async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   qrZipFileName,
   uniqueQrFileNames,
 } from '@/lib/qr-batch';
+import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
 
 function byId<T extends HTMLElement>(id: string): T | null {
@@ -191,6 +192,7 @@ export function initQrBatch(): void {
     const row = document.createElement('div');
     row.className = 'qb-row';
     row.innerHTML = `
+      ${dragHandleHtml('항목 순서 옮기기', 'qb-handle')}
       <label class="qb-field qb-content">
         <span>내용</span>
         <input data-field="content" type="text" autocomplete="off" placeholder="https://example.com" />
@@ -347,6 +349,13 @@ export function initQrBatch(): void {
     importNote.textContent = '예시 3개를 채웠습니다. 내용은 자유롭게 고치세요.';
   });
   add.addEventListener('click', () => addRow(undefined, true));
+  enableRowReorder(rowsBox, {
+    row: '.qb-row',
+    onMove: (_row, position) => {
+      schedulePreview();
+      status.textContent = `항목을 ${position}번째로 옮겼습니다.`;
+    },
+  });
   generate.addEventListener('click', () => void generateZip());
   reset.addEventListener('click', resetAll);
   for (const input of [size, margin, ecc, dark, light]) {

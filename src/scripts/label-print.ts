@@ -13,6 +13,7 @@ import {
   presetById,
   rowsFromTable,
 } from '@/lib/label-print';
+import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
 
 const MM_TO_PT = 72 / 25.4;
@@ -216,6 +217,7 @@ export function initLabelPrint(): void {
     const element = document.createElement('div');
     element.className = 'lp-row';
     element.innerHTML = `
+      ${dragHandleHtml('라벨 순서 옮기기', 'lp-handle')}
       <label class="lp-field lp-name">
         <span>이름</span>
         <input data-field="name" type="text" autocomplete="off" placeholder="홍길동" />
@@ -530,6 +532,13 @@ export function initLabelPrint(): void {
     importNote.textContent = '예시 주소 3개를 채웠습니다. 내용은 자유롭게 고치세요.';
   });
   add.addEventListener('click', () => addRow(undefined, true));
+  enableRowReorder(rowsBox, {
+    row: '.lp-row',
+    onMove: (_row, position) => {
+      refresh();
+      status.textContent = `라벨을 ${position}번째로 옮겼습니다.`;
+    },
+  });
   generate.addEventListener('click', () => void generatePdf());
   reset.addEventListener('click', resetAll);
 

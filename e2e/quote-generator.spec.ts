@@ -67,7 +67,7 @@ test.describe('견적서·거래명세서', () => {
     await expect(page.locator('#q-total')).toHaveText('495,000원');
 
     // 할인 줄을 첫 줄 위로 끈다.
-    const handle = rows.nth(1).locator('[data-item-handle]');
+    const handle = rows.nth(1).locator('[data-drag-handle]');
     const from = await handle.boundingBox();
     const to = await rows.nth(0).boundingBox();
     if (!from || !to) throw new Error('row box');
@@ -78,7 +78,7 @@ test.describe('견적서·거래명세서', () => {
     await expect(rows.nth(0).locator('[data-field="name"]')).toHaveValue('할인');
 
     // 방향키 ↓ 로 되돌린다.
-    await rows.nth(0).locator('[data-item-handle]').focus();
+    await rows.nth(0).locator('[data-drag-handle]').focus();
     await page.keyboard.press('ArrowDown');
     await expect(rows.nth(0).locator('[data-field="name"]')).toHaveValue('디자인');
     await expect(page.locator('#q-total')).toHaveText('495,000원');

@@ -274,10 +274,10 @@ const jsonLd = [
 
   :global(.lp-row) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 6.5rem 9rem 2.25rem;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 6.5rem 9rem 2.25rem;
     grid-template-areas:
-      'name postal phone remove'
-      'address address address address';
+      'handle name postal phone remove'
+      'handle address address address address';
     gap: 0.45rem;
     padding: 0.6rem;
     border: 1px solid var(--line);
@@ -328,6 +328,11 @@ const jsonLd = [
 
   :global(.lp-address) {
     grid-area: address;
+  }
+
+  :global(.lp-handle) {
+    grid-area: handle;
+    align-self: stretch;
   }
 
   :global(.lp-remove) {
@@ -423,11 +428,11 @@ const jsonLd = [
 
   @media (max-width: 620px) {
     :global(.lp-row) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+      grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
       grid-template-areas:
-        'name name remove'
-        'postal phone phone'
-        'address address address';
+        'handle name name remove'
+        'handle postal phone phone'
+        'handle address address address';
     }
 
     .lp-grid {

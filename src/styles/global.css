@@ -986,6 +986,41 @@
 }
 
 @layer utilities {
+  /* 목록 줄 순서 바꾸기 손잡이 — src/lib/row-reorder.ts */
+  .drag-handle {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .drag-handle svg {
+    fill: currentColor;
+  }
+
+  .drag-handle:hover,
+  .drag-handle:focus-visible {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .is-dragging {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  }
+
+  .is-dragging .drag-handle {
+    cursor: grabbing;
+  }
+
   .visually-hidden {
     position: absolute !important;
     width: 1px;
