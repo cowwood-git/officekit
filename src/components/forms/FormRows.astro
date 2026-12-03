@@ -25,7 +25,7 @@ const minWidthFor = (column: RepeatColumn): string => {
 };
 
 const gridFor = (group: RepeatGroup): string =>
-  `${group.columns
+  `1.75rem ${group.columns
     .map((column) => `minmax(${minWidthFor(column)}, ${column.width ?? 1}fr)`)
     .join(' ')} 2.25rem`;
 ---
@@ -46,6 +46,7 @@ const gridFor = (group: RepeatGroup): string =>
 
       <div class="rows-table" style={`--row-cols: ${gridFor(group)}`}>
         <div class="rows-header" aria-hidden="true">
+          <span />
           {group.columns.map((column) => (
             <span>{column.label}</span>
           ))}
@@ -55,6 +56,19 @@ const gridFor = (group: RepeatGroup): string =>
         <div class="rows-list" data-row-list>
           {Array.from({ length: Math.min(group.maxRows ?? 30, Math.max(1, group.initialRows ?? group.minRows ?? 1)) }).map((_, index) => (
             <div class="form-row" data-row data-row-index={index}>
+              <button
+                type="button"
+                class="row-handle"
+                data-row-handle
+                title="끌어서 순서 바꾸기 (방향키 ↑↓로도 옮길 수 있습니다)"
+                aria-label={`${group.label} ${index + 1} 순서 옮기기`}
+              >
+                <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
+                  <circle cx="2.5" cy="3" r="1.4" /><circle cx="7.5" cy="3" r="1.4" />
+                  <circle cx="2.5" cy="8" r="1.4" /><circle cx="7.5" cy="8" r="1.4" />
+                  <circle cx="2.5" cy="13" r="1.4" /><circle cx="7.5" cy="13" r="1.4" />
+                </svg>
+              </button>
               {group.columns.map((column) => (
                 <div class="row-cell" data-row-cell={column.id}>
                   <span class="row-label">{column.label}</span>
@@ -206,10 +220,21 @@ const gridFor = (group: RepeatGroup): string =>
       font-weight: 700;
     }
 
+    .rows-dense .row-handle,
     .rows-dense .row-remove {
-      justify-self: end;
+      order: 1;
       width: 36px;
       height: 36px;
+    }
+
+    .rows-dense .row-handle {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .rows-dense .row-remove {
+      grid-column: -2 / -1;
+      justify-self: end;
     }
 
     .rows-dense input,
@@ -242,10 +267,21 @@ const gridFor = (group: RepeatGroup): string =>
       font-weight: 700;
     }
 
+    .rows-dense .row-handle,
     .rows-dense .row-remove {
-      justify-self: end;
+      order: 1;
       width: 36px;
       height: 36px;
+    }
+
+    .rows-dense .row-handle {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .rows-dense .row-remove {
+      grid-column: -2 / -1;
+      justify-self: end;
     }
 
     .rows-dense input,
@@ -344,6 +380,46 @@ const gridFor = (group: RepeatGroup): string =>
     cursor: pointer;
   }
 
+  .row-handle {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .row-handle svg {
+    fill: currentColor;
+  }
+
+  .row-handle:hover,
+  .row-handle:focus-visible {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+
+  .row-handle:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .form-row.is-dragging {
+    position: relative;
+    z-index: 1;
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  }
+
+  .form-row.is-dragging .row-handle {
+    cursor: grabbing;
+  }
+
   .row-remove:hover {
     border-color: var(--warn);
     color: var(--warn);
@@ -432,11 +508,21 @@ const gridFor = (group: RepeatGroup): string =>
       font-weight: 700;
     }
 
+    .row-handle,
     .row-remove {
-      grid-column: 1 / -1;
-      justify-self: end;
+      order: 1;
       width: 44px;
       height: 44px;
+    }
+
+    .row-handle {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .row-remove {
+      grid-column: -2 / -1;
+      justify-self: end;
     }
 
     input,

@@ -40,6 +40,40 @@ test.describe('견적서 양식', () => {
     await expect(page.locator('[data-preview-stage] svg')).toContainText('-100,000원');
   });
 
+  test('손잡이를 끌거나 방향키로 품목 순서를 바꾼다', async ({ page }) => {
+    await page.goto('/forms/quote/');
+    await page.getByRole('button', { name: '예시 채우기' }).click();
+    await page.click('[data-row-add]');
+    await page.locator('[data-row]').last().locator('[data-row-field="name"]').fill('셋째');
+    const names = page.locator('[data-row-field="name"]');
+    const nameValues = () =>
+      names.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+    await expect.poll(nameValues).toEqual(['웹사이트 디자인', '유지보수', '셋째']);
+
+    // 셋째 줄 손잡이를 첫 줄 위로 끈다.
+    const handle = page.locator('[data-row]').nth(2).locator('[data-row-handle]');
+    const from = await handle.boundingBox();
+    const to = await page.locator('[data-row]').first().boundingBox();
+    if (!from || !to) throw new Error('row box');
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(nameValues).toEqual(['셋째', '웹사이트 디자인', '유지보수']);
+    await expect(page.locator('[data-row]').first().locator('[data-row-handle]')).toHaveAttribute(
+      'aria-label',
+      '품목 1 순서 옮기기',
+    );
+    await expect(page.locator('[data-preview-stage] svg')).toContainText('셋째');
+
+    // 방향키 ↓ 로 한 칸 내린다.
+    await page.locator('[data-row]').first().locator('[data-row-handle]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(nameValues).toEqual(['웹사이트 디자인', '셋째', '유지보수']);
+    await expect(page.locator('[data-row]').nth(1).locator('[data-row-handle]')).toBeFocused();
+    await expect(page.locator('[data-row-summary="items"]')).toHaveText('1,210,000원');
+  });
+
   test('품목을 추가·삭제하면 금액과 합계가 따라 바뀐다', async ({ page }) => {
     await page.goto('/forms/quote/');
     await page.getByRole('button', { name: '예시 채우기' }).click();

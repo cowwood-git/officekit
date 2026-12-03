@@ -591,6 +591,8 @@ export function initForm(template: FormTemplate): void {
     }
     const remove = rowEl.querySelector<HTMLButtonElement>('[data-row-remove]');
     if (remove) remove.setAttribute('aria-label', `${group.label} ${index + 1} 삭제`);
+    const handle = rowEl.querySelector<HTMLButtonElement>('[data-row-handle]');
+    if (handle) handle.setAttribute('aria-label', `${group.label} ${index + 1} 순서 옮기기`);
   };
 
   const syncRows = (group: RepeatGroup, rows: readonly FormRow[]): void => {
@@ -1204,14 +1206,103 @@ export function initForm(template: FormTemplate): void {
       return;
     }
     rowEl.remove();
+    renumberRows(list, group);
+    updateRowCountField(group);
+    handleInput(new Event('input'));
+  };
+
+  /** 줄을 옮기거나 지운 뒤 번호·접근성 이름을 다시 붙인다(값은 화면에 있는 그대로). */
+  function renumberRows(list: Element, group: RepeatGroup): void {
     Array.from(list.children).forEach((child, index) => {
       if (child instanceof HTMLElement && child.matches('[data-row]')) {
         fillRow(child, group, readRow(child, group), index);
       }
     });
-    updateRowCountField(group);
+  }
+
+  // 줄 순서 바꾸기 — 손잡이(⠿)를 끌거나, 손잡이에서 방향키 ↑↓.
+  let rowDrag: {
+    row: HTMLElement;
+    list: HTMLElement;
+    group: RepeatGroup;
+    pointerId: number;
+    moved: boolean;
+  } | null = null;
+
+  const finishRowMove = (list: HTMLElement, group: RepeatGroup, row: HTMLElement): void => {
+    renumberRows(list, group);
     handleInput(new Event('input'));
+    const position = Array.from(list.children).indexOf(row) + 1;
+    setStatus(`${group.label} 줄을 ${position}번째로 옮겼습니다.`);
   };
+
+  root.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || event.button !== 0) return;
+    const handle = target.closest<HTMLButtonElement>('[data-row-handle]');
+    const row = handle?.closest<HTMLElement>('[data-row]');
+    const list = row?.parentElement;
+    const group = handle ? groupFor(handle) : undefined;
+    if (!handle || !row || !list || !group) return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    row.classList.add('is-dragging');
+    rowDrag = { row, list, group, pointerId: event.pointerId, moved: false };
+  });
+
+  root.addEventListener('pointermove', (event) => {
+    if (!rowDrag || event.pointerId !== rowDrag.pointerId) return;
+    const { row, list } = rowDrag;
+    const siblings = Array.from(list.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && child !== row,
+    );
+    // 포인터보다 아래에 가운데가 있는 첫 줄 앞으로 넣는다.
+    const before = siblings.find((child) => {
+      const rect = child.getBoundingClientRect();
+      return event.clientY < rect.top + rect.height / 2;
+    });
+    if (before) {
+      if (row.nextElementSibling !== before) {
+        list.insertBefore(row, before);
+        rowDrag.moved = true;
+      }
+    } else if (list.lastElementChild !== row) {
+      list.append(row);
+      rowDrag.moved = true;
+    }
+  });
+
+  const endRowDrag = (event: PointerEvent): void => {
+    if (!rowDrag || event.pointerId !== rowDrag.pointerId) return;
+    const { row, list, group, moved } = rowDrag;
+    rowDrag = null;
+    row.classList.remove('is-dragging');
+    if (moved) finishRowMove(list, group, row);
+  };
+  root.addEventListener('pointerup', endRowDrag);
+  root.addEventListener('pointercancel', endRowDrag);
+
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.matches('[data-row-handle]')) return;
+    const row = target.closest<HTMLElement>('[data-row]');
+    const list = row?.parentElement;
+    const group = groupFor(target);
+    if (!row || !list || !group) return;
+    event.preventDefault();
+    if (event.key === 'ArrowUp') {
+      const previous = row.previousElementSibling;
+      if (!previous) return;
+      list.insertBefore(row, previous);
+    } else {
+      const next = row.nextElementSibling;
+      if (!next) return;
+      list.insertBefore(next, row);
+    }
+    target.focus();
+    finishRowMove(list, group, row);
+  });
 
   form.addEventListener('input', handleInput);
   form.addEventListener('change', handleInput);
