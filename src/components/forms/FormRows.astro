@@ -88,10 +88,13 @@ const gridFor = (group: RepeatGroup): string =>
                             : 'text'
                       }
                       inputmode={
-                        column.type === 'number' || column.type === 'money'
-                          ? 'numeric'
-                          : undefined
+                        column.signed
+                          ? undefined
+                          : column.type === 'number' || column.type === 'money'
+                            ? 'numeric'
+                            : undefined
                       }
+                      data-row-signed={column.signed ? 'true' : undefined}
                       step={column.type === 'number' ? String(column.step ?? 1) : undefined}
                       placeholder={column.placeholder}
                       maxlength={column.type === 'date' ? undefined : column.maxLength}

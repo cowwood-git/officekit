@@ -88,6 +88,8 @@ export interface RepeatColumn {
   /** 화면 그리드 비율. 기본 1. */
   width?: number;
   align?: 'left' | 'center' | 'right';
+  /** money 열에 음수(할인 등)를 허용한다. 휴대폰에서 '-'를 칠 수 있게 일반 자판을 띄운다. */
+  signed?: boolean;
 }
 
 export interface RepeatGroup {

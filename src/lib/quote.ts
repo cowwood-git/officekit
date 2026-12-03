@@ -44,13 +44,32 @@ export function parseAmount(value: string): number {
   return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
 }
 
+/** 음수(할인)를 살려 둔 금액 해석. "-60,000" → -60000. */
+export function parseSignedAmount(value: string): number {
+  const negative = /^\s*[-−–]/.test(value);
+  const parsed = Number(value.replace(/[^\d.]/g, ''));
+  if (!Number.isFinite(parsed)) return 0;
+  return negative ? -parsed : parsed;
+}
+
+/** 음수는 앞에 '-'를 붙인다(할인 줄). */
+export function formatSignedWon(value: number): string {
+  const rounded = Math.round(value);
+  return rounded < 0 ? `-${formatWon(-rounded)}` : formatWon(rounded);
+}
+
+/** 단가가 음수면 할인 줄이라 금액도 음수다. 수량은 0 미만이 될 수 없다. */
 export function itemAmount(item: QuoteItem): number {
-  return Math.round(Math.max(0, item.quantity) * Math.max(0, item.unitPrice));
+  return Math.round(Math.max(0, item.quantity) * item.unitPrice);
 }
 
 /** 부가세 별도·포함·없음을 모두 같은 합계 규칙으로 계산한다. */
 export function computeTotals(items: readonly QuoteItem[], mode: VatMode): QuoteTotals {
-  const sum = items.reduce((total, item) => total + itemAmount(item), 0);
+  // 할인이 품목보다 커도 합계는 0원 아래로 내려가지 않는다.
+  const sum = Math.max(
+    0,
+    items.reduce((total, item) => total + itemAmount(item), 0),
+  );
   if (mode === 'none') return { supply: sum, vat: 0, total: sum };
   if (mode === 'included') {
     const supply = Math.round(sum / 1.1);

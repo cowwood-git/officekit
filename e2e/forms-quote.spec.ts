@@ -20,6 +20,26 @@ test.describe('견적서 양식', () => {
     await expect(preview).toContainText('1,210,000원');
   });
 
+  test('단가에 -를 붙이면 할인 줄이 되어 합계에서 빠진다', async ({ page }) => {
+    await page.goto('/forms/quote/');
+    await page.getByRole('button', { name: '예시 채우기' }).click();
+
+    await page.click('[data-row-add]');
+    const last = page.locator('[data-row]').last();
+    await last.locator('[data-row-field="name"]').fill('할인');
+    await last.locator('[data-row-field="quantity"]').fill('1');
+    const price = last.locator('[data-row-field="unitPrice"]');
+    await expect(price).not.toHaveAttribute('inputmode', 'numeric');
+    await price.fill('-100000');
+    await price.blur();
+
+    await expect(price).toHaveValue('-100,000');
+    await expect(last.locator('[data-row-computed="amount"]')).toHaveText('-100,000원');
+    // 1,100,000 - 100,000 = 1,000,000 + 부가세 100,000
+    await expect(page.locator('[data-row-summary="items"]')).toHaveText('1,100,000원');
+    await expect(page.locator('[data-preview-stage] svg')).toContainText('-100,000원');
+  });
+
   test('품목을 추가·삭제하면 금액과 합계가 따라 바뀐다', async ({ page }) => {
     await page.goto('/forms/quote/');
     await page.getByRole('button', { name: '예시 채우기' }).click();

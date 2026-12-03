@@ -584,7 +584,7 @@ export function initForm(template: FormTemplate): void {
       if (!input) continue;
       const raw = values[column.id] ?? '';
       input.value =
-        column.type === 'money' && /^\d+$/.test(raw)
+        column.type === 'money' && /^-?\d+$/.test(raw)
           ? new Intl.NumberFormat('ko-KR').format(Number(raw))
           : raw;
       input.setAttribute('aria-label', `${group.label} ${index + 1} ${column.label}`);
@@ -1348,7 +1348,9 @@ export function initForm(template: FormTemplate): void {
     }
     const digits = target.value.replace(/\D/g, '');
     if (digits) {
-      target.value = new Intl.NumberFormat('ko-KR').format(Number(digits));
+      // 할인 줄을 위해 음수를 허용한 열은 앞의 '-'를 지우지 않는다.
+      const negative = target.dataset.rowSigned === 'true' && /^\s*[-−–]/.test(target.value);
+      target.value = `${negative ? '-' : ''}${new Intl.NumberFormat('ko-KR').format(Number(digits))}`;
     }
     handleInput(new Event('input'));
   });

@@ -109,3 +109,46 @@ describe('거래명세서 양식', () => {
     expect(text).toContain('1,210,000원');
   });
 });
+
+describe('견적서 할인 줄', () => {
+  const rows: FormRows = {
+    items: [
+      { name: '웹사이트 디자인', quantity: '2', unitPrice: '500,000' },
+      { name: '할인', quantity: '1', unitPrice: '-60,000' },
+    ],
+  };
+
+  it('단가에 -를 붙이면 금액이 음수로 나오고 합계에서 빠진다', () => {
+    const group = quote.groups?.[0];
+    expect(group?.computeRow?.({ name: '할인', quantity: '1', unitPrice: '-60,000' })).toEqual({
+      amount: '-60,000원',
+    });
+    const computed = quote.compute?.({ vatMode: '부가세 별도' }, rows) ?? {};
+    expect(computed.supplyLabel).toBe('940,000원');
+    expect(computed.vatAmountLabel).toBe('94,000원');
+    expect(computed.totalLabel).toBe('1,034,000원');
+    expect(quote.validate?.({}, rows)).toEqual([]);
+
+    const pages = layoutDocument(
+      quote,
+      { ...quote.sample, vatMode: '부가세 별도' },
+      metrics,
+      { mode: 'filled' },
+      rows,
+    );
+    expect(allText(pages)).toContain('-60,000원');
+  });
+
+  it('할인이 품목 합계보다 크면 막는다', () => {
+    const errors = quote.validate?.(
+      {},
+      {
+        items: [
+          { name: '품목', quantity: '1', unitPrice: '10,000' },
+          { name: '할인', quantity: '1', unitPrice: '-20,000' },
+        ],
+      },
+    );
+    expect(errors).toContain('할인 금액이 품목 금액 합계보다 큽니다.');
+  });
+});
