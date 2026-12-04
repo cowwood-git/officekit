@@ -18,6 +18,7 @@ const CASES = [
   ['purchase-order', '건명'],
   ['delivery-confirmation', '건명'],
   ['delivery-note', '건명'],
+  ['statement', '건명'],
   ['supply-contract', '계약명'],
   ['budget-plan', '사업명'],
 ] as const;
@@ -44,11 +45,6 @@ describe('건명', () => {
       expect(blank).toContain(label);
     });
   }
-
-  it('거래명세서에는 건명을 넣지 않는다', () => {
-    const statement = getForm('statement');
-    expect(statement?.fields.some((field) => field.id === 'subject')).toBe(false);
-  });
 
   it('한글 파일에도 적은 건명만 들어간다', async () => {
     const form = getForm('quote');
