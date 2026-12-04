@@ -1,3 +1,4 @@
+import { subjectBlock, subjectField } from '@/lib/doc/subject';
 import type { FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import {
   computeTotals,
@@ -122,6 +123,11 @@ const fields: FormField[] = [
     maxLength: 120,
     span: 2,
   },
+  subjectField({
+    label: '계약명',
+    group: '계약 개요',
+    placeholder: '예: 2027년 사무용품 연간 공급',
+  }),
   {
     id: 'periodFrom',
     label: '시작일',
@@ -279,6 +285,7 @@ export const supplyContract: FormTemplate = {
       },
     },
     { kind: 'section', title: '계약 개요' },
+    subjectBlock('계약명'),
     {
       kind: 'kv',
       columns: 3,
@@ -368,6 +375,7 @@ export const supplyContract: FormTemplate = {
   sample: {
     docNo: 'SU-20261117-001',
     date: '2026-11-17',
+    subject: '2027년 사무용품 연간 공급',
     supplierCompany: '옷깃',
     supplierCeo: '홍길동',
     supplierAddress: '서울시 강남구 테헤란로 1',

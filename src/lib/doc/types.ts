@@ -263,7 +263,14 @@ export type FormBlock =
       variant?: 'classic' | 'editorial';
     }
   | { kind: 'section'; title: string; note?: string; hideInBlank?: boolean }
-  | { kind: 'kv'; columns: 1 | 2 | 3; rows: readonly KvRow[]; hideInBlank?: boolean }
+  | {
+      kind: 'kv';
+      columns: 1 | 2 | 3;
+      rows: readonly KvRow[];
+      hideInBlank?: boolean;
+      /** 작성 모드에서 모든 칸이 비면 그리지 않는다. 건명처럼 선택 입력인 줄. 빈 양식에는 그린다. */
+      hideWhenEmpty?: boolean;
+    }
   | { kind: 'text'; label?: string; field: string; minLines?: number }
   | {
       kind: 'parties';

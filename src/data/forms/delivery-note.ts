@@ -1,3 +1,4 @@
+import { subjectBlock, subjectField } from '@/lib/doc/subject';
 import type { FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 
 type PartyPrefix = 'supplier' | 'buyer';
@@ -130,6 +131,7 @@ const fields: FormField[] = [
     defaultToday: true,
     required: true,
   },
+  subjectField({ placeholder: '예: 사무용 의자 납품' }),
   ...partyFields('supplier', '공급자'),
   ...partyFields('buyer', '납품처'),
   {
@@ -273,6 +275,7 @@ export const deliveryNote: FormTemplate = {
       dateField: 'date',
       logo: true,
     },
+    subjectBlock(),
     {
       kind: 'parties',
       left: {
@@ -342,6 +345,7 @@ export const deliveryNote: FormTemplate = {
   sample: {
     docNo: 'DN-20261117-001',
     date: '2026-11-17',
+    subject: '4분기 사무용품 납품',
     supplierCompany: '옷깃',
     supplierBiz: '123-45-67891',
     supplierCeo: '홍길동',

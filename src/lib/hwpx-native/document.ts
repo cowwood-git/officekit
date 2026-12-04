@@ -1,6 +1,6 @@
 import { formatDateDot, formatDateKorean, isDocNoHidden } from '@/lib/doc/format';
 import { defaultLabelSlot } from '@/lib/doc/label';
-import { resolveBlocks } from '@/lib/doc/optional-blocks';
+import { isEmptyKv, resolveBlocks } from '@/lib/doc/optional-blocks';
 import type {
   DocImageAsset,
   FormBlock,
@@ -461,6 +461,7 @@ function kvStops(columns: number): TabStop[] {
 
 function renderKv(ctx: BuildContext, block: Extract<FormBlock, { kind: 'kv' }>): string {
   if (ctx.mode === 'blank' && block.hideInBlank) return '';
+  if (isEmptyKv(block, ctx.values, ctx.mode)) return '';
   const tabPr = ctx.styles.tabs(kvStops(block.columns));
   const paraPr = ctx.styles.para({ lineSpacing: 120, before: 0.6, after: 0.6, tab: tabPr });
   const tail = para(

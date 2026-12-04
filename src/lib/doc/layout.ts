@@ -7,7 +7,7 @@
 
 import { DOC_NO_HIDDEN, formatDateDot, formatDateKorean, isDocNoHidden } from './format';
 import { defaultLabelSlot } from './label';
-import { HIDDEN_BLOCKS, resolveBlocks } from './optional-blocks';
+import { HIDDEN_BLOCKS, isEmptyKv, resolveBlocks } from './optional-blocks';
 import { DEFAULT_THEME, type DocTheme, ptToMm, type Weight } from './theme';
 import type {
   DocAssets,
@@ -2046,6 +2046,7 @@ function renderBlock(ctx: LayoutContext, block: FormBlock): void {
       break;
     case 'kv':
       if (ctx.mode === 'blank' && block.hideInBlank) break;
+      if (isEmptyKv(block, ctx.values, ctx.mode)) break;
       drawKv(ctx, block);
       break;
     case 'text':

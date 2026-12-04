@@ -81,6 +81,18 @@ export function dropHiddenBlocks(
   });
 }
 
+/** 건명처럼 선택 입력인 kv 줄이 작성 모드에서 모두 비었는지. */
+export function isEmptyKv(
+  block: Extract<FormBlock, { kind: 'kv' }>,
+  values: Readonly<Record<string, string | undefined>>,
+  mode: 'filled' | 'blank',
+): boolean {
+  if (!block.hideWhenEmpty || mode === 'blank') return false;
+  return block.rows.every(
+    (row) => !(row.field ? (values[row.field] ?? '') : (row.value ?? '')).trim(),
+  );
+}
+
 /** 출력할 블록 — 붙임 여부로 고르고, 사용자가 뺀 글 칸을 지운다. */
 export function resolveBlocks(
   template: DocumentSpec,

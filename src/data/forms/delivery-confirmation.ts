@@ -1,3 +1,4 @@
+import { subjectBlock, subjectField } from '@/lib/doc/subject';
 import type { FormBlock, FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import {
   computeTotals,
@@ -155,6 +156,7 @@ const fields: FormField[] = [
     defaultToday: true,
     required: true,
   },
+  subjectField({ placeholder: '예: 사무용 의자 납품' }),
   ...partyFields('supplier', '공급자'),
   ...partyFields('buyer', '공급받는자'),
   {
@@ -307,6 +309,7 @@ const signatureBlock: FormBlock = {
 
 const bodyBlocks: FormBlock[] = [
   headerBlock,
+  subjectBlock(),
   partiesBlock,
   deliveryBlock,
   receiverBlock,
@@ -324,6 +327,7 @@ const bodyBlocks: FormBlock[] = [
 
 const summaryBlocks: FormBlock[] = [
   headerBlock,
+  subjectBlock(),
   partiesBlock,
   deliveryBlock,
   receiverBlock,
@@ -398,6 +402,7 @@ export const deliveryConfirmation: FormTemplate = {
   sample: {
     docNo: 'D-20261115-001',
     date: '2026-11-15',
+    subject: '4분기 사무용품 납품',
     supplierCompany: '옷깃',
     supplierBiz: '123-45-67891',
     supplierCeo: '홍길동',

@@ -1,3 +1,4 @@
+import { subjectBlock, subjectField } from '@/lib/doc/subject';
 import type { FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import { formatWon, parseAmount } from '@/lib/quote';
 
@@ -65,6 +66,7 @@ const fields: FormField[] = [
     defaultToday: true,
     required: true,
   },
+  subjectField({ label: '사업명', group: '예산 정보', placeholder: '예: 2027년 신규 채용 홍보' }),
   {
     id: 'department',
     label: '부서',
@@ -199,6 +201,7 @@ export const budgetPlan: FormTemplate = {
       dateField: 'date',
     },
     { kind: 'section', title: '예산 정보' },
+    subjectBlock('사업명'),
     {
       kind: 'kv',
       columns: 2,
@@ -274,6 +277,7 @@ export const budgetPlan: FormTemplate = {
   sample: {
     docNo: 'BP-20261117-001',
     date: '2026-11-17',
+    subject: '2027년 경영지원팀 운영 예산',
     department: '경영지원팀',
     manager: '김옷깃',
     fiscalYear: '2027',

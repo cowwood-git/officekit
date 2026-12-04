@@ -1,4 +1,5 @@
 import { formatDateDot } from '@/lib/doc/format';
+import { subjectBlock, subjectField } from '@/lib/doc/subject';
 import type { FormBlock, FormField, FormRows, FormTemplate, RepeatGroup } from '@/lib/doc/types';
 import {
   computeTotals,
@@ -164,6 +165,7 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
       defaultToday: true,
       required: true,
     },
+    ...(isQuote ? [subjectField({ placeholder: '예: 홈페이지 리뉴얼 디자인' })] : []),
     ...partyFields('supplier', '공급자'),
     ...partyFields('buyer', '공급받는자'),
     ...(isQuote
@@ -291,6 +293,8 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
     logo: true,
   };
 
+  const subjectBlocks: FormBlock[] = isQuote ? [subjectBlock()] : [];
+
   const partiesBlock: FormBlock = {
     kind: 'parties',
     left: {
@@ -322,6 +326,7 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
 
   const bodyBlocks: FormBlock[] = [
     headerBlock,
+    ...subjectBlocks,
     partiesBlock,
     kvBlock,
     { kind: 'section', title: '품목' },
@@ -338,6 +343,7 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
 
   const summaryBlocks: FormBlock[] = [
     headerBlock,
+    ...subjectBlocks,
     partiesBlock,
     kvBlock,
     { kind: 'section', title: '품목' },
@@ -392,7 +398,7 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
     sample: {
       docNo: `${docPrefix}-20261115-001`,
       date: '2026-11-15',
-      ...(isQuote ? { validUntil: '2026-11-30' } : {}),
+      ...(isQuote ? { validUntil: '2026-11-30', subject: '홈페이지 리뉴얼 디자인' } : {}),
       supplierCompany: '옷깃',
       supplierBiz: '123-45-67891',
       supplierCeo: '홍길동',
