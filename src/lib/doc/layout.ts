@@ -7,6 +7,7 @@
 
 import { DOC_NO_HIDDEN, formatDateDot, formatDateKorean, isDocNoHidden } from './format';
 import { defaultLabelSlot } from './label';
+import { HIDDEN_BLOCKS, resolveBlocks } from './optional-blocks';
 import { DEFAULT_THEME, type DocTheme, ptToMm, type Weight } from './theme';
 import type {
   DocAssets,
@@ -2178,6 +2179,8 @@ export function layoutDocument(
 
   // 문서번호 표시 끄기는 양식 필드가 아닌 화면 선택이라 따로 넘긴다.
   if (isDocNoHidden(input)) base[DOC_NO_HIDDEN] = '1';
+  // 비고 등 "양식에 넣기"를 끈 칸도 화면 선택이라 따로 넘긴다.
+  if (input[HIDDEN_BLOCKS]) base[HIDDEN_BLOCKS] = input[HIDDEN_BLOCKS];
 
   const computed = template.compute ? template.compute(base, rows) : {};
   const values: FormValues = { ...base, ...computed };
@@ -2205,11 +2208,7 @@ export function layoutDocument(
 
   drawFrame(ctx);
 
-  const blocks = template.printBlocks
-    ? template.printBlocks({ attachment: options.attachment ?? false })
-    : template.buildBlocks
-      ? template.buildBlocks({ attachment: options.attachment ?? false })
-      : template.blocks;
+  const blocks = resolveBlocks(template, values, options.attachment ?? false);
   for (const block of blocks) {
     renderBlock(ctx, block);
   }

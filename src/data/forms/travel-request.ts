@@ -109,7 +109,6 @@ const fields: FormField[] = [
     group: '결재선',
     options: ['신청인', '팀장', '부서장', '본부장', '대표'],
     defaultValue: approvalDefault,
-    required: true,
     maxSelected: 5,
     editable: true,
     help: '필요한 결재 칸만 켜고 이름을 고치세요.',

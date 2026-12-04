@@ -8,6 +8,7 @@
 import type { DocFonts } from '@/lib/doc/fonts';
 import { DOC_NO_HIDDEN, isDocNoHidden, todayIso } from '@/lib/doc/format';
 import { layoutDocument } from '@/lib/doc/layout';
+import { HIDDEN_BLOCKS, hiddenBlockFields } from '@/lib/doc/optional-blocks';
 import { renderSvg } from '@/lib/doc/svg';
 import type {
   DocImageAsset,
@@ -300,6 +301,30 @@ export function initForm(template: FormTemplate): void {
     syncDocNoInput();
   }
 
+  // 비고 등 "양식에 넣기" 체크. 끈 칸은 PDF·인쇄·HWPX에서 제목째 빠지고, 초안에 함께 저장된다.
+  const blockToggles = Array.from(form.querySelectorAll<HTMLInputElement>('[data-block-visible]'));
+  const syncBlockToggles = (): void => {
+    for (const toggle of blockToggles) {
+      const input = ui.inputs.get(toggle.dataset.blockVisible ?? '');
+      input?.classList.toggle('is-muted', !toggle.checked);
+    }
+  };
+  const readHiddenBlocks = (): string =>
+    blockToggles
+      .filter((toggle) => !toggle.checked)
+      .map((toggle) => toggle.dataset.blockVisible ?? '')
+      .filter(Boolean)
+      .join(',');
+
+  // 결재선을 모두 끄면 결재칸 없이 나간다는 것을 알려 준다.
+  const syncRoleEmpty = (): void => {
+    for (const hint of form.querySelectorAll<HTMLElement>('[data-role-empty]')) {
+      const editor = form.querySelector(`[data-role-editor="${hint.dataset.roleEmpty}"]`);
+      const enabled = editor?.querySelectorAll('[data-role-enabled]:checked').length ?? 1;
+      hint.hidden = enabled > 0;
+    }
+  };
+
   const updateLayoutHint = (): void => {
     const hint = root.querySelector<HTMLElement>('[data-layout-hint]');
     if (!hint) return;
@@ -370,6 +395,8 @@ export function initForm(template: FormTemplate): void {
       values[field.id] = input ? input.value.trim() : '';
     }
     if (docNoToggle && !docNoToggle.checked) values[DOC_NO_HIDDEN] = '1';
+    const hiddenBlocks = readHiddenBlocks();
+    if (hiddenBlocks) values[HIDDEN_BLOCKS] = hiddenBlocks;
     return values;
   };
 
@@ -682,6 +709,12 @@ export function initForm(template: FormTemplate): void {
     for (const group of template.groups ?? []) {
       syncRows(group, state.rows[group.id] ?? []);
     }
+    const hidden = hiddenBlockFields(state.values);
+    for (const toggle of blockToggles) {
+      toggle.checked = !hidden.has(toggle.dataset.blockVisible ?? '');
+    }
+    syncBlockToggles();
+    syncRoleEmpty();
     updateDerived(state);
   };
 
@@ -727,6 +760,8 @@ export function initForm(template: FormTemplate): void {
       const value = (raw as Record<string, unknown>)[field.id];
       if (typeof value === 'string') values[field.id] = value;
     }
+    const hidden = (raw as Record<string, unknown>)[HIDDEN_BLOCKS];
+    if (typeof hidden === 'string' && hidden) values[HIDDEN_BLOCKS] = hidden;
     return values;
   };
 
@@ -783,6 +818,7 @@ export function initForm(template: FormTemplate): void {
       if (field.type === 'computed' || field.sensitive) continue;
       values[field.id] = state.values[field.id] ?? '';
     }
+    if (state.values[HIDDEN_BLOCKS]) values[HIDDEN_BLOCKS] = state.values[HIDDEN_BLOCKS];
     const rows: FormRows = {};
     for (const group of template.groups ?? []) {
       rows[group.id] = (state.rows[group.id] ?? []).map((row) => {
@@ -1122,6 +1158,8 @@ export function initForm(template: FormTemplate): void {
       }
       target.value = String(next);
     }
+    syncBlockToggles();
+    syncRoleEmpty();
     syncDocumentNumber();
     const state = readState();
     updateDerived(state);

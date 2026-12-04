@@ -139,6 +139,31 @@ test.describe('견적서 양식', () => {
     await expect(page.locator('[data-layout-hint]')).toContainText('본문');
   });
 
+  test('비고의 양식에 넣기를 끄면 미리보기에서 빠지고 새로고침해도 유지된다', async ({ page }) => {
+    await page.goto('/forms/quote/');
+    await page.getByRole('button', { name: '예시 채우기' }).click();
+    const preview = page.locator('[data-preview-stage] svg');
+    await expect(preview).toContainText('계약 후 30일');
+
+    const toggle = page.locator('[data-block-visible="note"]');
+    await expect(toggle).toBeChecked();
+    await toggle.uncheck();
+    await expect(preview).not.toContainText('계약 후 30일');
+    await expect(preview).not.toContainText('비고');
+    await expect(page.locator('[data-field="note"]')).toHaveClass(/is-muted/);
+
+    // 초안 저장(0.4초 뒤)이 끝난 다음 새로고침한다.
+    await expect
+      .poll(() => page.evaluate(() => JSON.stringify(Object.values(localStorage))))
+      .toContain('hiddenBlocks');
+    await page.reload();
+    await expect(page.locator('[data-block-visible="note"]')).not.toBeChecked();
+    await expect(page.locator('[data-preview-stage] svg')).not.toContainText('계약 후 30일');
+
+    await page.locator('[data-block-visible="note"]').check();
+    await expect(page.locator('[data-preview-stage] svg')).toContainText('계약 후 30일');
+  });
+
   test('견적서 PDF를 내려받는다', async ({ page }) => {
     await page.goto('/forms/quote/');
     await page.getByRole('button', { name: '예시 채우기' }).click();

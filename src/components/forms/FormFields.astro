@@ -8,9 +8,11 @@ interface Props {
   groups?: readonly RepeatGroup[];
   /** 머리글 문서번호 필드. 있으면 그 입력칸 아래에 “문서에 표시” 체크를 둔다. */
   docNoField?: string;
+  /** 비고처럼 "양식에 넣기" 체크로 PDF에서 뺄 수 있는 글 칸. */
+  optionalFields?: readonly string[];
 }
 
-const { fields, groups = [], docNoField } = Astro.props;
+const { fields, groups = [], docNoField, optionalFields = [] } = Astro.props;
 const entries = orderInputs(fields, groups);
 ---
 
@@ -140,6 +142,19 @@ const entries = orderInputs(fields, groups);
                     <input type="checkbox" data-docno-visible checked />
                     <span>문서에 표시</span>
                   </label>
+                )}
+
+                {optionalFields.includes(field.id) && (
+                  <label class="docno-toggle">
+                    <input type="checkbox" data-block-visible={field.id} checked />
+                    <span>양식에 넣기</span>
+                  </label>
+                )}
+
+                {field.type === 'roles' && field.editable && !field.required && (
+                  <p class="hint" data-role-empty={field.id} hidden>
+                    모두 꺼져 있어 결재칸 없이 출력됩니다.
+                  </p>
                 )}
 
                 {field.help && <p class="hint">{field.help}</p>}
@@ -313,6 +328,10 @@ const entries = orderInputs(fields, groups);
     color: var(--muted);
     font-size: 0.78rem;
     cursor: pointer;
+  }
+
+  textarea.is-muted {
+    opacity: 0.55;
   }
 
   input.is-muted {

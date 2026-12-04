@@ -183,7 +183,6 @@ export const expenseRequest: FormTemplate = {
         { label: '본부장', enabled: false },
         { label: '대표', enabled: true },
       ]),
-      required: true,
       maxSelected: 5,
       editable: true,
       help: '필요한 결재 칸만 켜고 이름을 고치세요.',

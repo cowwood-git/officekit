@@ -99,7 +99,6 @@ const fields: FormField[] = [
       { label: '대표', enabled: false },
       { label: '전결', enabled: false },
     ]),
-    required: true,
     maxSelected: 5,
     editable: true,
     help: '필요한 결재 칸만 켜고 이름을 고치세요.',

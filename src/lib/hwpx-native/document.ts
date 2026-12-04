@@ -1,5 +1,6 @@
 import { formatDateDot, formatDateKorean, isDocNoHidden } from '@/lib/doc/format';
 import { defaultLabelSlot } from '@/lib/doc/label';
+import { resolveBlocks } from '@/lib/doc/optional-blocks';
 import type {
   DocImageAsset,
   FormBlock,
@@ -1352,11 +1353,7 @@ export function buildHwpxParts(template: FormTemplate, options: HwpxOptions): Hw
     MARGIN = { ...BASE_MARGIN };
   }
   let id = 1;
-  const blocks = template.printBlocks
-    ? template.printBlocks({ attachment: options.attachment ?? false })
-    : template.buildBlocks
-      ? template.buildBlocks({ attachment: options.attachment ?? false })
-      : template.blocks;
+  const blocks = resolveBlocks(template, options.values, options.attachment ?? false);
   const ctx: BuildContext = {
     template,
     blocks,

@@ -17,6 +17,28 @@ test.describe('품의서 양식', () => {
     await expect(preview).toContainText('일백이십만 원정');
   });
 
+  test('결재선을 모두 끄면 결재칸 없이 PDF를 만든다', async ({ page }) => {
+    await page.goto('/forms/approval-request/');
+    await page.getByRole('button', { name: '예시 채우기' }).click();
+    const preview = page.locator('[data-preview-stage] svg');
+    await expect(preview).toContainText('부서장');
+    const hint = page.locator('[data-role-empty]');
+    await expect(hint).toBeHidden();
+
+    for (const box of await page.locator('[data-role-editor] [data-role-enabled]').all()) {
+      await box.uncheck();
+    }
+    await expect(hint).toBeVisible();
+    await expect(preview).not.toContainText('부서장');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PDF 만들기' }).click();
+    const download = await downloadPromise;
+    const path = await download.path();
+    if (!path) throw new Error('download');
+    expect((await readFile(path)).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
   test('금액을 바꾸면 미리보기가 따라 바뀐다', async ({ page }) => {
     await page.goto('/forms/approval-request/');
     await page.getByRole('button', { name: '예시 채우기' }).click();

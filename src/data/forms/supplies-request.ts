@@ -136,7 +136,6 @@ const fields: FormField[] = [
       { label: '본부장', enabled: false },
       { label: '대표', enabled: true },
     ]),
-    required: true,
     maxSelected: 5,
     editable: true,
     help: '필요한 결재 칸만 켜고 이름을 고치세요.',
@@ -166,7 +165,7 @@ export const suppliesRequest: FormTemplate = {
   family: 'hr',
   category: 'people',
   description:
-    '사무용품·비품이 필요할 때 품명·규격·수량·사유를 정리해 신청하는 비품 신청서를 브라우저에서 작성하고 A4 PDF로 저장합니다. 결재선을 1~5단계로 고를 수 있습니다.',
+    '사무용품·비품이 필요할 때 품명·규격·수량·사유를 정리해 신청하는 비품 신청서를 브라우저에서 작성하고 A4 PDF로 저장합니다. 결재선은 최대 5단계까지 고르거나 모두 끌 수 있습니다.',
   keywords: [
     '비품 신청서',
     '비품 신청서 양식',

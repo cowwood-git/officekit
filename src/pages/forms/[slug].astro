@@ -17,6 +17,7 @@ import { SITE } from '@/consts';
 import { breadcrumbSchema, faqSchema } from '@/lib/schema';
 import { formDisclaimer } from '@/lib/form-disclaimer';
 import { formGuideFor } from '@/data/form-guides';
+import { optionalTextFields } from '@/lib/doc/optional-blocks';
 import type { FormBlock, FormTemplate } from '@/lib/doc/types';
 
 export function getStaticPaths() {
@@ -160,6 +161,7 @@ const jsonLd = [
             fields={form.fields}
             groups={form.groups ?? []}
             docNoField={headerBlock?.docNoField}
+            optionalFields={optionalTextFields(form)}
           />
           {form.groups && form.groups.length > 0 && form.buildBlocks && <LayoutMode />}
           <p class="save-note" data-save-note>
