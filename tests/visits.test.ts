@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { clampCount, kstDayKey } from '../functions/_lib/visits';
+
+describe('site visits', () => {
+  it('counts days in Korea time, not UTC', () => {
+    expect(kstDayKey(new Date('2026-12-04T14:59:59Z'))).toBe('2026-12-04');
+    expect(kstDayKey(new Date('2026-12-04T15:00:00Z'))).toBe('2026-12-05');
+  });
+
+  it('never exposes a negative or fractional count', () => {
+    expect(clampCount(12)).toBe(12);
+    expect(clampCount(-3)).toBe(0);
+    expect(clampCount(2.9)).toBe(2);
+    expect(clampCount('2')).toBe(0);
+    expect(clampCount(Number.NaN)).toBe(0);
+  });
+});

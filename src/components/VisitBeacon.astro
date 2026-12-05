@@ -1,0 +1,38 @@
+---
+/**
+ * 모든 페이지에서 익명 방문을 한 번 기록하고, 홈의 카운터가 있으면 숫자를 채운다.
+ * API가 없거나 실패하면 카운터는 숨긴 채로 둔다(사이트 동작에는 영향 없음).
+ */
+---
+<script>
+  import { formatVisitCount, recordVisit } from '@/lib/visits';
+
+  function paint(el: HTMLElement, count: number): void {
+    const text = formatVisitCount(count);
+    el.replaceChildren(
+      ...[...text].map((ch) => {
+        const span = document.createElement('span');
+        span.className = ch === ',' ? 'visit-comma' : 'visit-digit';
+        span.textContent = ch;
+        return span;
+      }),
+    );
+  }
+
+  async function init(): Promise<void> {
+    const counters = document.querySelectorAll<HTMLElement>('[data-visit-counter]');
+    if (counters.length === 0) return;
+    const counts = await recordVisit();
+    if (!counts) return;
+    for (const box of counters) {
+      const today = box.querySelector<HTMLElement>('[data-visit-today]');
+      const total = box.querySelector<HTMLElement>('[data-visit-total]');
+      if (!today || !total) continue;
+      paint(today, counts.today);
+      paint(total, counts.total);
+      box.hidden = false;
+    }
+  }
+
+  void init();
+</script>

@@ -40,6 +40,7 @@
 - **형식 허브**: `/pdf/`, `/office/`, `/image/`, `/sheet/`, `/text/`, `/utility/`
 - **작업 흐름**: `/workflows/` — 제출용 PDF, 회사 문서 열기, 제출용 사진, 표 정리 등
 - **좋아요**: 도구 페이지에서 로그인 없이 좋아요, Cloudflare D1에 익명 집계 (카탈로그 좋아요순, 홈 상위 섹션, 함께 좋아한 도구)
+- **방문자 수**: 푸터에 오늘·누적 방문자를 작게 표시. 좋아요와 같은 익명 방문자 ID를 해시해 D1에 날짜별 1행만 저장 (원본 ID·IP 저장 없음)
 - **PWA**: 설치 가능, 오프라인에서 방문한 도구 사용
 - **품질 게이트**: 빌드 후 본문·H1·JSON-LD·canonical 검사
 
@@ -129,12 +130,12 @@ npm run deploy                     # verify + Pages 배포
 - 도메인·문의 메일은 `src/site.mjs` 한 곳에서 관리한다. 기본값이 메인 주소라 `npm run deploy`만 실행하면 된다.
 - 상세 절차·환경변수·도메인 연결·롤백은 `docs/deploy.md`를 따른다.
 
-### 좋아요(D1)
+### 좋아요·방문자(D1)
 
-좋아요는 `functions/api/likes/*` Pages Function과 D1(`officekit-likes`)으로 동작한다.
+좋아요와 방문자 수는 `functions/api/likes/*`, `functions/api/visits` Pages Function과 D1(`officekit-likes`)으로 동작한다.
 
 ```bash
-npx wrangler d1 migrations apply officekit-likes --remote   # 최초 1회
+npx wrangler d1 migrations apply officekit-likes --remote   # 최초 1회·마이그레이션 추가 시
 npx wrangler pages secret put LIKES_SECRET --project-name officekit
 ```
 

@@ -1,6 +1,7 @@
 ---
 import { SITE } from '@/consts';
 import { t } from '@/i18n/ui';
+import VisitCounter from '@/components/VisitCounter.astro';
 
 interface Props {
   locale?: 'ko' | 'en' | 'ja';
@@ -25,7 +26,10 @@ const showSourceLink = false;
       {showSourceLink && <a href={SITE.source} rel="noopener">{t(locale, 'footerSource')}</a>}
       <a href="/third-party-licenses.txt">{t(locale, 'footerLicenses')}</a>
     </nav>
-    <p>© {year} {SITE.name}</p>
+    <div class="footer-meta">
+      <VisitCounter />
+      <p>© {year} {SITE.name}</p>
+    </div>
   </div>
 </footer>
 
@@ -69,7 +73,15 @@ const showSourceLink = false;
     content: '·';
   }
 
-  .footer-inner p {
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem 0.8rem;
+  }
+
+  .footer-meta p {
     margin: 0;
     font-family: var(--font-mono);
     font-size: 0.7rem;

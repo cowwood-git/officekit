@@ -1,0 +1,73 @@
+---
+/** 푸터의 작은 사이트 방문자 표시. 숫자는 VisitBeacon이 채운다. */
+---
+<span class="visit-counter" data-visit-counter hidden aria-label="사이트 방문자 수">
+  <span class="visit-stat">
+    <span class="visit-label"><span class="visit-dot" aria-hidden="true"></span>오늘 방문</span>
+    <span class="visit-digits" data-visit-today></span>
+  </span>
+  <span class="visit-sep" aria-hidden="true">·</span>
+  <span class="visit-stat">
+    <span class="visit-label">지금까지</span>
+    <span class="visit-digits" data-visit-total></span>
+  </span>
+</span>
+
+<style is:global>
+  .visit-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+  }
+
+  .visit-counter[hidden] {
+    display: none;
+  }
+
+  .visit-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
+
+  .visit-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .visit-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: #1a9c5b;
+    box-shadow: 0 0 0 2px rgb(26 156 91 / 12%);
+  }
+
+  .visit-digits {
+    display: inline-flex;
+    align-items: baseline;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visit-digit {
+    display: inline;
+    color: var(--ink-soft);
+  }
+
+  .visit-comma {
+    color: var(--muted);
+  }
+
+  .visit-sep {
+    color: var(--line-strong);
+  }
+</style>

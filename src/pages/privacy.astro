@@ -10,7 +10,7 @@ const jsonLd = [
     { name: '개인정보처리방침', path: '/privacy/' },
   ]),
 ];
-const effective = '2026년 11월 13일';
+const effective = '2026년 12월 5일';
 // 광고가 켜진 빌드(PUBLIC_ADSENSE_CLIENT)에서만 광고 조항을 «게재함»으로 바꾼다 — 방침이 실제 동작과 늘 같게.
 const adsOn = Boolean(import.meta.env.PUBLIC_ADSENSE_CLIENT);
 ---
@@ -70,6 +70,11 @@ const adsOn = Boolean(import.meta.env.PUBLIC_ADSENSE_CLIENT);
         현재 쿠키를 사용하는 분석 도구(Google Analytics 등)를 사용하지 않습니다. Cloudflare의 쿠키
         없는 집계 통계만 사용하며, 이 통계는 개별 방문자를 식별하지 않습니다. 브라우저 설정에서
         쿠키를 차단해도 모든 도구를 사용할 수 있습니다.
+      </p>
+      <p>
+        사이트 방문자 수는 좋아요와 같은 무작위 익명 방문자 ID를 이 브라우저(localStorage)에 두고,
+        서버에는 날짜별로 되돌릴 수 없는 해시만 저장해 오늘·누적 방문자를 셉니다. 원본 ID와 IP는
+        저장하지 않으며, 브라우저 저장소를 지우면 다음 방문부터 새 방문자로 집계됩니다.
       </p>
 
       <h2>6. 광고</h2>
