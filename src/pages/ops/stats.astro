@@ -38,10 +38,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="paths-title">
-          <div class="panel-head"><h2 id="paths-title">많이 본 경로</h2><span>최근 7일</span></div>
-          <ol class="paths" data-stat-paths></ol>
-        </section>
       </div>
 
       <section class="panel totals" aria-labelledby="totals-title">
@@ -68,7 +64,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     today: { date: string; uniques: number; pageViews: number; requests: number };
     days: Array<{ date: string; uniques: number; pageViews: number; requests: number }>;
     totals: { pageViews: number; requests: number; dailyUniques: number; since: string };
-    topPaths: Array<{ path: string; count: number }>;
   };
 
   const num = new Intl.NumberFormat('ko-KR');
@@ -107,21 +102,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
             }
             return tr;
           }),
-      );
-    }
-
-    const paths = document.querySelector<HTMLElement>('[data-stat-paths]');
-    if (paths) {
-      paths.replaceChildren(
-        ...data.topPaths.map((item) => {
-          const li = document.createElement('li');
-          const code = document.createElement('code');
-          code.textContent = item.path;
-          const count = document.createElement('span');
-          count.textContent = num.format(item.count);
-          li.append(code, count);
-          return li;
-        }),
       );
     }
 
@@ -214,7 +194,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
   .stats-page .stats-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.7rem;
     margin-top: 0.7rem;
   }
@@ -267,46 +247,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
   .stats-page .num {
     text-align: right;
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stats-page .paths {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .stats-page .paths li {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.7rem;
-    padding-block: 0.35rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.78rem;
-  }
-
-  .stats-page .paths li:first-child {
-    border-top: 0;
-  }
-
-  .stats-page .paths code {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .stats-page .paths span {
-    flex: none;
-    margin-left: auto;
-    color: var(--muted);
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
