@@ -1,0 +1,364 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Cloudflare 통계"
+  description="옷깃 운영용 Cloudflare 트래픽 통계"
+  path="/ops/stats/"
+  noindex
+  ads={false}
+>
+  <div class="container stats-page">
+    <header class="stats-head">
+      <p class="eyebrow">OPERATIONS</p>
+      <h1>Cloudflare 통계</h1>
+      <p class="muted">Cloudflare 집계 · UTC 기준 · 5분 캐시 · 공개 페이지에 링크하지 않습니다.</p>
+    </header>
+
+    <p class="stats-state" data-stats-state role="status">불러오는 중…</p>
+    <div class="stats-error" data-stats-error hidden></div>
+
+    <div data-stats hidden>
+      <section class="kpis" aria-label="오늘 요약">
+        <article><span>오늘 페이지뷰</span><b data-stat="today.pageViews">—</b></article>
+        <article><span>오늘 고유 방문</span><b data-stat="today.uniques">—</b></article>
+        <article><span>오늘 요청</span><b data-stat="today.requests">—</b></article>
+        <article><span>일별 고유 합</span><b data-stat="totals.dailyUniques">—</b></article>
+      </section>
+
+      <div class="stats-grid">
+        <section class="panel" aria-labelledby="days-title">
+          <div class="panel-head"><h2 id="days-title">최근 7일</h2><span>방문자 · 페이지뷰</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>날짜</th><th class="num">고유</th><th class="num">페이지뷰</th><th class="num">요청</th></tr></thead>
+              <tbody data-stat-days></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="paths-title">
+          <div class="panel-head"><h2 id="paths-title">많이 본 경로</h2><span>최근 7일</span></div>
+          <ol class="paths" data-stat-paths></ol>
+        </section>
+      </div>
+
+      <section class="panel totals" aria-labelledby="totals-title">
+        <div class="panel-head"><h2 id="totals-title">공개 이후 누적</h2><span data-stat-since></span></div>
+        <dl>
+          <div><dt>페이지뷰</dt><dd data-stat="totals.pageViews">—</dd></div>
+          <div><dt>요청</dt><dd data-stat="totals.requests">—</dd></div>
+          <div><dt>일별 고유 방문 합</dt><dd data-stat="totals.dailyUniques">—</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <p class="stats-note">
+      고유 방문자는 Cloudflare의 일별 추정값입니다. 날짜별 값을 합산한 수치는 기간 전체의 순수 고유 인원과 다를 수 있습니다.
+      개인 식별 정보는 표시하지 않습니다.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  type Stats = {
+    generatedAt: string;
+    timezone: string;
+    today: { date: string; uniques: number; pageViews: number; requests: number };
+    days: Array<{ date: string; uniques: number; pageViews: number; requests: number }>;
+    totals: { pageViews: number; requests: number; dailyUniques: number; since: string };
+    topPaths: Array<{ path: string; count: number }>;
+  };
+
+  const num = new Intl.NumberFormat('ko-KR');
+  const state = document.querySelector<HTMLElement>('[data-stats-state]');
+  const error = document.querySelector<HTMLElement>('[data-stats-error]');
+  const root = document.querySelector<HTMLElement>('[data-stats]');
+
+  function setText(key: string, value: string): void {
+    document.querySelectorAll<HTMLElement>(`[data-stat="${key}"]`).forEach((el) => {
+      el.textContent = value;
+    });
+  }
+
+  function render(data: Stats): void {
+    setText('today.pageViews', num.format(data.today.pageViews));
+    setText('today.uniques', num.format(data.today.uniques));
+    setText('today.requests', num.format(data.today.requests));
+    setText('totals.dailyUniques', num.format(data.totals.dailyUniques));
+    setText('totals.pageViews', num.format(data.totals.pageViews));
+    setText('totals.requests', num.format(data.totals.requests));
+    setText('totals.since', `${data.totals.since} ~`);
+
+    const tbody = document.querySelector<HTMLElement>('[data-stat-days]');
+    if (tbody) {
+      tbody.replaceChildren(
+        ...data.days
+          .slice()
+          .reverse()
+          .map((day) => {
+            const tr = document.createElement('tr');
+            for (const value of [day.date, num.format(day.uniques), num.format(day.pageViews), num.format(day.requests)]) {
+              const td = document.createElement('td');
+              td.textContent = value;
+              if (value !== day.date) td.className = 'num';
+              tr.append(td);
+            }
+            return tr;
+          }),
+      );
+    }
+
+    const paths = document.querySelector<HTMLElement>('[data-stat-paths]');
+    if (paths) {
+      paths.replaceChildren(
+        ...data.topPaths.map((item) => {
+          const li = document.createElement('li');
+          const code = document.createElement('code');
+          code.textContent = item.path;
+          const count = document.createElement('span');
+          count.textContent = num.format(item.count);
+          li.append(code, count);
+          return li;
+        }),
+      );
+    }
+
+    if (state) state.hidden = true;
+    if (root) root.hidden = false;
+  }
+
+  async function load(): Promise<void> {
+    try {
+      const response = await fetch('/api/site-stats', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { message?: string };
+        throw new Error(body.message ?? `통계를 불러오지 못했습니다 (${response.status}).`);
+      }
+      render((await response.json()) as Stats);
+    } catch (e) {
+      if (state) state.hidden = true;
+      if (error) {
+        error.hidden = false;
+        error.textContent = e instanceof Error ? e.message : '통계를 불러오지 못했습니다.';
+      }
+    }
+  }
+
+  void load();
+</script>
+
+<style is:global>
+  .stats-page {
+    max-width: 980px;
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .stats-page .stats-head h1 {
+    margin-top: 0.25rem;
+  }
+
+  .stats-page .stats-head .muted {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .stats-page .stats-state {
+    margin-top: 2rem;
+    color: var(--muted);
+  }
+
+  .stats-page .stats-error {
+    margin-top: 1.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.7rem;
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+
+  .stats-page .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+
+  .stats-page .kpis article,
+  .stats-page .panel {
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--surface);
+  }
+
+  .stats-page .kpis article {
+    padding: 1rem;
+  }
+
+  .stats-page .kpis span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+
+  .stats-page .kpis b {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .stats-page .stats-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 0.7rem;
+    margin-top: 0.7rem;
+  }
+
+  .stats-page .panel {
+    padding: 1rem;
+  }
+
+  .stats-page .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.7rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .stats-page .panel-head h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .stats-page .panel-head span {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .stats-page .table-wrap {
+    overflow-x: auto;
+  }
+
+  .stats-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .stats-page th,
+  .stats-page td {
+    padding: 0.45rem 0.35rem;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .stats-page th {
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .stats-page .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-page .paths {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stats-page .paths li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding-block: 0.35rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.78rem;
+  }
+
+  .stats-page .paths li:first-child {
+    border-top: 0;
+  }
+
+  .stats-page .paths code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .stats-page .paths span {
+    flex: none;
+    margin-left: auto;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-page .totals {
+    margin-top: 0.7rem;
+  }
+
+  .stats-page .totals dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 0;
+  }
+
+  .stats-page .totals dl div {
+    padding: 0.7rem;
+    border-radius: 0.55rem;
+    background: var(--surface-muted);
+  }
+
+  .stats-page .totals dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .stats-page .totals dd {
+    margin: 0.25rem 0 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-page .stats-note {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    .stats-page .kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-page .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stats-page .totals dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

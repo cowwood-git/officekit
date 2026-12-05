@@ -34,6 +34,7 @@ export function robotsTxt(site: URL | string): string {
   return [
     'User-agent: *',
     'Allow: /',
+    'Disallow: /ops/',
     '',
     '# 검색 색인·AI 검색 인용은 허용하고, AI 학습 활용만 제한한다.',
     'Content-Signal: search=yes, ai-input=yes, ai-train=no',

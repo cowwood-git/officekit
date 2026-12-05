@@ -130,6 +130,18 @@ npm run deploy                     # verify + Pages 배포
 - 도메인·문의 메일은 `src/site.mjs` 한 곳에서 관리한다. 기본값이 메인 주소라 `npm run deploy`만 실행하면 된다.
 - 상세 절차·환경변수·도메인 연결·롤백은 `docs/deploy.md`를 따른다.
 
+### Cloudflare 통계 페이지 (선택)
+
+`/ops/stats/` — Cloudflare 트래픽(일별 페이지뷰·고유 방문·요청, 인기 경로)을 보는 운영용 페이지.
+`noindex`이고 어디에도 링크하지 않지만, 집계값이므로 필요하면 Cloudflare Access로 보호한다.
+
+```bash
+npx wrangler pages secret put CF_ANALYTICS_TOKEN --project-name officekit
+# Zone Analytics:Read + Zone:Read 권한의 읽기 전용 API 토큰
+```
+
+토큰은 Pages Function에서만 쓰고 브라우저에 내려보내지 않는다. 값이 없으면 `/api/site-stats`는 503을 돌려주고 페이지는 설정 안내를 보여 준다.
+
 ### 좋아요·방문자(D1)
 
 좋아요와 방문자 수는 `functions/api/likes/*`, `functions/api/visits` Pages Function과 D1(`officekit-likes`)으로 동작한다.
