@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clampCount, kstDayKey } from '../functions/_lib/visits';
+import { pickPageViews } from '../src/lib/visits';
 
 describe('site visits', () => {
   it('counts days in Korea time, not UTC', () => {
@@ -13,5 +14,20 @@ describe('site visits', () => {
     expect(clampCount(2.9)).toBe(2);
     expect(clampCount('2')).toBe(0);
     expect(clampCount(Number.NaN)).toBe(0);
+  });
+});
+
+describe('pickPageViews', () => {
+  it('reads today and total page views from site-stats', () => {
+    expect(pickPageViews({ today: { pageViews: 2608.4 }, totals: { pageViews: 130761 } })).toEqual({
+      today: 2608,
+      total: 130761,
+    });
+  });
+
+  it('returns null when stats are missing or not configured', () => {
+    expect(pickPageViews({ error: 'not-configured' })).toBeNull();
+    expect(pickPageViews(null)).toBeNull();
+    expect(pickPageViews({ today: { pageViews: '1' }, totals: { pageViews: 2 } })).toBeNull();
   });
 });

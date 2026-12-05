@@ -5,7 +5,7 @@
  */
 ---
 <script>
-  import { formatVisitCount, recordVisit } from '@/lib/visits';
+  import { fetchPageViews, formatVisitCount, recordVisit } from '@/lib/visits';
 
   function paint(el: HTMLElement, count: number): void {
     const text = formatVisitCount(count);
@@ -22,12 +22,19 @@
   async function init(): Promise<void> {
     const counters = document.querySelectorAll<HTMLElement>('[data-visit-counter]');
     if (counters.length === 0) return;
-    const counts = await recordVisit();
+    // 방문 기록(D1)은 그대로 남기고, 보여 주는 숫자는 Cloudflare 페이지뷰를 우선한다.
+    const [views, visits] = await Promise.all([fetchPageViews(), recordVisit()]);
+    const counts = views ?? visits;
     if (!counts) return;
     for (const box of counters) {
       const today = box.querySelector<HTMLElement>('[data-visit-today]');
       const total = box.querySelector<HTMLElement>('[data-visit-total]');
       if (!today || !total) continue;
+      if (views) {
+        box.querySelectorAll<HTMLElement>('[data-visit-label-today]').forEach((el) => (el.lastChild!.textContent = '오늘 조회'));
+        box.querySelectorAll<HTMLElement>('[data-visit-label-total]').forEach((el) => (el.textContent = '누적 조회'));
+        box.setAttribute('aria-label', '사이트 페이지 조회 수');
+      }
       paint(today, counts.today);
       paint(total, counts.total);
       box.hidden = false;

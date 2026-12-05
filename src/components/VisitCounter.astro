@@ -1,14 +1,14 @@
 ---
-/** 푸터의 작은 사이트 방문자 표시. 숫자는 VisitBeacon이 채운다. */
+/** 푸터의 작은 사이트 방문 표시. 숫자는 VisitBeacon이 채운다(Cloudflare 페이지뷰 우선, 안 되면 D1 방문자). */
 ---
 <span class="visit-counter" data-visit-counter hidden aria-label="사이트 방문자 수">
   <span class="visit-stat">
-    <span class="visit-label"><span class="visit-dot" aria-hidden="true"></span>오늘 방문</span>
+    <span class="visit-label" data-visit-label-today><span class="visit-dot" aria-hidden="true"></span>오늘 방문</span>
     <span class="visit-digits" data-visit-today></span>
   </span>
   <span class="visit-sep" aria-hidden="true">·</span>
   <span class="visit-stat">
-    <span class="visit-label">지금까지</span>
+    <span class="visit-label" data-visit-label-total>지금까지</span>
     <span class="visit-digits" data-visit-total></span>
   </span>
 </span>
