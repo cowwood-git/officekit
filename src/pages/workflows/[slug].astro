@@ -60,6 +60,21 @@ const related = workflow.related
       <h1>{workflow.title}</h1>
       <p class="lead">{workflow.description}</p>
       <p class="workflow-audience">{workflow.audience}</p>
+      {
+        workflow.run !== false && steps[0] && (
+          <div class="workflow-run-start">
+            <button
+              type="button"
+              class="btn"
+              data-workflow-start={workflow.slug}
+              data-first-href={`/tools/${steps[0].tool.slug}/`}
+            >
+              이 순서로 시작 →
+            </button>
+            <p>각 도구 화면에 단계가 표시되고, 결과가 나오면 «다음 단계» 버튼이 결과 파일을 다음 도구로 넘겨요. 파일은 이 브라우저 밖으로 나가지 않습니다.</p>
+          </div>
+        )
+      }
     </header>
 
     <ol class="workflow-steps">
@@ -389,4 +404,36 @@ const related = workflow.related
       grid-template-columns: 1fr;
     }
   }
+  .workflow-run-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 1rem;
+  }
+
+  .workflow-run-start p {
+    flex: 1 1 18rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
 </style>
+
+<script>
+  import { RUN_KEY } from '@/lib/workflow-run';
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-workflow-start]')) {
+    button.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem(
+          RUN_KEY,
+          JSON.stringify({ flow: button.dataset.workflowStart, step: 0, startedAt: Date.now() }),
+        );
+      } catch {
+        // 저장이 막혀도 첫 도구는 연다.
+      }
+      window.location.href = button.dataset.firstHref ?? '/';
+    });
+  }
+</script>

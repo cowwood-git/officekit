@@ -289,6 +289,11 @@ function setupWrongFile(): void {
 let shownKey = '';
 let flowFile: File | null = null;
 
+/** 이 화면에 마지막으로 넣은 파일(도구가 input 을 비워도 남는다) — 작업 흐름 모드가 쓴다. */
+export function lastInputFile(): File | null {
+  return flowFile;
+}
+
 function resultLink(): HTMLAnchorElement | null {
   if (!body) return null;
   const links = Array.from(

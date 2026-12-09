@@ -705,6 +705,113 @@
     opacity: 0.6;
   }
 
+  /* 작업 흐름 모드(src/scripts/workflow-run.ts) — 흐름 중에는 일반 «이어서» 칩 대신 다음 단계 버튼만. */
+  [data-workflow-run] [data-flow-next] {
+    display: none;
+  }
+
+  .workflow-run-bar {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+  }
+
+  .workflow-run-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    font-size: var(--step--1);
+  }
+
+  .workflow-run-title {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .workflow-run-count {
+    color: var(--muted);
+  }
+
+  .workflow-run-exit {
+    margin-left: auto;
+    padding: 0.2rem 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .workflow-run-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  .workflow-run-steps li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .workflow-run-steps li a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .workflow-run-steps li.is-done {
+    color: var(--ink);
+  }
+
+  .workflow-run-steps li.is-done::before {
+    content: "✓ ";
+  }
+
+  .workflow-run-steps li.is-current {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* 결과 아래 광고와 붙지 않게 아래 여백을 넉넉히(docs/ad-policy.md). */
+  .workflow-run-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 1.5rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--accent);
+    border-radius: 12px;
+  }
+
+  .workflow-run-msg {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .workflow-run-next [aria-busy="true"] {
+    opacity: 0.6;
+  }
+
+  .workflow-run-done {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
   /* 자주 바꾸지 않는 설정(크기·여백·색상 등)은 접어 둔다. 요약에 바꾼 개수를 보여 준다. */
   .tool-advanced {
     border: 1px solid var(--line);
