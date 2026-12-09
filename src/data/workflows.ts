@@ -22,6 +22,11 @@ export interface Workflow {
   troubles: { q: string; a: string }[];
   tips: string[];
   related: string[];
+  /**
+   * 순서대로 이어 하기(흐름 모드) 대상인가. 기본 true.
+   * 단계가 «앞 결과를 받아 다음으로» 이어지지 않는 흐름(형식별로 고르는 안내)은 false.
+   */
+  run?: boolean;
 }
 
 export const WORKFLOWS: Workflow[] = [
@@ -80,6 +85,8 @@ export const WORKFLOWS: Workflow[] = [
   {
     slug: 'open-office',
     title: '회사 문서 열어보기',
+    // 형식별로 맞는 뷰어를 고르는 안내라 단계가 이어지지 않는다.
+    run: false,
     description:
       '한글(HWP·HWPX), 워드(DOC·DOCX), 파워포인트(PPT·PPTX), 엑셀(CSV·XLSX) 문서를 설치 없이 열어 내용을 확인합니다.',
     lead: 'HWP·워드·파워포인트·엑셀 문서를 설치 없이 확인합니다.',

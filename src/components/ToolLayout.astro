@@ -16,6 +16,7 @@ import { CATEGORIES, getTool, tx, type Tool } from '@/data/tools';
 import { type Variant, variantsFor } from '@/data/variants';
 import { CALC_TOOLS, DISCLAIMER } from '@/consts';
 import { FLOW_SLUGS } from '@/lib/file-flow';
+import { runFlowsFor } from '@/data/workflow-run';
 import { hubForTool, relatedToolsFor, workflowsFor } from '@/lib/related-tools';
 import type { Locale } from '@/i18n/ui';
 import { t } from '@/i18n/ui';
@@ -275,9 +276,13 @@ const railOn =
 </article>
 
 <script type="application/json" id="file-flow-data" set:html={JSON.stringify(flowTools)} />
+{locale === 'ko' && runFlowsFor(tool.slug).length > 0 && (
+  <script type="application/json" id="workflow-run-data" set:html={JSON.stringify(runFlowsFor(tool.slug))} />
+)}
 
 <script>
   import '@/scripts/file-flow';
+  import '@/scripts/workflow-run';
   import '@/scripts/tool-advanced';
   import { RECENT_KEY } from '@/lib/recent-tools';
   import { RESULT_EVENT } from '@/lib/do-work';
