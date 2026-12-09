@@ -583,8 +583,8 @@ export function initBarcodeGenerator(): void {
       const pdf = await PDFDocument.create();
       pdf.registerFontkit(fontkit);
       pdf.setTitle('바코드 라벨');
-      pdf.setProducer('옷깃');
-      pdf.setCreator('옷깃');
+      pdf.setProducer('오피스킷');
+      pdf.setCreator('오피스킷');
       // 라벨에 찍을 글자(이름 30자·가격 20자)만 남긴 글꼴을 넣는다(원본은 2MB).
       const labelText = valid
         .map(

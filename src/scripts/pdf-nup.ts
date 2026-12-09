@@ -282,7 +282,7 @@ export function initPdfNup(): void {
           .map((keyword) => keyword.trim())
           .filter(Boolean),
       );
-      output.setCreator('옷깃');
+      output.setCreator('오피스킷');
 
       const groups = paginatePages(loaded.pageCount, config.per);
       for (const group of groups) {

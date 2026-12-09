@@ -537,7 +537,7 @@ export function initDocScanner(): void {
         status.textContent = 'PDF로 묶는 중…';
         const { PDFDocument } = await import('pdf-lib');
         const pdf = await PDFDocument.create();
-        pdf.setProducer('옷깃 문서 스캐너');
+        pdf.setProducer('오피스킷 문서 스캐너');
         for (const data of outputs) {
           const image = await pdf.embedJpg(new Uint8Array(await data.arrayBuffer()));
           const place = pdfPlacement(image.width, image.height, paper());

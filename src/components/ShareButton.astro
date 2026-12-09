@@ -12,8 +12,8 @@ const site = Astro.site ?? new URL(SITE.url);
 const url = new URL(Astro.url.pathname, site).toString();
 const noun = kind === 'tool' ? '도구' : '양식';
 const heading = kind === 'tool' ? '이 도구 추천하기' : '이 양식 추천하기';
-const shareText = `옷깃에서 ‘${title}’ ${noun}을 써봤어요. 설치 없이 브라우저에서 바로 됩니다.`;
-const mailto = `mailto:?subject=${encodeURIComponent(`옷깃 ${noun} 추천 — ${title}`)}&body=${encodeURIComponent(`${shareText}\n\n${url}`)}`;
+const shareText = `오피스킷에서 ‘${title}’ ${noun}을 써봤어요. 설치 없이 브라우저에서 바로 됩니다.`;
+const mailto = `mailto:?subject=${encodeURIComponent(`오피스킷 ${noun} 추천 — ${title}`)}&body=${encodeURIComponent(`${shareText}\n\n${url}`)}`;
 ---
 
 <div

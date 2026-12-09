@@ -328,7 +328,7 @@ export function initPdfRedact(): void {
       const output = await PDFDocument.create();
       // 가리기 결과물에는 원본 메타데이터(제목·작성자·주제·키워드)를 옮기지 않는다.
       // 민감 정보가 문서 속성에 남아 그대로 유출되는 경로를 막기 위해서다.
-      output.setCreator('옷깃');
+      output.setCreator('오피스킷');
 
       for (let index = 0; index < loaded.pageCount; index += 1) {
         const number = index + 1;

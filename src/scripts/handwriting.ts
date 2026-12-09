@@ -179,7 +179,7 @@ function dateText(value: string): string {
 }
 
 function head(grade: Grade, meta: string, date: string): string {
-  return `<header class="sheet-head"><div><strong>옷깃 키즈 · 글씨 공부</strong><span>${esc(gradeLabel(grade))} · ${esc(meta)}</span></div><div class="who">이름 <i></i> <b>${esc(dateText(date))}</b></div></header>`;
+  return `<header class="sheet-head"><div><strong>오피스킷 키즈 · 글씨 공부</strong><span>${esc(gradeLabel(grade))} · ${esc(meta)}</span></div><div class="who">이름 <i></i> <b>${esc(dateText(date))}</b></div></header>`;
 }
 
 function answers(list: readonly string[]): string {
@@ -398,7 +398,7 @@ function renderWeekCover(
       ? `양면(긴 쪽 넘김)으로 인쇄하세요. 표지 뒤 빈 면 다음에 월요일부터 이어집니다.${fridayNote}`
       : `단면으로 인쇄하면 표지 다음에 월요일 장이 이어집니다.${fridayNote}`;
   return `<section class="sheet cover guide-${layout.guide}" style="${layoutStyle(layout)}">
-    <div class="cover-top"><strong>옷깃 키즈 · 글씨 공부</strong><span>${esc(gradeLabel(grade))}</span></div>
+    <div class="cover-top"><strong>오피스킷 키즈 · 글씨 공부</strong><span>${esc(gradeLabel(grade))}</span></div>
     <div class="cover-week"><b>${week + 1}주</b><span>${dateText(monday)} ~ ${dateText(addDays(monday, 6))}</span></div>
     <h2 class="cover-title">이번 주 공부</h2>
     <ol class="cover-topics">${topics}</ol>

@@ -237,7 +237,7 @@ export function initPdfResize(): void {
           .map((keyword) => keyword.trim())
           .filter(Boolean),
       );
-      output.setCreator('옷깃');
+      output.setCreator('오피스킷');
 
       const pageCount = source.getPageCount();
       for (let index = 0; index < pageCount; index += 1) {

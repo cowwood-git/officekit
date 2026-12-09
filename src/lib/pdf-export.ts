@@ -87,8 +87,8 @@ export async function imagesToPdf(
   const { PDFDocument } = await import('pdf-lib');
   const document = await PDFDocument.create();
   document.setTitle(title);
-  document.setProducer('옷깃');
-  document.setCreator('옷깃');
+  document.setProducer('오피스킷');
+  document.setCreator('오피스킷');
   document.setCreationDate(new Date());
 
   for (const page of pages) {

@@ -1,5 +1,5 @@
 /**
- * 견적서·거래명세서를 옷깃 페이퍼 엔진으로 그린다.
+ * 견적서·거래명세서를 오피스킷 페이퍼 엔진으로 그린다.
  * 화면(견적서 도구)은 기존 입력 UI를 그대로 쓰고, 출력만 새 문서 스타일로 바꾼다.
  */
 
@@ -120,7 +120,7 @@ export async function buildQuotePdf(
   const { renderPdf } = await import('@/lib/doc/pdf');
   return renderPdf(pages, fonts, {
     title: `${quoteTypeLabel(form.type)} ${form.number}`.trim(),
-    author: form.supplier.company || '옷깃',
+    author: form.supplier.company || '오피스킷',
     subject: `${form.buyer.company} ${quoteTypeLabel(form.type)}`.trim(),
   });
 }

@@ -163,7 +163,7 @@ export const GUIDES: readonly Guide[] = [
     updated: '2026-11-29',
     tools: ['pdf-merge', 'pdf-split', 'pdf-organize', 'pdf-compress'],
     forms: [],
-    sources: [{ label: '옷깃 작동 원리 — 파일이 서버로 가지 않는 이유', href: '/method/' }],
+    sources: [{ label: '오피스킷 작동 원리 — 파일이 서버로 가지 않는 이유', href: '/method/' }],
   },
   {
     slug: 'open-hwp-without-hangul',

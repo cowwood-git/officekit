@@ -446,8 +446,8 @@ export function initLabelPrint(): void {
       const pdf = await PDFDocument.create();
       pdf.registerFontkit(fontkit);
       pdf.setTitle('라벨 인쇄');
-      pdf.setProducer('옷깃');
-      pdf.setCreator('옷깃');
+      pdf.setProducer('오피스킷');
+      pdf.setCreator('오피스킷');
       // 라벨에 찍을 글자만 남긴 글꼴을 넣는다(원본은 2MB). 줄임표는 drawFit이 붙인다.
       const labelText = `…${rows.map((row) => Object.values(row).join(' ')).join(' ')}`;
       const pdfFont = await embedTextFont(pdf, fontBytes, labelText);
