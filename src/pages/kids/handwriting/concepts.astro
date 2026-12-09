@@ -5,12 +5,31 @@ import { SITE } from '@/consts';
 import { formCategory, KIDS_CATEGORY } from '@/data/form-categories';
 import { gradeLabel } from '@/lib/handwriting/schedule';
 import { breadcrumbSchema } from '@/lib/schema';
+import { buildConceptEntries } from '@/lib/handwriting/concepts-index';
+import { CONCEPTS, TOPICS } from '@/lib/handwriting/topics-static';
 
 const site = Astro.site ?? new URL(SITE.url);
 const path = '/kids/handwriting/concepts/';
 const category = formCategory(KIDS_CATEGORY);
 const grades = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const subjects = ['국어', '통합', '이야기', '수학', '생활', '과학', '사회', '역사', '세계'];
+// 학년별 한눈에 보기 — 빌드 때 정적 HTML로 그린다(자바스크립트 없이도 읽히는 목차).
+const entries = buildConceptEntries(TOPICS, CONCEPTS);
+const overview = grades.map((grade) => {
+  const inGrade = entries.filter((e) => e.grade === grade);
+  const bySubject = new Map<string, string[]>();
+  for (const e of inGrade) {
+    const list = bySubject.get(e.subject) ?? [];
+    if (!list.includes(e.title)) list.push(e.title);
+    bySubject.set(e.subject, list);
+  }
+  return {
+    grade,
+    label: gradeLabel(grade),
+    total: inGrade.length,
+    subjects: [...bySubject].map(([subject, titles]) => ({ subject, count: titles.length, sample: titles.slice(0, 5) })),
+  };
+});
 const jsonLd = [
   breadcrumbSchema(site, [
     { name: '홈', path: '/' },
@@ -86,6 +105,33 @@ const jsonLd = [
           <li>검색어는 제목·단원·개념 ID·출처·흔한 오해에서 함께 찾습니다.</li>
           <li>학년과 과목을 고르면 그 범위에서만 결과를 보여 줍니다.</li>
           <li>제목을 누르면 그 주제의 공책 날짜로 이동합니다. 시작 주는 공책 화면에서 바꿀 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <section class="concept-overview" aria-labelledby="concept-overview-title">
+        <h2 id="concept-overview-title">학년별로 어떤 개념이 있나요</h2>
+        <p>
+          학년마다 과목별 개념 수와 대표 주제 몇 개를 보여 줍니다. 전체 목록은 위 검색에서 학년을
+          고르면 볼 수 있습니다.
+        </p>
+        {overview.map((g) => (
+          <details>
+            <summary>{g.label} · {g.total}개념</summary>
+            <ul>
+              {g.subjects.map((s) => (
+                <li><strong>{s.subject}</strong> ({s.count}) — {s.sample.join(', ')}{s.count > s.sample.length ? ' 등' : ''}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+
+      <section class="concept-help">
+        <h2>공부에 활용하는 방법</h2>
+        <ul>
+          <li><strong>예습·복습</strong> — 이번 주 교과서 단원 이름으로 검색해, 그 개념이 들어 있는 날짜의 공책을 인쇄합니다.</li>
+          <li><strong>흔한 오해 짚기</strong> — 카드의 «흔한 오해와 바로잡기»를 먼저 읽어 주고, 아이가 왜 틀리기 쉬운지 이야기해 봅니다.</li>
+          <li><strong>학년 넘나들기</strong> — 같은 제목의 다른 학년 카드를 보면 그 개념이 학년이 오르며 어떻게 깊어지는지 알 수 있습니다.</li>
         </ul>
       </section>
 
@@ -223,6 +269,32 @@ const jsonLd = [
   }
   .concept-related a {
     color: inherit;
+  }
+  .concept-overview {
+    display: grid;
+    gap: 0.45rem;
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .concept-overview h2 {
+    margin: 0;
+    font-size: var(--step-1);
+  }
+  .concept-overview p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .concept-overview summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0.35rem 0;
+  }
+  .concept-overview ul {
+    margin: 0.2rem 0 0.6rem;
+    padding-left: 1.2rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
   }
   .concept-help {
     display: grid;
