@@ -56,7 +56,7 @@ const safe = (value: string): string =>
 const weekdayOf = (date: string): string => WEEKDAYS[weekdayIndex(date)] ?? '';
 
 export function pdfBaseName(input: PdfNameInput): string {
-  const head = `옷깃_글씨공부_${GRADE_SHORT[input.grade]}`;
+  const head = `오피스킷_글씨공부_${GRADE_SHORT[input.grade]}`;
   const mode = MODE[input.mode];
   const font = FONT_SHORT[input.font] ?? '글꼴';
   const week = input.week === undefined ? '' : `${input.week}주`;

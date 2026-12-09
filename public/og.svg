@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
-  <title>옷깃 — 설치 없이 끝내는 업무 도구</title>
+  <title>오피스킷 — 설치 없이 끝내는 업무 도구</title>
   <rect width="1200" height="630" fill="#fbfaf7" />
   <rect x="0" y="0" width="1200" height="630" fill="url(#g)" />
   <defs>
@@ -15,8 +15,8 @@
     <rect x="34" y="14.5" width="15.5" height="15.5" rx="5" fill="#ffffff" opacity="0.5" />
     <rect x="14.5" y="34" width="15.5" height="15.5" rx="5" fill="#ffffff" opacity="0.5" />
     <rect x="34" y="34" width="15.5" height="15.5" rx="5" fill="#f2c66d" />
-    <text x="84" y="44" font-family="-apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800"><tspan fill="#0b6b5b">옷</tspan><tspan fill="#a85f13">깃</tspan></text>
-    <text x="170" y="44" font-family="-apple-system, sans-serif" font-size="24" font-weight="600"><tspan fill="#0b6b5b">O</tspan><tspan fill="#5b6472">ffice</tspan><tspan fill="#a85f13">Kit</tspan></text>
+    <text x="84" y="44" font-family="-apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800"><tspan fill="#0b6b5b">오피스</tspan><tspan fill="#a85f13">킷</tspan></text>
+    <text x="240" y="44" font-family="-apple-system, sans-serif" font-size="24" font-weight="600"><tspan fill="#0b6b5b">O</tspan><tspan fill="#5b6472">ffice</tspan><tspan fill="#a85f13">Kit</tspan></text>
   </g>
 
   <text x="80" y="270" font-family="-apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="66" font-weight="800" fill="#14181f" letter-spacing="-2">업무 파일,</text>

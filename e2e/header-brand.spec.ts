@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// 로고(옷깃·OfficeKit·한 줄 소개)를 키워도 가운데 메뉴·오른쪽 버튼과 겹치거나 줄이 넘치지 않아야 한다.
+// 로고(오피스킷·OfficeKit·한 줄 소개)를 키워도 가운데 메뉴·오른쪽 버튼과 겹치거나 줄이 넘치지 않아야 한다.
 for (const width of [761, 820, 1024, 1280, 1440]) {
   test(`머리 로고가 메뉴와 겹치지 않는다 (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

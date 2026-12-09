@@ -515,7 +515,7 @@ export function serializeIcsFile(events: readonly IcsEventInput[]): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//옷깃//ICS Maker//KO',
+    'PRODID:-//오피스킷//ICS Maker//KO',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events.map((event) => serializeIcsEvent(event)),

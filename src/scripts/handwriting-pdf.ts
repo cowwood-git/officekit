@@ -40,8 +40,8 @@ export async function saveSheetsAsPdf(
 
   const pdf = await PDFDocument.create();
   pdf.setTitle(fileName.replace(/\.pdf$/, ''));
-  pdf.setCreator('옷깃 글씨 공부');
-  pdf.setProducer('옷깃');
+  pdf.setCreator('오피스킷 글씨 공부');
+  pdf.setProducer('오피스킷');
   pdf.setCreationDate(new Date());
 
   const pageWidth = 595.28;

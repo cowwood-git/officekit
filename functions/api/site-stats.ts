@@ -26,7 +26,7 @@ interface Day {
 }
 
 const DEFAULT_ZONE_ID = '61366a042e1a32afbb6d6f2497b527ea';
-const SITE_START = '2026-11-13'; // 옷깃 공개일
+const SITE_START = '2026-11-13'; // 오피스킷 공개일
 const DAYS =
   'query($zone:String!,$from:Date!,$to:Date!){viewer{zones(filter:{zoneTag:$zone}){httpRequests1dGroups(limit:100,filter:{date_geq:$from,date_leq:$to}){dimensions{date} sum{requests pageViews} uniq{uniques}}}}}';
 

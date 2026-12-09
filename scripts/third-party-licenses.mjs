@@ -32,10 +32,10 @@ export function readPackage(dir) {
 
 export function render(packages) {
   const header = [
-    '옷깃(officekit.kr)이 사용하는 오픈소스 — 저작권·라이선스 고지',
+    '오피스킷(officekit.kr)이 사용하는 오픈소스 — 저작권·라이선스 고지',
     'Third-party open source notices for officekit.kr',
     '',
-    '옷깃 자체 코드는 GNU AGPL-3.0 으로 공개합니다: https://github.com/cowwood-git/officekit',
+    '오피스킷 자체 코드는 GNU AGPL-3.0 으로 공개합니다: https://github.com/cowwood-git/officekit',
     '나눔고딕 글꼴(SIL Open Font License 1.1): /fonts/NanumGothic-OFL.txt',
     '',
     `패키지 ${packages.length}개`,

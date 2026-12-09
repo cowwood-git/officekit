@@ -5,10 +5,10 @@
 import { CONTACT_EMAIL, DEFAULT_SITE_URL, SOURCE_URL } from './site.mjs';
 
 export const SITE = {
-  name: '옷깃',
+  name: '오피스킷',
   nameEn: 'OfficeKit',
   url: DEFAULT_SITE_URL,
-  title: '옷깃 — 서버로 보내지 않는 업무 도구·양식',
+  title: '오피스킷 — 서버로 보내지 않는 업무 도구·양식',
   description:
     'PDF·이미지·표 도구와 휴가신청서·견적서 같은 업무 양식을 설치 없이 브라우저에서. 파일과 입력값은 서버로 전송되지 않고, 모든 처리는 브라우저에서 이루어집니다.',
   email: CONTACT_EMAIL,
