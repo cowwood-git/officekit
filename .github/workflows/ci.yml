@@ -1,8 +1,10 @@
 name: CI
 
 # 문서만 바뀐 푸시는 건너뛰고, 같은 브랜치의 이전 실행은 취소한다.
-# 공개 저장소라 표준 러너 사용 시간 제한이 없다(2026-11-20 확인). 작업이 main 직접 커밋이라
-# 푸시마다 핵심 E2E(test:e2e:core, 로컬 약 1.3분)를 돌리고, 전체 E2E는 PR·수동·매일 밤에 돈다.
+# 공개 저장소라 표준 러너 사용 시간 제한이 없다(2026-11-20 확인).
+# 푸시·PR마다 전체 E2E를 3조각으로 나눠 동시에 돌린다 — 깨진 커밋에서 바로 한 번만 알린다.
+# (2026-12-13 전: 푸시는 핵심만 돌고 전체는 매일 밤에만 돌아, 깨진 테스트가 일주일간 매일 실패 메일을 보냈다.)
+# 주 1회 실행은 코드 변경 없이 바뀌는 것(브라우저·러너 이미지·외부 자원)을 잡는 용도다.
 on:
   push:
     branches: [main]
@@ -10,8 +12,8 @@ on:
   pull_request:
     paths-ignore: ["**.md", "docs/**"]
   schedule:
-    # 매일 03:00 KST(18:00 UTC)
-    - cron: "0 18 * * *"
+    # 매주 월요일 03:00 KST(일요일 18:00 UTC)
+    - cron: "0 18 * * 0"
   workflow_dispatch:
 
 concurrency:
@@ -51,6 +53,10 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -65,18 +71,14 @@ jobs:
           path: .cache/bg
           key: bg-${{ hashFiles('scripts/bg-models-*.json') }}
       - run: npx playwright install --with-deps chromium
-      # 푸시: 핵심 흐름만(도구 페이지 전수 스모크, PDF·이미지·오피스 변환, 파일 이어 넘기기, 노무 양식).
-      - if: github.event_name == 'push'
-        run: npm run test:e2e:core
-      # PR·수동·야간: 전체.
-      - if: github.event_name != 'push'
-        run: npm run test:e2e
-      - if: github.event_name != 'push'
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      # PWA(서비스 워커·오프라인)는 2개뿐이라 첫 조각에서만 돈다.
+      - if: matrix.shard == 1
         run: npm run test:e2e:pwa
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report
           retention-days: 7
