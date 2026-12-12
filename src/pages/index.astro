@@ -8,6 +8,7 @@ import { APP_GROUPS } from '@/data/app-groups';
 import { OPERATIONS } from '@/data/tool-capabilities';
 import { BUSINESS_FORM_CATEGORIES, formCategory } from '@/data/form-categories';
 import { FORMS } from '@/data/forms';
+import { GUIDE_CATEGORIES, getGuide } from '@/data/guides';
 import { WORKFLOWS } from '@/data/workflows';
 import { SITE } from '@/consts';
 import { faqSchema, organizationSchema, websiteSchema } from '@/lib/schema';
@@ -35,6 +36,13 @@ const featuredForms = [
 ]
   .map((slug) => FORMS.find((form) => form.slug === slug))
   .filter((form): form is (typeof FORMS)[number] => Boolean(form));
+/**
+ * 홈에 먼저 보이는 대표 가이드 3편 — 본문이 길고 법령 출처가 붙어 있으며 실무 수요가 큰 글.
+ * (2026-12-13 기준 본문 분량 상위: 간이영수증 > 근로계약서 > 퇴직금, 출처 5·4·2건)
+ */
+const featuredGuides = ['severance-pay-calculation', 'employment-contract-checklist', 'simple-receipt-limit']
+  .map((slug) => getGuide(slug))
+  .filter((guide): guide is NonNullable<typeof guide> => Boolean(guide));
 /** 홈 양식 검색 결과 카드의 틀. 내용은 스크립트가 색인으로 바꿔 채운다. */
 const templateForm = FORMS[0];
 
@@ -148,6 +156,24 @@ const jsonLd = [websiteSchema(site), organizationSchema(site), faqSchema(faq)];
       <div class="home-top-likes-grid" data-home-top-likes-grid></div>
     </section>
 
+
+    {/* 도구 목록이 길어 아래쪽 가이드를 찾기 어렵다 → 검색창 가까이에 대표 가이드를 둔다. 검색 중에는 숨긴다. */}
+    <section class="home-guides" data-home-guides aria-labelledby="home-guides-title">
+      <div class="home-guides-head">
+        <h2 id="home-guides-title">업무 가이드</h2>
+        <a href="/guides/">가이드 전체 보기 →</a>
+      </div>
+      <div class="home-guide-grid">
+        {featuredGuides.map((guide) => (
+          <a class="home-guide-card" href={`/guides/${guide.slug}/`}>
+            <span class="home-guide-kicker">{GUIDE_CATEGORIES[guide.category]}</span>
+            <strong>{guide.title}</strong>
+            <span class="home-guide-desc">{guide.lead}</span>
+            <span class="home-guide-cta">읽어 보기 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
 
     <div id="home-form-results" class="home-form-results" hidden aria-live="polite">
       <div class="home-form-results-head">
@@ -324,6 +350,7 @@ const jsonLd = [websiteSchema(site), organizationSchema(site), faqSchema(faq)];
   const favEmpty = document.querySelector<HTMLElement>('[data-favorites-empty]');
   const favoritesSection = document.querySelector<HTMLElement>('[data-favorites]');
   const homeWorkflows = document.querySelector<HTMLElement>('[data-home-workflows]');
+  const homeGuides = document.querySelector<HTMLElement>('[data-home-guides]');
   const topLikesSection = document.querySelector<HTMLElement>('[data-home-top-likes]');
   const topLikesGrid = document.querySelector<HTMLElement>('[data-home-top-likes-grid]');
   let topLikesReady = false;
@@ -462,6 +489,7 @@ const jsonLd = [websiteSchema(site), organizationSchema(site), faqSchema(faq)];
     if (searchClear) searchClear.hidden = !searching;
     if (favoritesSection) favoritesSection.hidden = filtering;
     if (homeWorkflows) homeWorkflows.hidden = filtering;
+    if (homeGuides) homeGuides.hidden = filtering;
     if (topLikesSection) topLikesSection.hidden = filtering || !topLikesReady;
     if (homeUses) homeUses.hidden = searching;
     if (homeForms) homeForms.hidden = filtering;
@@ -1225,6 +1253,88 @@ const jsonLd = [websiteSchema(site), organizationSchema(site), faqSchema(faq)];
     margin-top: 2.4rem;
   }
 
+  .home-guides {
+    margin-top: 1.4rem;
+  }
+
+  .home-guides-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .home-guides-head h2 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .home-guides-head a {
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .home-guides-head a:hover,
+  .home-guides-head a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .home-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .home-guide-card {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.25rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .home-guide-card:hover,
+  .home-guide-card:focus-visible {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .home-guide-kicker {
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .home-guide-card strong {
+    font-size: 0.88rem;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .home-guide-desc {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .home-guide-cta {
+    margin-top: 0.2rem;
+    color: var(--accent-strong);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
   .home-workflows-head {
     display: flex;
     align-items: baseline;
@@ -1541,6 +1651,10 @@ const jsonLd = [websiteSchema(site), organizationSchema(site), faqSchema(faq)];
   }
 
   @media (max-width: 760px) {
+    .home-guide-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .home-workflow-grid,
     .home-top-likes-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

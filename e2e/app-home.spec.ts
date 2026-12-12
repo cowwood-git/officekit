@@ -19,6 +19,26 @@ test.describe('앱 그리드 홈', () => {
     await expect(page.locator('.home-forms a', { hasText: '양식 전체' })).toBeVisible();
   });
 
+  test('검색창 가까이에 대표 가이드 3편과 전체 보기 링크를 보여 준다', async ({ page }) => {
+    await page.goto('/');
+    const guides = page.locator('[data-home-guides]');
+    await expect(guides.locator('h2')).toHaveText('업무 가이드');
+    await expect(guides.locator('.home-guide-card')).toHaveCount(3);
+    await expect(guides.locator('.home-guide-card').first()).toHaveAttribute(
+      'href',
+      '/guides/severance-pay-calculation/',
+    );
+    await expect(guides.getByRole('link', { name: '가이드 전체 보기 →' })).toHaveAttribute(
+      'href',
+      '/guides/',
+    );
+
+    await page.locator('#home-search').fill('휴가신청서');
+    await expect(guides).toBeHidden();
+    await page.locator('#home-search-clear').click();
+    await expect(guides).toBeVisible();
+  });
+
   test('홈에서 양식을 검색하면 양식 결과가 먼저 보인다', async ({ page }) => {
     await page.goto('/');
     const input = page.locator('#home-search');

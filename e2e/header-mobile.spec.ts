@@ -13,6 +13,28 @@ test.describe('머리말 양식 링크', () => {
     await expect(page).toHaveURL(/\/forms\/$/);
   });
 
+  test('폰 폭에서도 도구·양식·가이드·소개를 모두 누르기 쉽게 보여 준다', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/');
+
+    for (const name of ['도구', '양식', '가이드', '소개']) {
+      const link = page.locator('.nav').getByRole('link', { name, exact: true });
+      await expect(link).toBeVisible();
+      const box = await link.boundingBox();
+      expect(box?.height ?? 0, `${name} 높이`).toBeGreaterThanOrEqual(40);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, '가로 넘침').toBeLessThanOrEqual(0);
+
+    await page.locator('.nav').getByRole('link', { name: '가이드', exact: true }).click();
+    await expect(page).toHaveURL(/\/guides\/$/);
+    await expect(
+      page.locator('.nav').getByRole('link', { name: '가이드', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
   test('양식관 안에서는 양식 링크가 현재 위치로 표시된다', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/forms/leave-request/');
@@ -24,7 +46,7 @@ test.describe('머리말 양식 링크', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
 
-    for (const name of ['도구', '양식', '작동 원리', '소개']) {
+    for (const name of ['도구', '양식', '가이드', '소개']) {
       await expect(page.locator('.nav').getByRole('link', { name, exact: true })).toBeVisible();
     }
   });

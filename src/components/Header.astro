@@ -30,6 +30,7 @@ const isActive = (path: string) => current === path || current.startsWith(`${pat
     <SiteSearch />
 
     <div class="header-end">
+      {/* 주요 메뉴는 네 개만 둔다. 키즈·작동 원리는 바닥글에서 찾는다(업무 도구가 먼저 보이게). */}
       <nav class="nav" aria-label="주요 메뉴">
         <a href={localePath(locale, '/tools/')} aria-current={isActive('/tools/') ? 'page' : undefined}>
           {t(locale, 'navTools')}
@@ -41,15 +42,8 @@ const isActive = (path: string) => current === path || current.startsWith(`${pat
         >
           {t(locale, 'navForms')}
         </a>
-        <a
-          class="nav-kids"
-          href={localePath(locale, '/kids/')}
-          aria-current={isActive('/kids/') ? 'page' : undefined}
-        >
-          {t(locale, 'navKids')}
-        </a>
-        <a href={localePath(locale, '/method/')} aria-current={isActive('/method/') ? 'page' : undefined}>
-          {t(locale, 'navMethod')}
+        <a href={localePath(locale, '/guides/')} aria-current={isActive('/guides/') ? 'page' : undefined}>
+          {t(locale, 'navGuides')}
         </a>
         <a href={localePath(locale, '/about/')} aria-current={isActive('/about/') ? 'page' : undefined}>
           {t(locale, 'navAbout')}
@@ -328,20 +322,17 @@ const isActive = (path: string) => current === path || current.startsWith(`${pat
       display: none;
     }
 
-    /* 좁은 화면에서도 양식관으로 바로 갈 수 있게 양식 링크만 남긴다. */
+    /* 좁은 화면에서도 네 메뉴를 모두 보인다 — 작은 버튼 모양으로 바꿔 누르기 쉽게. */
     .nav {
-      gap: 0;
+      gap: 0.3rem;
     }
 
-    .nav a:not(.nav-forms) {
-      display: none;
-    }
-
-    .nav .nav-forms {
+    .nav a {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       height: 30px;
-      padding: 0 0.6rem;
+      padding: 0 0.55rem;
       border: 1px solid var(--line);
       border-radius: 6px;
       background: var(--surface);
@@ -351,8 +342,8 @@ const isActive = (path: string) => current === path || current.startsWith(`${pat
       white-space: nowrap;
     }
 
-    .nav .nav-forms:hover,
-    .nav .nav-forms[aria-current='page'] {
+    .nav a:hover,
+    .nav a[aria-current='page'] {
       border-color: var(--accent);
       color: var(--accent-strong);
     }
@@ -373,6 +364,31 @@ const isActive = (path: string) => current === path || current.startsWith(`${pat
       border: 1px solid var(--line);
       border-radius: 6px;
       background: var(--surface);
+    }
+  }
+
+  /* 폰 폭: 메뉴 네 개를 로고 줄 아래 한 줄로 고르게 나눈다(누르는 높이 40px). */
+  @media (max-width: 560px) {
+    .header-inner {
+      grid-template-columns: 1fr auto auto auto;
+      row-gap: 0.45rem;
+    }
+
+    .header-end {
+      display: contents;
+    }
+
+    .nav {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .nav a {
+      height: 40px;
+      font-size: 0.86rem;
     }
   }
 </style>
