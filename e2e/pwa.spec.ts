@@ -36,7 +36,7 @@ test.describe('PWA 오프라인', () => {
       expect(response.status()).toBe(200);
     }
     const manifest = await (await request.get('/manifest.webmanifest')).json();
-    expect(manifest.name).toContain('옷깃');
+    expect(manifest.name).toContain('오피스킷');
     expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
   });
 });
