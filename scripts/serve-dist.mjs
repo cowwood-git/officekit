@@ -67,6 +67,23 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  // E2E·수동 확인용 방문자 수(/api/visits)·조회수(/api/site-stats) API 목. 실제 배포에서는
+  // functions/api/visits.ts·site-stats.ts 가 처리한다. 목이 없으면 모든 페이지 푸터가 404 콘솔 오류 2개를 낸다.
+  if (pathname === '/api/visits' || pathname === '/api/site-stats') {
+    response.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    response.end(
+      JSON.stringify(
+        pathname === '/api/visits'
+          ? { today: 0, total: 0 }
+          : { today: { pageViews: 0 }, totals: { pageViews: 0 } },
+      ),
+    );
+    return;
+  }
+
   let file = normalize(join(root, pathname));
 
   if (!file.startsWith(root)) {
