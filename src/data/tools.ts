@@ -1092,11 +1092,11 @@ export const tools: Tool[] = [
       },
       {
         q: '서식이 원본과 똑같이 보이나요?',
-        a: '제목·본문·목록·표·이미지는 대부분 재현되지만, 머리글·바닥글·각주·다단·텍스트 상자는 단순화되거나 빠질 수 있습니다. 인쇄 결과가 원본과 완전히 같지는 않습니다.',
+        a: '용지 크기·여백·머리글·바닥글·표·이미지와 Word가 저장한 쪽 나눔을 그대로 따릅니다. 텍스트 상자·도형·다단은 단순화될 수 있고, 설치되지 않은 글꼴은 비슷한 글꼴로 바뀌어 인쇄 결과가 원본과 완전히 같지는 않습니다.',
       },
       {
         q: '매크로나 스크립트가 실행되나요?',
-        a: '아니요. 매크로(.docm)는 지원하지 않고, 변환된 HTML은 DOMPurify로 정리해 스크립트·iframe·폼을 제거한 뒤 표시합니다.',
+        a: '아니요. 매크로(.docm)는 지원하지 않고, 문서 안의 스크립트·iframe·폼은 그리지 않고, 링크는 http·https·메일 주소만 남깁니다.',
       },
       {
         q: '텍스트만 따로 저장할 수 있나요?',
@@ -1104,7 +1104,7 @@ export const tools: Tool[] = [
       },
     ],
     sources: [
-      { label: 'mammoth.js (GitHub)', href: 'https://github.com/mwilliamson/mammoth.js' },
+      { label: 'docx-preview (GitHub)', href: 'https://github.com/VolodymyrBaydalka/docxjs' },
       {
         label: '@mdgate/doc — legacy DOC → Markdown',
         href: 'https://github.com/mdgate/converters',
@@ -1299,7 +1299,7 @@ export const tools: Tool[] = [
     faq: [
       {
         q: '서식이 원본과 똑같이 나오나요?',
-        a: '제목·본문·목록·표·이미지는 대부분 재현되지만 머리글·바닥글·각주·다단·텍스트 상자는 단순화되거나 빠질 수 있습니다. 최종 인쇄는 Word에서 확인하는 것이 가장 정확합니다.',
+        a: '용지 크기·여백·머리글·바닥글·표·이미지와 Word가 저장한 쪽 나눔을 그대로 따릅니다. 텍스트 상자·도형·다단은 단순화될 수 있으니 최종 인쇄는 Word에서 확인하는 것이 가장 정확합니다.',
       },
       {
         q: '글자를 선택할 수 있나요?',
@@ -1315,7 +1315,7 @@ export const tools: Tool[] = [
       },
     ],
     sources: [
-      { label: 'mammoth.js (GitHub)', href: 'https://github.com/mwilliamson/mammoth.js' },
+      { label: 'docx-preview (GitHub)', href: 'https://github.com/VolodymyrBaydalka/docxjs' },
       {
         label: '@mdgate/doc — legacy DOC → Markdown',
         href: 'https://github.com/mdgate/converters',

@@ -46,7 +46,7 @@ const jsonLd = [
 
         <dl class="stat-grid">
           <div class="stat"><dt>문서</dt><dd id="hp-page-count">-</dd></div>
-          <div class="stat"><dt>출력</dt><dd>A4 PDF</dd></div>
+          <div class="stat"><dt>출력</dt><dd>원본 용지 PDF</dd></div>
           <div class="stat"><dt>처리</dt><dd>브라우저</dd></div>
         </dl>
 
@@ -57,8 +57,15 @@ const jsonLd = [
 
         <div class="tool-actions">
           <button id="hp-convert" class="btn" type="button" disabled>PDF로 저장</button>
+          <button id="hp-print" class="btn btn-secondary" type="button" disabled>
+            글자 선택 가능한 PDF(인쇄 창으로 저장)
+          </button>
           <button id="hp-reset" class="btn btn-secondary" type="button">다른 파일 선택</button>
         </div>
+        <p class="muted">
+          「PDF로 저장」은 원본 모양을 이미지로 담습니다. 「글자 선택 가능한 PDF」는 인쇄 창에서
+          대상을 ‘PDF로 저장’으로 고르면 됩니다.
+        </p>
 
         <div id="hp-result" class="result-panel" tabindex="-1" hidden>
           <p class="result-value">PDF가 준비됐습니다</p>
@@ -76,7 +83,7 @@ const jsonLd = [
     <div class="prose">
       <h2>한글 문서를 그대로 PDF로</h2>
       <p>
-        HWP·HWPX 문서의 모든 페이지를 브라우저에서 A4 PDF로 그립니다. 한글이 설치되어 있지 않아도
+        HWP·HWPX 문서의 모든 페이지를 브라우저에서 원본 용지 크기(가로·세로 그대로) PDF로 그립니다. 한글이 설치되어 있지 않아도
         되고, 파일은 서버로 전송되지 않습니다. 제출·보관·인쇄용으로 바로 내려받으세요.
       </p>
 
@@ -90,7 +97,7 @@ const jsonLd = [
 
       <h2>알아두세요</h2>
       <ul>
-        <li>결과 PDF는 <strong>이미지로 만들어져</strong> 글자 선택·검색·복사가 되지 않습니다.</li>
+        <li>「PDF로 저장」 결과는 <strong>이미지</strong>라 글자 선택·검색이 되지 않습니다. 글자가 필요하면 「글자 선택 가능한 PDF」로 인쇄 창에서 저장하세요.</li>
         <li>설치되지 않은 글꼴은 대체되어 줄바꿈·간격이 조금 달라질 수 있습니다.</li>
         <li>3D·일부 특수 개체·매크로는 단순화되거나 빠질 수 있습니다.</li>
         <li>암호가 걸린 HWP·HWPX는 먼저 암호를 해제해야 합니다.</li>

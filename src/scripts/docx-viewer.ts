@@ -1,6 +1,7 @@
 import { charCount, docxTextFileName, isDoc, isWordFile, wordCount } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
-import { loadWordHtml, paginateWordHtml } from '@/lib/word-doc';
+import { printPages } from '@/lib/print-pages';
+import { overflowMessage, pageHeight, pageWidth, renderWordPages } from '@/lib/word-doc';
 
 interface Loaded {
   file: File;
@@ -20,7 +21,7 @@ export function initDocxViewer(): void {
   const panel = byId<HTMLElement>('docx-panel');
   const info = byId<HTMLElement>('docx-file-info');
   const meta = byId<HTMLElement>('docx-meta');
-  const warnings = byId<HTMLElement>('docx-warnings');
+  const warnings = byId<HTMLDetailsElement>('docx-warnings');
   const warningList = byId<HTMLUListElement>('docx-warning-list');
   const content = byId<HTMLElement>('docx-content');
   const pagePrev = byId<HTMLButtonElement>('docx-prev');
@@ -51,9 +52,11 @@ export function initDocxViewer(): void {
     const count = docPages.length;
     if (pageLabel) {
       pageLabel.textContent =
-        docLayout === 'spread' && docPageIndex + 2 <= count
-          ? `${docPageIndex + 1}–${docPageIndex + 2} / ${count}`
-          : `${docPageIndex + 1} / ${count}`;
+        count === 0
+          ? '0 / 0'
+          : docLayout === 'spread' && docPageIndex + 2 <= count
+            ? `${docPageIndex + 1}–${docPageIndex + 2} / ${count}`
+            : `${docPageIndex + 1} / ${count}`;
     }
     if (pagePrev) pagePrev.disabled = count === 0 || docPageIndex <= 0;
     if (pageNext) {
@@ -65,11 +68,13 @@ export function initDocxViewer(): void {
   const showDocPage = (index: number) => {
     if (docPages.length === 0) return;
     docPageIndex = Math.min(docPages.length - 1, Math.max(0, index));
-    const scale =
-      docLayout === 'spread'
-        ? Math.min(1, Math.max(0.35, (content.clientWidth - 48) / (794 * 2)))
-        : Math.min(1, Math.max(0.3, (content.clientWidth - 32) / 794));
+    const widest = Math.max(...docPages.map((page) => pageWidth(page)), 1);
     docPages.forEach((page, pageIndex) => {
+      const width = docLayout === 'spread' ? widest : pageWidth(page);
+      const scale =
+        docLayout === 'spread'
+          ? Math.min(1, Math.max(0.35, (content.clientWidth - 48) / (width * 2)))
+          : Math.min(1, Math.max(0.3, (content.clientWidth - 32) / width));
       page.style.zoom = String(scale);
       page.hidden =
         docLayout === 'spread'
@@ -80,13 +85,15 @@ export function initDocxViewer(): void {
     updatePager();
   };
 
-  const paginate = async (html: string) => {
+  const paginate = async (file: File) => {
     content.dataset.layout = 'single';
     docLayout = 'single';
     docPageIndex = 0;
     if (layoutSelect) layoutSelect.value = 'single';
-    docPages = await paginateWordHtml(html, content);
+    const word = await renderWordPages(file, content);
+    docPages = word.pages;
     showDocPage(0);
+    return word;
   };
 
   const clearDownload = () => {
@@ -120,16 +127,12 @@ export function initDocxViewer(): void {
     await new Promise((resolve) => window.setTimeout(resolve, 30));
 
     try {
-      const word = await loadWordHtml(file);
       panel.hidden = false;
-      await paginate(word.html);
+      const word = await paginate(file);
       const text = word.text;
-      const messages = word.warnings.map((message) => ({ type: 'warning', message }));
-
-      content.querySelectorAll('a').forEach((anchor) => {
-        anchor.target = '_blank';
-        anchor.rel = 'noopener noreferrer nofollow';
-      });
+      const messages = word.warnings.map((message) => ({ type: '안내', message }));
+      const clipped = overflowMessage(word.overflowPages);
+      if (clipped) messages.unshift({ type: '잘림 주의', message: clipped });
 
       state = { file, text };
 
@@ -159,6 +162,7 @@ export function initDocxViewer(): void {
           warningList.append(li);
         }
         warnings.hidden = messages.length === 0;
+        warnings.open = clipped !== '';
       }
 
       status.textContent = word.legacy
@@ -205,7 +209,12 @@ export function initDocxViewer(): void {
     }
   });
 
-  printButton?.addEventListener('click', () => window.print());
+  printButton?.addEventListener('click', () => {
+    if (docPages.length === 0) return;
+    printPages(
+      docPages.map((page) => ({ node: page, width: pageWidth(page), height: pageHeight(page) })),
+    );
+  });
 
   layoutSelect?.addEventListener('change', () => {
     docLayout = layoutSelect.value === 'spread' ? 'spread' : 'single';

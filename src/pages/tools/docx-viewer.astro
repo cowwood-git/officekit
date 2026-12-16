@@ -260,6 +260,12 @@ const jsonLd = [
     max-width: none;
   }
 
+  /* DOCX(docx-preview) 페이지: 원본 용지 크기를 그대로 쓴다. */
+  .docx-pages > :global(section.okdoc) {
+    box-shadow: var(--shadow-sm);
+    background: #ffffff;
+  }
+
   :global(.docx-page-inner) {
     height: 100%;
     padding: clamp(1rem, 4vw, 3.2rem) clamp(1rem, 5vw, 3.6rem)

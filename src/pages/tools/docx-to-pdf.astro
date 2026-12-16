@@ -43,10 +43,11 @@ const jsonLd = [
 
       <div id="dp-panel" hidden>
         <p id="dp-file-info" class="file-info-line"></p>
+        <p id="dp-warning" class="notice notice-warn" role="alert" hidden></p>
 
         <dl class="stat-grid">
           <div class="stat"><dt>문서</dt><dd id="dp-page-count">-</dd></div>
-          <div class="stat"><dt>출력</dt><dd>A4 PDF</dd></div>
+          <div class="stat"><dt>출력</dt><dd>원본 용지 PDF</dd></div>
           <div class="stat"><dt>처리</dt><dd>브라우저</dd></div>
         </dl>
 
@@ -57,8 +58,15 @@ const jsonLd = [
 
         <div class="tool-actions">
           <button id="dp-convert" class="btn" type="button" disabled>PDF로 저장</button>
+          <button id="dp-print" class="btn btn-secondary" type="button" disabled>
+            글자 선택 가능한 PDF(인쇄 창으로 저장)
+          </button>
           <button id="dp-reset" class="btn btn-secondary" type="button">다른 파일 선택</button>
         </div>
+        <p class="muted">
+          「PDF로 저장」은 원본 모양을 이미지로 담습니다. 「글자 선택 가능한 PDF」는 인쇄 창에서
+          대상을 ‘PDF로 저장’으로 고르면 됩니다.
+        </p>
 
         <div id="dp-result" class="result-panel" tabindex="-1" hidden>
           <p class="result-value">PDF가 준비됐습니다</p>
@@ -76,7 +84,7 @@ const jsonLd = [
     <div class="prose">
       <h2>워드 문서를 A4 PDF로</h2>
       <p>
-        DOC·DOCX 문서를 브라우저에서 A4 페이지로 나누고 PDF로 만듭니다. Word가 설치되어 있지
+        DOC·DOCX 문서를 브라우저에서 원본 용지 크기(가로·세로 그대로)로 나누고 PDF로 만듭니다. Word가 설치되어 있지
         않아도 되고, 파일은 서버로 전송되지 않습니다. 제출·보관·인쇄용으로 바로 내려받으세요.
       </p>
 
@@ -90,8 +98,9 @@ const jsonLd = [
 
       <h2>알아두세요</h2>
       <ul>
-        <li>결과 PDF는 <strong>이미지로 만들어져</strong> 글자 선택·검색·복사가 되지 않습니다.</li>
-        <li>머리글·바닥글·각주·다단·텍스트 상자는 단순화되거나 빠질 수 있습니다.</li>
+        <li>「PDF로 저장」 결과는 <strong>이미지</strong>라 글자 선택·검색이 되지 않습니다. 글자가 필요하면 「글자 선택 가능한 PDF」로 인쇄 창에서 저장하세요.</li>
+        <li>텍스트 상자·도형·다단은 단순화될 수 있고, 설치되지 않은 글꼴은 비슷한 글꼴로 바뀝니다.</li>
+        <li>한 쪽보다 큰 표·그림은 잘릴 수 있어, 그럴 때는 화면에 쪽 번호와 함께 알려 줍니다.</li>
         <li>구형 .doc은 텍스트·표 중심으로 변환되어 서식·이미지가 일부 빠질 수 있습니다.</li>
         <li>암호가 걸린 DOC·DOCX는 먼저 암호를 해제해야 합니다.</li>
         <li>50MB 이하 파일을 권장하며, 아주 큰 문서는 나눠서 변환하세요.</li>

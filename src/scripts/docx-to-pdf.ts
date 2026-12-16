@@ -1,11 +1,20 @@
 import { isWordFile } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
-import { A4_POINTS, elementToJpeg, imagesToPdf, pdfBlobUrl, pdfFileName } from '@/lib/pdf-export';
-import { loadWordHtml, paginateWordHtml } from '@/lib/word-doc';
+import {
+  A4_POINTS,
+  elementToJpeg,
+  imagesToPdf,
+  pdfBlobUrl,
+  pdfFileName,
+  pxToPoints,
+} from '@/lib/pdf-export';
+import { printPages } from '@/lib/print-pages';
+import { overflowMessage, pageHeight, pageWidth, renderWordPages } from '@/lib/word-doc';
 
 let resultUrl: string | null = null;
 let running = false;
 let host: HTMLElement | null = null;
+let docPages: HTMLElement[] = [];
 let currentName = 'document.docx';
 
 function byId<T extends HTMLElement>(id: string): T | null {
@@ -26,6 +35,8 @@ export function initDocxToPdf(): void {
   const download = byId<HTMLAnchorElement>('dp-download');
   const status = byId<HTMLElement>('dp-status');
   const error = byId<HTMLElement>('dp-error');
+  const warning = byId<HTMLElement>('dp-warning');
+  const print = byId<HTMLButtonElement>('dp-print');
 
   if (!input || !drop || !panel || !convert || !status || !error) return;
 
@@ -44,16 +55,25 @@ export function initDocxToPdf(): void {
     if (result) result.hidden = true;
   };
 
+  const showWarning = (message: string) => {
+    if (!warning) return;
+    warning.hidden = message === '';
+    warning.textContent = message;
+  };
+
   const clearHost = () => {
     host?.remove();
     host = null;
+    docPages = [];
+    showWarning('');
+    if (print) print.disabled = true;
   };
 
   const makeHost = () => {
     clearHost();
     const element = document.createElement('div');
     element.style.cssText =
-      'position:fixed;left:-20000px;top:0;width:794px;background:#fff;z-index:-1;';
+      'position:fixed;left:-20000px;top:0;width:max-content;background:#fff;z-index:-1;';
     document.body.append(element);
     host = element;
     return element;
@@ -74,12 +94,15 @@ export function initDocxToPdf(): void {
     }
 
     currentName = file.name;
-    status.textContent = '문서를 읽고 A4 페이지로 나누는 중…';
+    status.textContent = '문서를 읽고 페이지로 나누는 중…';
     await new Promise((resolve) => window.setTimeout(resolve, 30));
     try {
-      const word = await loadWordHtml(file);
-      const pages = await paginateWordHtml(word.html, makeHost());
+      const word = await renderWordPages(file, makeHost());
+      const pages = word.pages;
       if (pages.length === 0) throw new Error('페이지가 없는 문서입니다.');
+      docPages = pages;
+      showWarning(overflowMessage(word.overflowPages));
+      if (print) print.disabled = false;
       if (info) info.textContent = `${file.name} · ${formatBytes(file.size)}`;
       if (pageCount) pageCount.textContent = `${pages.length}쪽`;
       panel.hidden = false;
@@ -101,7 +124,7 @@ export function initDocxToPdf(): void {
 
   const run = async () => {
     if (!host || running) return;
-    const pages = Array.from(host.querySelectorAll<HTMLElement>('.docx-page'));
+    const pages = docPages;
     if (pages.length === 0) return;
     running = true;
     clearResult();
@@ -128,7 +151,13 @@ export function initDocxToPdf(): void {
             });
           }
         }
-        images.push(await elementToJpeg(page, 794, 1123, 1.6, 0.9));
+        const width = pageWidth(page);
+        const height = pageHeight(page);
+        const raster = await elementToJpeg(page, width, height, 1.6, 0.9);
+        images.push({
+          ...raster,
+          pageSize: { width: pxToPoints(width), height: pxToPoints(height) },
+        });
         index += 1;
         if (progress) progress.value = index;
         if (progressText) progressText.textContent = `${index} / ${pages.length}쪽`;
@@ -183,6 +212,12 @@ export function initDocxToPdf(): void {
     input.value = '';
   });
   convert.addEventListener('click', () => void run());
+  print?.addEventListener('click', () => {
+    if (docPages.length === 0) return;
+    printPages(
+      docPages.map((page) => ({ node: page, width: pageWidth(page), height: pageHeight(page) })),
+    );
+  });
   reset?.addEventListener('click', () => {
     clearResult();
     clearHost();

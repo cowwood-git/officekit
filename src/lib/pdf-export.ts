@@ -10,6 +10,8 @@ export interface RasterPage {
   bytes: Uint8Array;
   width: number;
   height: number;
+  /** 이 페이지만의 PDF 크기(pt). 없으면 imagesToPdf의 기본 크기를 쓴다. */
+  pageSize?: PdfPageSize;
 }
 
 export interface PdfPageSize {
@@ -77,7 +79,12 @@ export async function elementToJpeg(
   return { bytes: await canvasToJpeg(canvas, quality), width: canvas.width, height: canvas.height };
 }
 
-/** 페이지 이미지를 모아 PDF 바이트를 만든다. */
+/** CSS 픽셀(96dpi)을 PDF 포인트(72dpi)로 바꾼다. */
+export function pxToPoints(px: number): number {
+  return Math.round(px * 0.75 * 100) / 100;
+}
+
+/** 페이지 이미지를 모아 PDF 바이트를 만든다. 페이지마다 크기가 다르면 pageSize를 따른다. */
 export async function imagesToPdf(
   pages: readonly RasterPage[],
   pageSize: PdfPageSize,
@@ -92,13 +99,14 @@ export async function imagesToPdf(
   document.setCreationDate(new Date());
 
   for (const page of pages) {
+    const size = page.pageSize ?? pageSize;
     const image = await document.embedJpg(page.bytes);
-    const pdfPage = document.addPage([pageSize.width, pageSize.height]);
+    const pdfPage = document.addPage([size.width, size.height]);
     pdfPage.drawImage(image, {
       x: 0,
       y: 0,
-      width: pageSize.width,
-      height: pageSize.height,
+      width: size.width,
+      height: size.height,
     });
   }
 

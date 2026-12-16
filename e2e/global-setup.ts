@@ -182,6 +182,18 @@ async function makeXlsx(): Promise<void> {
 }
 
 async function makeDocx(): Promise<void> {
+  await writeDocx(
+    'sample.docx',
+    `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>계약서 개요</w:t></w:r></w:p>
+<w:p><w:r><w:t>본 계약은 </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>오피스킷</w:t></w:r><w:r><w:t> 테스트 문서입니다.</w:t></w:r></w:p>
+<w:tbl>
+<w:tr><w:tc><w:p><w:r><w:t>항목</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>값</w:t></w:r></w:p></w:tc></w:tr>
+<w:tr><w:tc><w:p><w:r><w:t>금액</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1,250,000원</w:t></w:r></w:p></w:tc></w:tr>
+</w:tbl>`,
+  );
+}
+
+async function writeDocx(name: string, body: string): Promise<void> {
   const zip = new JSZip();
   zip.file(
     '[Content_Types].xml',
@@ -221,15 +233,59 @@ async function makeDocx(): Promise<void> {
     'document.xml',
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
-<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>계약서 개요</w:t></w:r></w:p>
-<w:p><w:r><w:t>본 계약은 </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>오피스킷</w:t></w:r><w:r><w:t> 테스트 문서입니다.</w:t></w:r></w:p>
-<w:tbl>
-<w:tr><w:tc><w:p><w:r><w:t>항목</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>값</w:t></w:r></w:p></w:tc></w:tr>
-<w:tr><w:tc><w:p><w:r><w:t>금액</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1,250,000원</w:t></w:r></w:p></w:tc></w:tr>
-</w:tbl>
+${body}
 </w:body></w:document>`,
   );
-  await writeFile(join(OUT, 'sample.docx'), await zip.generateAsync({ type: 'nodebuffer' }));
+  await writeFile(join(OUT, name), await zip.generateAsync({ type: 'nodebuffer' }));
+}
+
+const para = (text: string) => `<w:p><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+const cell = (text: string, width: number) =>
+  `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/></w:tcPr>${para(text)}</w:tc>`;
+const bordered =
+  '<w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>';
+const a4 = (orient = '') =>
+  orient === 'landscape'
+    ? '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567"/></w:sectPr>'
+    : '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567"/></w:sectPr>';
+
+/** 변환 정확도 점검용 문서: 쪽 넘김·표 행 나눔·가로 용지·한 쪽 양식. */
+async function makeStressDocx(): Promise<void> {
+  const lines = Array.from({ length: 160 }, (_, index) =>
+    para(`${index + 1}번째 문단 — 여러 쪽에 걸친 긴 글이 잘리지 않고 이어지는지 확인합니다.`),
+  ).join('');
+  await writeDocx('long-text.docx', `${lines}${para('마지막 줄 끝표시')}${a4()}`);
+
+  const rows = Array.from(
+    { length: 120 },
+    (_, index) =>
+      `<w:tr>${cell(`행 ${index + 1}`, 2400)}${cell(`내용 ${index + 1} 표가 여러 쪽에 걸칠 때`, 7200)}</w:tr>`,
+  ).join('');
+  await writeDocx(
+    'long-table.docx',
+    `${para('긴 표 시작')}<w:tbl>${bordered}${rows}</w:tbl>${para('표 다음 끝표시')}${a4()}`,
+  );
+
+  const wideRows = Array.from(
+    { length: 40 },
+    (_, index) =>
+      `<w:tr>${cell(`가로 ${index + 1}`, 3000)}${cell('넓은 표 칸', 5000)}${cell('세 번째 칸', 6000)}</w:tr>`,
+  ).join('');
+  await writeDocx(
+    'landscape.docx',
+    `${para('가로 문서 시작')}<w:tbl>${bordered}${wideRows}</w:tbl>${para('가로 끝표시')}${a4('landscape')}`,
+  );
+
+  // 한 쪽을 거의 꽉 채운 양식(행 높이 고정) + 맨 아래 서명란. Word에서 1쪽인 문서는 1쪽이어야 한다.
+  const formRows = Array.from(
+    { length: 19 },
+    (_, index) =>
+      `<w:tr><w:trPr><w:trHeight w:val="720" w:hRule="exact"/></w:trPr>${cell(`항목 ${index + 1}`, 2400)}${cell('', 7200)}</w:tr>`,
+  ).join('');
+  await writeDocx(
+    'one-page-form.docx',
+    `${para('신청서 양식')}<w:tbl>${bordered}${formRows}</w:tbl>${para('신청인 서명란 끝표시')}${a4()}`,
+  );
 }
 
 export default async function globalSetup(): Promise<void> {
@@ -250,6 +306,7 @@ export default async function globalSetup(): Promise<void> {
   await makePhotoTextPdf();
   await makeXlsx();
   await makeDocx();
+  await makeStressDocx();
 
   await writeFile(
     join(OUT, 'sample.csv'),

@@ -34,9 +34,24 @@ test.describe('표·문서·텍스트 도구', () => {
   test('DOCX 뷰어: 제목·표 렌더링', async ({ page }) => {
     await page.goto('/tools/docx-viewer/');
     await page.setInputFiles('#docx-input', fixture('sample.docx'));
-    await expect(page.locator('#docx-content h1')).toHaveText('계약서 개요');
-    await expect(page.locator('#docx-content strong')).toHaveText('오피스킷');
-    await expect(page.locator('#docx-content table tr')).toHaveCount(2);
+    // 원본 서식을 그대로 그린다: 제목은 큰 글자, 굵은 글자는 굵게, 표는 행 그대로.
+    const content = page.locator('#docx-content');
+    const heading = content.getByText('계약서 개요', { exact: true });
+    await expect(heading).toBeVisible();
+    const bold = content.getByText('오피스킷', { exact: true });
+    await expect(bold).toBeVisible();
+    const sizes = await heading.evaluate((element) => {
+      const body = element.closest('section')?.querySelector('table td');
+      return {
+        heading: Number.parseFloat(getComputedStyle(element).fontSize),
+        body: body ? Number.parseFloat(getComputedStyle(body).fontSize) : 0,
+      };
+    });
+    expect(sizes.heading).toBeGreaterThan(sizes.body);
+    expect(
+      Number(await bold.evaluate((element) => getComputedStyle(element).fontWeight)),
+    ).toBeGreaterThanOrEqual(600);
+    await expect(content.locator('table tr')).toHaveCount(2);
     await expect(page.locator('#docx-meta')).toContainText('단어');
   });
 
