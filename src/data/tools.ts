@@ -2903,6 +2903,58 @@ export const tools: Tool[] = [
     related: ['annual-leave', 'date-calc', 'calculator'],
   },
   {
+    slug: 'net-pay',
+    category: 'utility',
+    icon: '💵',
+    title: {
+      ko: '월급 실수령액 계산기',
+      en: 'Take-home Pay Calculator',
+      ja: '手取り給与計算',
+    },
+    summary: {
+      ko: '세전 월급에서 4대보험료와 소득세·지방소득세를 빼고 실제로 받는 돈을 계산합니다.',
+      en: 'Estimate Korean monthly take-home pay after social insurance and withholding tax.',
+      ja: '税引前の月給から4大保険料と所得税を引いた韓国の手取り額を計算します。',
+    },
+    description: {
+      ko: '국민연금·건강보험·장기요양·고용보험 근로자 몫과 소득세법 시행령 별표2 근로소득 간이세액표의 소득세, 지방소득세를 빼서 월 실수령액을 계산합니다. 비과세 식대, 공제대상가족·8~20세 자녀 수, 원천징수 비율 80·100·120%를 반영하며 입력한 금액은 서버로 전송되지 않습니다.',
+      en: 'Calculate monthly take-home pay in Korea: employee social insurance contributions plus income tax from the official simplified withholding table. Nothing is uploaded.',
+      ja: '韓国の4大保険の本人負担分と簡易税額表の所得税を引いて、毎月の手取り額を計算します。入力は送信されません。',
+    },
+    keywords: ['실수령액 계산기', '월급 실수령액', '연봉 실수령액', '4대보험 계산기', '간이세액표'],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '연봉으로 계산하려면?',
+        a: '연봉을 12로 나눈 금액을 월 급여에 넣으세요. 상여금을 따로 받는다면 상여가 없는 달의 월급을 넣어야 매달 받는 금액에 가깝습니다.',
+      },
+      {
+        q: '공제대상가족 수는 어떻게 세나요?',
+        a: '본인과 배우자를 각각 1명으로 세고, 연간 소득이 100만 원 이하인 부양가족을 더합니다. 8~20세 자녀는 그 수를 따로 넣으면 자녀 공제를 더 뺍니다.',
+      },
+      {
+        q: '회사 명세서와 금액이 조금 달라요.',
+        a: '국민연금은 신고한 기준소득월액, 건강보험은 보수월액으로 매기고 회사마다 끝수 처리가 달라 몇십 원씩 차이 날 수 있습니다. 비과세 금액과 공제대상가족 수가 회사에 신고한 값과 같은지도 확인해 보세요.',
+      },
+      {
+        q: '매달 뗀 소득세가 최종 세금인가요?',
+        a: '아닙니다. 간이세액표로 미리 떼는 금액이고, 다음 해 2월 연말정산에서 실제 세금과 비교해 더 내거나 돌려받습니다.',
+      },
+    ],
+    sources: [
+      {
+        label: '소득세법 시행령 제189조·별표2(근로소득 간이세액표) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C189%EC%A1%B0',
+      },
+      {
+        label:
+          '고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령 제12조(보험료율) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B3%A0%EC%9A%A9%EB%B3%B4%ED%97%98%EB%B0%8F%EC%82%B0%EC%97%85%EC%9E%AC%ED%95%B4%EB%B3%B4%EC%83%81%EB%B3%B4%ED%97%98%EC%9D%98%EB%B3%B4%ED%97%98%EB%A3%8C%EC%A7%95%EC%88%98%EB%93%B1%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C12%EC%A1%B0',
+      },
+    ],
+    related: ['severance-calc', 'annual-leave', 'percent-calc'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

@@ -80,6 +80,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'date-calc': 'calendar-dots',
   'annual-leave': 'island',
   'severance-calc': 'hand-coins',
+  'net-pay': 'wallet',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

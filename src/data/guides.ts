@@ -177,7 +177,7 @@ export const GUIDES: readonly Guide[] = [
     updated: '2026-12-22',
     legal: true,
     checked: '2026-12-22',
-    tools: ['calculator', 'percent-calc'],
+    tools: ['net-pay', 'calculator', 'percent-calc'],
     forms: ['payslip'],
     sources: [
       {
@@ -223,7 +223,7 @@ export const GUIDES: readonly Guide[] = [
     updated: '2026-12-22',
     legal: true,
     checked: '2026-12-22',
-    tools: ['calculator', 'percent-calc'],
+    tools: ['net-pay', 'calculator', 'percent-calc'],
     forms: ['payslip'],
     sources: [
       {

@@ -83,6 +83,7 @@ export const APP_FLOWS: Record<string, string> = {
   'date-calc': '날짜 → 기간·영업일',
   'annual-leave': '입사일 → 연차 일수·발생일',
   'severance-calc': '근무기간·임금 → 퇴직금',
+  'net-pay': '세전 월급 → 실수령액',
   'percent-calc': '금액 → %·부가세',
   'unit-convert': '단위 ↔ 단위',
   'qr-generate': '주소·글 → QR',

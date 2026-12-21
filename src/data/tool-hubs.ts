@@ -507,6 +507,7 @@ export const TOOL_HUBS: ToolHub[] = [
       '회의 날짜와 영업일 계산하기',
       '입사일로 연차 일수 계산하기',
       '퇴직금 미리 계산하기',
+      '월급 실수령액 계산하기',
       '부가세 포함·별도 금액 계산하기',
       'cm·inch·평 단위 바꾸기',
       'VCF 연락처·ICS 일정 파일 열기',
@@ -541,6 +542,11 @@ export const TOOL_HUBS: ToolHub[] = [
           need: '퇴사 전 퇴직금 확인',
           tool: '퇴직금 계산기',
           href: '/tools/severance-calc/',
+        },
+        {
+          need: '세후 월급 확인',
+          tool: '월급 실수령액 계산기',
+          href: '/tools/net-pay/',
         },
         {
           need: '부가세 포함·별도 금액',

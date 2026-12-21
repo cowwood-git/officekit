@@ -44,6 +44,7 @@ describe('tool-capabilities', () => {
       'date-calc',
       'annual-leave',
       'severance-calc',
+      'net-pay',
       'unit-convert',
     ]);
     const noInput = tools
