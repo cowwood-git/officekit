@@ -690,6 +690,20 @@ const { type } = Astro.props;
 }
 
 {
+  type === 'severance' && (
+    <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
+      <rect x="76" y="20" width="120" height="72" rx="4" class="demo-paper" />
+      <text x="86" y="38" class="demo-static-label">평균임금 × 30</text>
+      <text x="86" y="54" class="demo-static-label">× 재직일 ÷ 365</text>
+      <path class="sev-rule demo-line" d="M86 63 H186" stroke-width="1" />
+      <text x="186" y="82" class="sev-total demo-accent-text" font-size="11" font-weight="700" text-anchor="end">
+        9,900,000원
+      </text>
+    </svg>
+  )
+}
+
+{
   type === 'percent' && (
     <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
       <rect x="76" y="16" width="120" height="80" rx="4" class="demo-paper" />

@@ -2852,6 +2852,57 @@ export const tools: Tool[] = [
     related: ['date-calc', 'calculator', 'percent-calc'],
   },
   {
+    slug: 'severance-calc',
+    category: 'utility',
+    icon: '💰',
+    title: {
+      ko: '퇴직금 계산기',
+      en: 'Severance Pay Calculator',
+      ja: '退職金計算',
+    },
+    summary: {
+      ko: '입사일·마지막 근무일·최근 3개월 임금으로 퇴직금을 계산합니다.',
+      en: 'Estimate Korean statutory severance pay from service dates and recent wages.',
+      ja: '入社日・最終勤務日・直近3か月の賃金から韓国の退職金を計算します。',
+    },
+    description: {
+      ko: '근로자퇴직급여 보장법 제8조에 따라 1일 평균임금 × 30일 × 재직일수 ÷ 365로 퇴직금을 계산합니다. 상여금·연차수당 3/12 반영, 통상임금 비교, 1년 미만 여부와 지급 기한까지 보여 주며 입력한 금액은 서버로 전송되지 않습니다.',
+      en: 'Calculate statutory severance pay (average daily wage × 30 × days of service ÷ 365) under the Korean Employee Retirement Benefit Security Act. Nothing is uploaded.',
+      ja: '韓国の勤労者退職給付保障法に基づき、平均賃金 × 30日 × 在職日数 ÷ 365で退職金を計算します。入力は送信されません。',
+    },
+    keywords: ['퇴직금 계산기', '퇴직금 계산', '평균임금 계산', '퇴직금 계산 방법', '1년 퇴직금'],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '퇴직일은 언제로 넣나요?',
+        a: '마지막으로 일한 날을 넣으세요. 퇴직일은 그다음 날로 계산하고, 평균임금의 3개월도 퇴직일 전날까지로 셉니다.',
+      },
+      {
+        q: '상여금은 어떻게 넣나요?',
+        a: '퇴직 전 1년 동안 받은 상여금 총액을 넣으면 3/12만큼 임금 총액에 더합니다. 연차수당도 같은 방식입니다.',
+      },
+      {
+        q: '딱 1년 일했는데 받을 수 있나요?',
+        a: '계속근로기간이 1년 이상이면 받습니다. 예를 들어 1월 1일 입사해 12월 31일까지 일했다면 1년을 채운 것으로 계산합니다. 4주 평균 1주 소정근로시간이 15시간 미만이면 대상이 아닙니다.',
+      },
+      {
+        q: '받는 금액과 다른 이유는?',
+        a: '이 계산은 세전 금액입니다. 퇴직소득세·지방소득세가 원천징수되고, 퇴직연금에 가입한 회사는 규약에 따라 금액이 다를 수 있습니다.',
+      },
+    ],
+    sources: [
+      {
+        label: '근로자퇴직급여 보장법 제8조(퇴직금제도의 설정 등) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EC%9E%90%ED%87%B4%EC%A7%81%EA%B8%89%EC%97%AC%EB%B3%B4%EC%9E%A5%EB%B2%95/%EC%A0%9C8%EC%A1%B0',
+      },
+      {
+        label: '근로기준법 제2조(평균임금의 정의) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C2%EC%A1%B0',
+      },
+    ],
+    related: ['annual-leave', 'date-calc', 'calculator'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

@@ -83,7 +83,7 @@ export const GUIDES: readonly Guide[] = [
     published: '2026-11-29',
     updated: '2026-11-29',
     legal: true,
-    tools: ['annual-leave', 'date-calc', 'calculator'],
+    tools: ['severance-calc', 'annual-leave', 'date-calc'],
     forms: ['resignation', 'payslip', 'employment-certificate'],
     sources: [
       {
