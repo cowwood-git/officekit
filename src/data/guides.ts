@@ -167,6 +167,57 @@ export const GUIDES: readonly Guide[] = [
     ],
   },
   {
+    slug: 'social-insurance-rates-2027',
+    category: 'work',
+    title: '2027년 4대보험 요율 — 1월 급여부터 바뀌는 공제액',
+    description:
+      '2027년 국민연금(10.0%)·건강보험(7.19% 동결)·장기요양(0.9994%)·고용보험(2.0% 인상 예정) 요율과 근로자 부담분, 고용·산재보험의 월 보수 기준 부과 변경, 월 300만 원 근로자 공제액 예시를 정리합니다.',
+    lead: '1월 급여부터 국민연금과 장기요양보험료가 오릅니다. 고용보험은 인상 예정이고, 고용·산재보험은 매달 실제 보수로 계산하는 방식으로 바뀝니다.',
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    legal: true,
+    checked: '2026-12-22',
+    tools: ['calculator', 'percent-calc'],
+    forms: ['payslip'],
+    sources: [
+      {
+        label: '보건복지부 연금개혁 Q&A',
+        href: 'https://www.mohw.go.kr/menu.es?mid=a10714060000',
+        note: "('26) 9.5% → ('27) 10.0% → … → ('33) 13.0%",
+      },
+      { label: '국민연금법 제88조(연금보험료의 부과·징수 등)', href: LAW('국민연금법', '제88조') },
+      {
+        label: '제15차 건강보험정책심의위원회 결과 브리핑(2026-09-08)',
+        href: 'https://www.korea.kr/news/policyNewsView.do?newsId=156780681',
+        note: '2027년 건강보험료율 7.19% 유지',
+      },
+      {
+        label: '정책브리핑 — 2027년 장기요양보험료율 0.9994%로 인상(2026-10-30 장기요양위원회)',
+        href: 'https://m.korea.kr/news/policyNewsView.do?newsId=148974757',
+        note: '건강보험료 대비 13.90%',
+      },
+      {
+        label: '고용노동부 고용보험 제도개편 방안',
+        href: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19866',
+        note: "'27년 실업급여 보험료율 근로자·사업주 각 0.1%p 인상(2.0%)",
+      },
+      {
+        label: '고용산재보험료징수법 시행령 제12조(고용보험료율)',
+        href: LAW('고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령', '제12조'),
+        note: '2026-12-22 현재 실업급여 1천분의 18',
+      },
+      {
+        label: '고용산재보험료징수법 제16조의3·제16조의4(월별보험료의 산정)',
+        href: LAW('고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률', '제16조의3'),
+        note: '2027-01-01 시행, 월 보수 기준',
+      },
+      {
+        label: '국민건강보험법 시행령 제44조(보험료율)',
+        href: LAW('국민건강보험법 시행령', '제44조'),
+      },
+    ],
+  },
+  {
     slug: 'vat-final-return-january',
     category: 'work',
     title: '부가가치세 2기 확정신고 — 2027년 1월 25일까지 할 일',
