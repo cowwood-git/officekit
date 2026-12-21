@@ -321,6 +321,13 @@
     background: var(--surface-muted);
   }
 
+  /* 금액·수치 열(가이드 표의 오른쪽 정렬 열) */
+  .prose th.num,
+  .prose td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* 좁은 화면에서는 표만 가로로 밀어 본다(페이지 전체가 밀리지 않게) */
   @media (max-width: 640px) {
     .prose table {

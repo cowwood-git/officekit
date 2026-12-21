@@ -70,10 +70,10 @@ const jsonLd = [
         <time datetime={guide.published}>{guide.published}</time> 작성
         {guide.updated !== guide.published && (
           <>
-            · <time datetime={guide.updated}>{guide.updated}</time> 고침
+            {' '}· <time datetime={guide.updated}>{guide.updated}</time> 고침
           </>
         )}
-        · 오피스킷 편집
+        {' '}· 오피스킷 편집
       </p>
     </header>
 
@@ -83,9 +83,13 @@ const jsonLd = [
       {
         guide.legal && (
           <p class="guide-legal">
-            이 글은 {guide.updated} 기준 법령을 정리한 일반 안내이며, 개별 사안에 대한 법률·세무 자문이
-            아닙니다. 회사 사정에 따라 결론이 달라질 수 있으니 고용노동부 고객상담센터(국번 없이 1350)나
-            국세청 상담센터(국번 없이 126), 또는 노무사·세무사에게 확인하세요.
+            {guide.disclaimer ?? (
+              <>
+                이 글은 {guide.updated} 기준 법령을 정리한 일반 안내이며, 개별 사안에 대한 법률·세무 자문이
+                아닙니다. 회사 사정에 따라 결론이 달라질 수 있으니 고용노동부 고객상담센터(국번 없이 1350)나
+                국세청 상담센터(국번 없이 126), 또는 노무사·세무사에게 확인하세요.
+              </>
+            )}
           </p>
         )
       }
@@ -115,9 +119,15 @@ const jsonLd = [
                   <a href={source.href} rel={source.href.startsWith('/') ? undefined : 'noopener'}>
                     {source.label}
                   </a>
+                  {source.note && <> — {source.note}</>}
                 </li>
               ))}
             </ul>
+            {guide.checked && (
+              <p class="guide-meta">
+                확인 날짜: <time datetime={guide.checked}>{guide.checked}</time>
+              </p>
+            )}
           </>
         )
       }

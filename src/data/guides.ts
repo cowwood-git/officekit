@@ -11,6 +11,8 @@ export type GuideCategory = 'work' | 'file' | 'kids';
 export interface GuideSource {
   label: string;
   href: string;
+  /** 링크 뒤에 붙는 설명(이 출처에서 무엇을 확인했는지). */
+  note?: string;
 }
 
 export interface Guide {
@@ -23,6 +25,10 @@ export interface Guide {
   updated: string;
   /** 법·세금 내용이 있어 자문이 아니라는 안내를 붙인다. */
   legal?: boolean;
+  /** legal 안내 문구를 글에 맞게 바꿀 때(없으면 공통 문구). */
+  disclaimer?: string;
+  /** 출처를 마지막으로 확인한 날(출처 목록 아래에 표시). */
+  checked?: string;
   tools: readonly string[];
   forms: readonly string[];
   sources: readonly GuideSource[];
@@ -150,6 +156,46 @@ export const GUIDES: readonly Guide[] = [
         href: LAW('소득세법', '제81조의6'),
       },
       { label: '법인세법 제25조(기업업무추진비의 손금불산입)', href: LAW('법인세법', '제25조') },
+    ],
+  },
+  {
+    slug: 'year-end-tax-settlement-2026',
+    category: 'work',
+    title: '2026년 귀속 연말정산 — 1월 15일 간소화 개통 전에 챙길 것',
+    description:
+      '2026년 귀속 연말정산의 날짜별 할 일, 2026년부터 달라진 월세·교육비·신용카드·보육수당 혜택, 간소화에 안 뜨는 자료 챙기는 법을 국세청 안내로 정리했습니다.',
+    lead: '연말정산은 1월에 서류를 내는 일로만 보이지만, 공제 대상 지출과 요건은 대부분 12월 31일을 기준으로 갈립니다. 간소화 서비스가 열리는 1월 15일 전에 챙길 것부터 날짜 순으로 정리했습니다.',
+    published: '2026-12-21',
+    updated: '2026-12-21',
+    legal: true,
+    disclaimer:
+      '이 글은 2026-12-21 기준 국세청 안내를 정리한 일반 안내이며, 개별 사안에 대한 세무 자문이 아닙니다. 공제 요건은 개인 사정에 따라 달라질 수 있으니 국세청 상담센터(국번 없이 126)나 세무사에게 확인하세요. 연말정산 상담은 126 → 1 → 5(간소화 서비스), 세법 상담은 126 → 2 → 3입니다. 다만 2027년 1월 상담 집중 기간에는 단축번호가 바뀔 수 있습니다.',
+    checked: '2026-12-21',
+    tools: ['date-calc'],
+    forms: ['payslip'],
+    sources: [
+      {
+        label:
+          '국세청 보도참고자료 「연말정산 꼼꼼하게 챙겨서 혜택으로 돌려받으세요」 (2026-12-16)',
+        href: 'https://nts.go.kr/comm/nttFileDownload.do?fileKey=ce0344d3cb634f0eddb7a05cff652894',
+        note: '간소화 개통일, 일괄제공 일정, 달라지는 혜택, 자주 실수하는 사례',
+      },
+      {
+        label: '국세청 「2026년 귀속 근로자를 위한 연말정산 안내」',
+        href: 'https://nts.go.kr/comm/nttFileDownload.do?fileKey=82e64c44b16dc190b1b013be62e93791',
+        note: '2월 급여 정산, 환급·추가납부, 경정청구',
+      },
+      {
+        label: '국세청 연말정산 종합안내',
+        href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7874&mi=2303',
+        note: '교육비 세액공제 한도·공제율',
+      },
+      {
+        label: '국세청 자주묻는Q&A — 연말정산 간소화',
+        // 초안의 주소에 붙어 있던 세션 값(;jsessionid=…)은 뺐다 — 없어도 같은 페이지가 열린다
+        href: 'https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984&ctgId=CTG11611',
+        note: '조회되지 않는 자료, 교복·의료비 대처',
+      },
     ],
   },
   {
