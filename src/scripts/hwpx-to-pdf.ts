@@ -219,7 +219,7 @@ export function initHwpxToPdf(): void {
         USE_PROFILES: { svg: true, svgFilters: true },
         RETURN_DOM_FRAGMENT: true,
       });
-      const svg = fragment.firstElementChild;
+      const svg = fragment?.firstElementChild;
       if (!svg) continue;
       pages.push({ node: svg, ...hwpPagePixels(current.doc, index) });
     }
