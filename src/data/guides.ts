@@ -47,12 +47,12 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'employment-contract-checklist',
     category: 'work',
-    title: '근로계약서에 꼭 들어가야 하는 항목 (2026년 기준)',
+    title: '근로계약서에 꼭 들어가야 하는 항목 (2026·2027년 기준)',
     description:
       '근로기준법 제17조가 정한 근로계약서 필수 기재 사항과 서면 교부 의무, 단시간·기간제 근로자에게 더 필요한 항목, 자주 빠뜨리는 칸을 예시로 정리했습니다.',
     lead: '근로계약서는 양식보다 “무엇이 빠지면 안 되는가”가 중요합니다. 법이 서면으로 주라고 정한 항목부터 확인하세요.',
     published: '2026-11-29',
-    updated: '2026-11-29',
+    updated: '2026-12-22',
     legal: true,
     tools: ['date-calc', 'calculator'],
     forms: ['employment-contract', 'payslip', 'wage-ledger'],
@@ -66,6 +66,10 @@ export const GUIDES: readonly Guide[] = [
       {
         label: '고용노동부 고시 제2025-47호(2026년 적용 최저임금)',
         href: 'https://www.moel.go.kr/',
+      },
+      {
+        label: '고용노동부 2027년 적용 최저임금 고시(2026-08-05, 시간급 10,700원)',
+        href: 'https://www.korea.kr/news/policyNewsView.do?newsId=148969730',
       },
     ],
   },
@@ -92,12 +96,12 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: 'weekly-holiday-pay',
     category: 'work',
-    title: '주휴수당 계산법 — 주 15시간 기준과 2026년 금액 예시',
+    title: '주휴수당 계산법 — 주 15시간 기준과 2026·2027년 금액 예시',
     description:
-      '주휴수당을 받는 조건(주 15시간 이상, 소정근로일 개근), 단시간 근로자 계산식, 2026년 최저임금으로 계산한 금액 표를 정리했습니다.',
+      '주휴수당을 받는 조건(주 15시간 이상, 소정근로일 개근), 단시간 근로자 계산식, 2026·2027년 최저임금으로 계산한 금액 표를 정리했습니다.',
     lead: '주휴수당은 일하지 않은 휴일에 주는 하루치 임금입니다. 조건 두 가지와 계산식 하나만 알면 됩니다.',
     published: '2026-11-29',
-    updated: '2026-11-29',
+    updated: '2026-12-22',
     legal: true,
     tools: ['calculator', 'percent-calc'],
     forms: ['employment-contract', 'payslip', 'attendance-summary'],
@@ -108,6 +112,10 @@ export const GUIDES: readonly Guide[] = [
       {
         label: '고용노동부 고시 제2025-47호(2026년 적용 최저임금)',
         href: 'https://www.moel.go.kr/',
+      },
+      {
+        label: '고용노동부 2027년 적용 최저임금 고시(2026-08-05, 시간급 10,700원)',
+        href: 'https://www.korea.kr/news/policyNewsView.do?newsId=148969730',
       },
     ],
   },
