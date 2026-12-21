@@ -38,7 +38,13 @@ describe('tool-capabilities', () => {
   });
 
   it('파일을 받는 도구는 입력 형식을 선언한다', () => {
-    const valueTools = new Set(['calculator', 'percent-calc', 'date-calc', 'unit-convert']);
+    const valueTools = new Set([
+      'calculator',
+      'percent-calc',
+      'date-calc',
+      'annual-leave',
+      'unit-convert',
+    ]);
     const noInput = tools
       .filter((tool) => {
         if (valueTools.has(tool.slug)) return false;

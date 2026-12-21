@@ -78,6 +78,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'text-diff': 'notches',
   'text-convert': 'swap',
   'date-calc': 'calendar-dots',
+  'annual-leave': 'island',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

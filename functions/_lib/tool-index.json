@@ -215,6 +215,10 @@
     "title": "날짜·영업일 계산기",
     "summary": "D-day와 공휴일 제외 영업일을 계산합니다."
   },
+  "annual-leave": {
+    "title": "연차휴가 계산기",
+    "summary": "입사일을 넣으면 연차 일수와 발생일을 계산합니다."
+  },
   "calculator": {
     "title": "계산기",
     "summary": "기본 계산기에서 공학 계산기로 바꿔 sin·log·제곱근까지 계산합니다."

@@ -670,6 +670,26 @@ const { type } = Astro.props;
 }
 
 {
+  type === 'leave' && (
+    <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
+      <rect x="76" y="20" width="120" height="72" rx="4" class="demo-paper" />
+      <text x="86" y="38" class="demo-static-label">입사일</text>
+      <text x="186" y="38" class="demo-ink" font-size="9" text-anchor="end">2024. 3. 2.</text>
+      <path d="M86 47 H186" class="demo-line" stroke-width="1" />
+      <g class="leave-bars">
+        <rect x="86" y="56" width="14" height="10" rx="2" class="demo-accent-fill" />
+        <rect x="104" y="56" width="14" height="10" rx="2" class="demo-accent-fill" />
+        <rect x="122" y="56" width="14" height="10" rx="2" class="demo-accent-fill" />
+      </g>
+      <text x="86" y="84" class="demo-static-label">연차</text>
+      <text x="186" y="84" class="leave-days demo-accent-text" font-size="11" font-weight="700" text-anchor="end">
+        15일
+      </text>
+    </svg>
+  )
+}
+
+{
   type === 'percent' && (
     <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
       <rect x="76" y="16" width="120" height="80" rx="4" class="demo-paper" />

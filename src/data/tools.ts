@@ -2794,6 +2794,64 @@ export const tools: Tool[] = [
     related: ['text-counter', 'sheet-viewer', 'qr-generate'],
   },
   {
+    slug: 'annual-leave',
+    category: 'utility',
+    icon: '🏝️',
+    title: {
+      ko: '연차휴가 계산기',
+      en: 'Annual Leave Calculator',
+      ja: '年次有給休暇計算',
+    },
+    summary: {
+      ko: '입사일을 넣으면 연차 일수와 발생일을 계산합니다.',
+      en: 'Enter a hire date to get annual leave days under Korean labor law.',
+      ja: '入社日から韓国労働基準法の年次休暇日数を計算します。',
+    },
+    description: {
+      ko: '근로기준법 제60조에 따라 입사일 기준 연차 일수·발생일·사용 기한을 계산합니다. 1년 미만 월 단위 휴가, 3년 이상 가산휴가, 25일 한도와 퇴사 시 발생 여부를 반영하며 날짜는 서버로 전송되지 않습니다.',
+      en: 'Calculate annual leave days, grant dates and expiry under Article 60 of the Korean Labor Standards Act. Nothing is uploaded.',
+      ja: '韓国勤労基準法第60条に基づき、入社日基準の年次休暇日数・発生日・使用期限を計算します。入力は送信されません。',
+    },
+    keywords: [
+      '연차 계산기',
+      '연차휴가 계산',
+      '연차 일수',
+      '입사일 기준 연차',
+      '1년 미만 연차',
+      '퇴사 연차',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '입사 첫해에는 연차가 며칠인가요?',
+        a: '1개월을 개근할 때마다 1일씩 생겨 최대 11일입니다. 이 휴가는 입사 1년이 끝날 때까지 쓰지 않으면 소멸합니다.',
+      },
+      {
+        q: '1년 계약직이 딱 1년 일하고 끝나면?',
+        a: '최대 11일입니다. 15일은 1년을 채운 다음 날 생기는데, 그날 근로관계가 없으면 생기지 않습니다(대법원 2021다227100). 기준일에 마지막 근무일을 넣으면 그대로 계산됩니다.',
+      },
+      {
+        q: '근속이 길면 얼마까지 늘어나나요?',
+        a: '1·2년째는 15일, 3년째부터 2년마다 1일씩 늘어 21년째에 25일이 되고, 그 뒤로는 25일입니다.',
+      },
+      {
+        q: '회계연도 기준 회사도 맞나요?',
+        a: '이 계산기는 법의 원칙인 입사일 기준입니다. 회계연도(1월 1일) 기준으로 주는 회사는 해마다 일수가 다를 수 있으니 취업규칙을 함께 확인하세요.',
+      },
+    ],
+    sources: [
+      {
+        label: '근로기준법 제60조(연차 유급휴가) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C60%EC%A1%B0',
+      },
+      {
+        label: '고용노동부 보도자료(2021-12-16) — 1년 근로 후 다음 날 근로관계가 있어야 연차 발생',
+        href: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=13052',
+      },
+    ],
+    related: ['date-calc', 'calculator', 'percent-calc'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

@@ -25,6 +25,7 @@ export const CALC_TOOLS: ReadonlySet<string> = new Set([
   'calculator',
   'percent-calc',
   'date-calc',
+  'annual-leave',
   'unit-convert',
   'quote-generator',
 ]);

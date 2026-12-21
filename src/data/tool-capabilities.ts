@@ -190,6 +190,7 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
 
   // UTILITY
   'date-calc': cap('utility', ['create'], [], []),
+  'annual-leave': cap('utility', ['create'], [], []),
   calculator: cap('utility', ['create'], [], []),
   'percent-calc': cap('utility', ['create'], [], []),
   'unit-convert': cap('utility', ['convert'], [], []),
