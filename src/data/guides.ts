@@ -167,6 +167,52 @@ export const GUIDES: readonly Guide[] = [
     ],
   },
   {
+    slug: 'withholding-receipt-how-to-read',
+    category: 'work',
+    title: '근로소득 원천징수영수증 읽는 법 — 총급여부터 환급액까지',
+    description:
+      '연말정산 결과지인 근로소득 원천징수영수증을 총급여·근로소득공제·과세표준·산출세액·결정세액·차감징수세액 순서로 읽는 법과, 근로소득공제·세율 표, 총급여 4,200만 원 계산 예시, 자주 하는 오해를 정리합니다.',
+    lead: '원천징수영수증은 위에서부터 빼 나가는 한 장짜리 계산서입니다. 맨 아래 차감징수세액이 마이너스면 돌려받고, 내 세금 부담은 결정세액을 보면 됩니다.',
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    legal: true,
+    checked: '2026-12-22',
+    tools: ['calculator', 'percent-calc'],
+    forms: ['payslip'],
+    sources: [
+      {
+        label: '국세청 — 근로소득(근로소득공제)',
+        href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6435&cntntsId=7871',
+      },
+      {
+        label: '국세청 — 종합소득세 과세표준과 세율',
+        href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6437&cntntsId=7873',
+      },
+      {
+        label: '국세청 — 근로소득세액공제',
+        href: 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875',
+      },
+      { label: '소득세법 제47조(근로소득공제)', href: LAW('소득세법', '제47조') },
+      { label: '소득세법 제55조(세율)', href: LAW('소득세법', '제55조') },
+      { label: '소득세법 제59조(근로소득세액공제)', href: LAW('소득세법', '제59조') },
+      {
+        label: '소득세법 제137조(근로소득세액의 연말정산)',
+        href: LAW('소득세법', '제137조'),
+        note: '추가 납부세액 10만 원 초과 시 2~4월 분납',
+      },
+      {
+        label: '소득세법 제143조(근로소득 원천징수영수증의 발급)',
+        href: LAW('소득세법', '제143조'),
+        note: '다음 연도 2월 말일까지',
+      },
+      {
+        label: '소득세법 제164조(지급명세서의 제출)',
+        href: LAW('소득세법', '제164조'),
+        note: '근로소득은 다음 연도 3월 10일까지',
+      },
+    ],
+  },
+  {
     slug: 'social-insurance-rates-2027',
     category: 'work',
     title: '2027년 4대보험 요율 — 1월 급여부터 바뀌는 공제액',
