@@ -52,11 +52,12 @@ test.describe('견적서 양식', () => {
 
     // 셋째 줄 손잡이를 첫 줄 위로 끈다.
     const handle = page.locator('[data-row]').nth(2).locator('[data-row-handle]');
+    // 손잡이에 올라가(스크롤·안정·가림 없음 대기) 누른 뒤 그 자리에서 잰 좌표로 끈다.
+    await handle.hover();
+    await page.mouse.down();
     const from = await handle.boundingBox();
     const to = await page.locator('[data-row]').first().boundingBox();
     if (!from || !to) throw new Error('row box');
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down();
     await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
     await page.mouse.up();
     await expect.poll(nameValues).toEqual(['셋째', '웹사이트 디자인', '유지보수']);
