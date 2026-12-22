@@ -744,6 +744,24 @@ const { type } = Astro.props;
 }
 
 {
+  type === 'minimumwage' && (
+    <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
+      <rect x="76" y="14" width="120" height="84" rx="4" class="demo-paper" />
+      <text x="86" y="34" class="demo-static-label">최저시급 10,700</text>
+      <text x="186" y="34" class="demo-ink" font-size="9" text-anchor="end">× 209시간</text>
+      <path d="M86 44 H186" class="demo-line" stroke-width="1" />
+      <g class="mw-row">
+        <text x="86" y="61" class="demo-static-label">월 기준시간</text>
+        <text x="186" y="61" class="demo-ink" font-size="9" text-anchor="end">209시간</text>
+      </g>
+      <text x="186" y="86" class="mw-total demo-accent-text" font-size="11" font-weight="700" text-anchor="end">
+        2,236,300원
+      </text>
+    </svg>
+  )
+}
+
+{
   type === 'percent' && (
     <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
       <rect x="76" y="16" width="120" height="80" rx="4" class="demo-paper" />

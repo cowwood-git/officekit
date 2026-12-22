@@ -29,6 +29,7 @@ export const CALC_TOOLS: ReadonlySet<string> = new Set([
   'severance-calc',
   'net-pay',
   'weekly-holiday-calc',
+  'minimum-wage-calc',
   'unit-convert',
   'quote-generator',
 ]);

@@ -3029,6 +3029,84 @@ export const tools: Tool[] = [
     related: ['net-pay', 'annual-leave', 'percent-calc'],
   },
   {
+    slug: 'minimum-wage-calc',
+    category: 'utility',
+    icon: '⚖️',
+    title: {
+      ko: '최저임금 월급 계산기',
+      en: 'Minimum Wage Calculator',
+      ja: '最低賃金月給計算',
+    },
+    summary: {
+      ko: '연도와 주 소정근로시간으로 최저임금 월급과 받는 월급의 충족 여부를 계산합니다.',
+      en: 'Calculate the Korean minimum monthly wage and check whether pay meets it.',
+      ja: '年度と週の所定労働時間から韓国の最低賃金月給と充足可否を計算します。',
+    },
+    description: {
+      ko: '2026·2027년 최저임금 고시 금액으로 주 소정근로시간에 맞는 월 기준시간과 월 환산 급여를 계산하고, 받는 월급이 최저임금 이상인지 판정합니다. 수습 감액 여부를 반영하며 입력은 서버로 전송되지 않습니다.',
+      en: 'Use the 2026 and 2027 Korean minimum wage rates to calculate monthly minimum pay by weekly hours and check an offered salary. Nothing is uploaded.',
+      ja: '2026・2027年の韓国最低賃金で週の所定労働時間に応じた月給と基準時間を計算し、提示額が基準以上か判定します。入力は送信されません。',
+    },
+    keywords: [
+      '최저임금 계산기',
+      '최저임금 월급',
+      '2027 최저임금',
+      '최저시급 월급',
+      '최저임금 위반 확인',
+      '수습 최저임금',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '2027년 최저임금은 얼마인가요?',
+        a: '시간급 10,700원이고, 주 40시간·월 209시간 기준 월 환산액은 2,236,300원입니다(고용노동부 고시 제2026-60호, 2026-08-05). 2026년은 10,320원, 월 2,156,880원입니다.',
+      },
+      {
+        q: '주 40시간이 아니면 월급을 어떻게 계산하나요?',
+        a: '(1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를 반올림해 월 기준시간을 구하고 시급을 곱합니다. 주 20시간이면 주휴 4시간을 더해 104시간이 기준입니다.',
+      },
+      {
+        q: '5인 미만 사업장도 최저임금을 지켜야 하나요?',
+        a: '네. 최저임금법은 근로자를 1명 이상 사용하는 모든 사업장에 적용됩니다. 다만 연장·야간·휴일 가산수당은 5인 이상 사업장에만 적용됩니다.',
+      },
+      {
+        q: '수습 직원에게 90%만 줘도 되나요?',
+        a: '1년 이상 근로계약을 맺고 수습 중인 사람(3개월 이내)에게 최저임금의 90%까지 지급할 수 있습니다. 단순노무 직종은 제외됩니다. 2027년에는 9,630원입니다.',
+      },
+      {
+        q: '받는 월급이 최저임금인지 어떻게 확인하나요?',
+        a: '기본급·정기상여·현금 복리후생처럼 정기적으로 지급하는 임금을 월 기준시간으로 나눠 시급으로 환산해 비교합니다. 연장·야간·휴일수당, 연차 미사용수당 등은 산입하지 않습니다. 이 계산기는 단순 비교용입니다.',
+      },
+    ],
+    sources: [
+      {
+        label: '최저임금법 제10조(최저임금의 고시) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%B5%9C%EC%A0%80%EC%9E%84%EA%B8%88%EB%B2%95/%EC%A0%9C10%EC%A1%B0',
+      },
+      {
+        label: '최저임금법 시행령 제5조(최저임금 적용기준 시간 수) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%B5%9C%EC%A0%80%EC%9E%84%EA%B8%88%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C5%EC%A1%B0',
+      },
+      {
+        label: '최저임금법 시행령 제3조(최저임금의 감액) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%B5%9C%EC%A0%80%EC%9E%84%EA%B8%88%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C3%EC%A1%B0',
+      },
+      {
+        label: '고용노동부 고시 제2025-47호(2026년 적용 최저임금, 시간급 10,320원)',
+        href: 'https://www.moel.go.kr/common/downloadFile.do?bbs_id=19&bbs_seq=20250800121&file_ext=pdf&file_seq=20250800196',
+      },
+      {
+        label: '고용노동부 고시 제2026-60호(2027년 적용 최저임금, 시간급 10,700원)',
+        href: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744',
+      },
+      {
+        label: '최저임금위원회 — 연도별 최저임금 결정 현황',
+        href: 'https://www.minimumwage.go.kr/minWage/policy/decisionMain.do',
+      },
+    ],
+    related: ['weekly-holiday-calc', 'net-pay', 'annual-leave'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

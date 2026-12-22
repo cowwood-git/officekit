@@ -85,6 +85,7 @@ export const APP_FLOWS: Record<string, string> = {
   'severance-calc': '근무기간·임금 → 퇴직금',
   'net-pay': '세전 월급 → 실수령액',
   'weekly-holiday-calc': '시급·주 근로시간 → 주휴수당',
+  'minimum-wage-calc': '연도·주 근로시간 → 최저 월급·충족 확인',
   'percent-calc': '금액 → %·부가세',
   'unit-convert': '단위 ↔ 단위',
   'qr-generate': '주소·글 → QR',

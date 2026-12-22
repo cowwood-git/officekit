@@ -46,6 +46,7 @@ describe('tool-capabilities', () => {
       'severance-calc',
       'net-pay',
       'weekly-holiday-calc',
+      'minimum-wage-calc',
       'unit-convert',
     ]);
     const noInput = tools

@@ -1,0 +1,266 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+import { formatNumber, formatWon } from '@/lib/percent-vat';
+import { calculateMinimumWage } from '@/lib/minimum-wage';
+
+const tool = getTool('minimum-wage-calc');
+if (!tool) throw new Error('minimum-wage-calc 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/minimum-wage-calc/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '최저임금 월급 계산기', path },
+  ]),
+];
+
+const tableRows = [14, 15, 20, 25, 30, 35, 40].map((hours) => {
+  const r2026 = calculateMinimumWage({ year: '2026', weeklyHours: hours });
+  const r2027 = calculateMinimumWage({ year: '2027', weeklyHours: hours });
+  return {
+    hours,
+    holiday: r2027.holidayHours,
+    monthlyHours: r2027.monthlyHours,
+    pay2026: r2026.monthlyPay,
+    pay2027: r2027.monthlyPay,
+  };
+});
+---
+
+<BaseLayout
+  title="최저임금 월급 계산기 — 2026·2027 시급으로 월급·충족 확인"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">최저임금 월급 계산</h2>
+
+      <div class="mw-grid">
+        <div class="field">
+          <label for="mw-year">최저임금 연도</label>
+          <select id="mw-year">
+            <option value="2027">2027년 (시간급 10,700원)</option>
+            <option value="2026">2026년 (시간급 10,320원)</option>
+          </select>
+          <p class="hint">연도 중에는 그 해 고시 금액이 적용됩니다</p>
+        </div>
+        <div class="field">
+          <label for="mw-hours">1주 소정근로시간</label>
+          <input
+            id="mw-hours"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="60"
+            step="1"
+            value="40"
+          />
+          <p class="hint">주 40시간이면 월 209시간 기준</p>
+        </div>
+        <div class="field mw-probation">
+          <label class="check">
+            <input id="mw-probation" type="checkbox" />
+            수습 3개월 이내 감액(90%) 적용
+          </label>
+          <p class="hint">1년 이상 계약·단순노무 직종 제외일 때만 가능</p>
+        </div>
+        <div class="field">
+          <label for="mw-offered">받는 월급(선택)</label>
+          <input
+            id="mw-offered"
+            type="text"
+            inputmode="numeric"
+            placeholder="예: 2,200,000"
+            autocomplete="off"
+          />
+          <p class="hint">세전 월급이 최저임금 이상인지 비교</p>
+        </div>
+      </div>
+
+      <dl class="stat-grid mw-stats">
+        <div class="stat mw-main">
+          <dt>최저 월급(주휴 포함)</dt>
+          <dd id="mw-monthly">-</dd>
+        </div>
+        <div class="stat">
+          <dt>월 기준시간</dt>
+          <dd id="mw-hours-out">-</dd>
+        </div>
+        <div class="stat">
+          <dt>월 환산 주휴수당</dt>
+          <dd id="mw-holiday">-</dd>
+        </div>
+        <div class="stat">
+          <dt>적용 시급</dt>
+          <dd id="mw-hourly">-</dd>
+        </div>
+      </dl>
+
+      <p id="mw-check" class="mw-check" role="status" aria-live="polite"></p>
+      <p id="mw-note" class="mw-note"></p>
+
+      <div class="tool-actions">
+        <button id="mw-copy" class="btn btn-secondary" type="button">결과 복사</button>
+        <button id="mw-reset" class="btn btn-secondary" type="button">처음부터</button>
+        <span id="mw-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <p id="mw-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <div class="prose">
+      <h2>계산 방법 (최저임금법 제10조·시행령 제5조)</h2>
+      <ul>
+        <li>
+          <strong>2027년 최저임금</strong>은 시간급 <strong>10,700원</strong>(고용노동부 고시 제2026-60호,
+          2026-08-05)이고, <strong>2026년</strong>은 <strong>10,320원</strong>(고시 제2025-47호)입니다.
+        </li>
+        <li>
+          <strong>월 최저임금 적용기준 시간 수</strong> = (1주 소정근로시간 + 주휴시간) × 365 ÷ 7 ÷ 12를
+          반올림한 값입니다. 주 40시간 근무면 주휴 8시간을 더한 48시간 × 4.345주 ≈ <strong>209시간</strong>이라
+          2027년 월 환산액은 10,700원 × 209시간 = 2,236,300원입니다.
+        </li>
+        <li>
+          <strong>월 최저임금</strong> = 적용 시급 × 월 기준시간. 주 15시간 미만이면 주휴가 없어 14시간 기준
+          61시간으로 계산합니다.
+        </li>
+        <li>
+          <strong>수습 감액</strong>은 1년 이상 근로계약을 맺고 수습 중인 사람(3개월 이내, 단순노무 직종 제외)에게
+          최저임금의 90%까지 지급할 수 있습니다(시행령 제3조). 2027년 9,630원, 2026년 9,288원입니다.
+        </li>
+      </ul>
+      <p>
+        받는 월급이 최저임금 이상인지 볼 때는 정기적으로 지급하는 임금(기본급·정기상여·현금 복리후생 등)을
+        비교대상으로 하고, 연장·야간·휴일근로 수당과 연차 미사용수당 등은 산입하지 않습니다. 이 계산기는
+        단순 비교용이므로 산입 범위가 복잡하면 노무사·고용노동부 상담(1350)으로 확인하세요.
+      </p>
+
+      <h2>주 소정근로시간별 월 최저임금 (2026·2027년)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">1주 소정근로</th>
+            <th scope="col">주휴</th>
+            <th scope="col" class="num">월 기준시간</th>
+            <th scope="col" class="num">2026년 (10,320원)</th>
+            <th scope="col" class="num">2027년 (10,700원)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tableRows.map((row) => (
+            <tr>
+              <td>{row.hours}시간</td>
+              <td>{row.holiday ? `${row.holiday}시간` : '없음'}</td>
+              <td class="num">{formatNumber(row.monthlyHours)}시간</td>
+              <td class="num">{formatWon(row.pay2026)}</td>
+              <td class="num">{formatWon(row.pay2027)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>
+          최저임금은 업종 구분 없이 근로자를 1명 이상 쓰는 <strong>모든 사업장에 적용</strong>됩니다. 상시 5명
+          미만 사업장도 최저임금은 지켜야 합니다.
+        </li>
+        <li>
+          2027년 최저임금은 2027년 1월 1일부터 12월 31일까지 적용됩니다. 사용자는 효력 발생일 전날(2026년 12월
+          31일)까지 최저임금액과 산입 범위를 근로자에게 알려야 합니다.
+        </li>
+        <li>
+          시급제·월급제·수습 여부와 관계없이 4주 평균 1주 소정근로시간이 15시간 이상이면 주휴수당이 붙습니다.
+          주휴수당 계산은 <a href="/tools/weekly-holiday-calc/">주휴수당 계산기</a>, 세후 실수령액은
+          <a href="/tools/net-pay/">월급 실수령액 계산기</a>를 함께 쓰세요.
+        </li>
+        <li>
+          월급제의 월급에는 보통 주휴수당이 포함되어 있습니다. 이 계산기의 “받는 월급”은 주휴를 포함한 세전
+          월급을 넣어야 합니다.
+        </li>
+        <li>
+          포괄임금 약정이 있더라도 실제 최저임금에 미달하면 차액을 지급해야 합니다. 수당·상여·식대처럼 산입되는
+          항목이 헷갈리면 급여명세서를 들고 상담하는 편이 정확합니다.
+        </li>
+        <li>회사 급여 프로그램의 끝수 처리에 따라 몇 원 차이 날 수 있습니다. 이 계산기는 참고용입니다.</li>
+      </ul>
+
+      <h2>입력한 금액은 서버로 가지 않습니다</h2>
+      <p>
+        모든 계산이 브라우저에서 실행됩니다. 급여·근로시간 같은 정보를 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initMinimumWage } from '../../scripts/minimum-wage-calc';
+  initMinimumWage();
+</script>
+
+<style>
+  .mw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .mw-grid :global(input[type='text']),
+  .mw-grid :global(input[type='number']),
+  .mw-grid :global(select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .mw-probation {
+    align-self: end;
+  }
+  .mw-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .mw-main dd {
+    color: var(--accent, inherit);
+  }
+  .mw-check {
+    margin: 0.8rem 0 0;
+    padding: 0.6rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .mw-check:empty {
+    display: none;
+  }
+  .mw-ok {
+    background: color-mix(in srgb, #2e7d32 12%, transparent);
+    color: #1b5e20;
+  }
+  .mw-warn {
+    background: color-mix(in srgb, #c62828 12%, transparent);
+    color: #8e1b1b;
+  }
+  .mw-note {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .mw-grid {
+      grid-template-columns: 1fr;
+    }
+    .mw-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
