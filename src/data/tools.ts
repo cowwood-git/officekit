@@ -2955,6 +2955,80 @@ export const tools: Tool[] = [
     related: ['severance-calc', 'annual-leave', 'percent-calc'],
   },
   {
+    slug: 'weekly-holiday-calc',
+    category: 'utility',
+    icon: '🪙',
+    title: {
+      ko: '주휴수당 계산기',
+      en: 'Weekly Holiday Pay Calculator',
+      ja: '週休手当計算',
+    },
+    summary: {
+      ko: '시급과 1주 소정근로시간으로 주휴수당과 월 환산액을 계산합니다.',
+      en: 'Calculate Korean weekly holiday pay from hourly wage and weekly hours.',
+      ja: '時給と1週の所定労働時間から週休手当と月換算額を計算します。',
+    },
+    description: {
+      ko: '시급·1주 소정근로시간·개근 여부를 넣으면 근로기준법 제55조와 시행령 제30조 기준으로 주휴수당과 월 환산액을 계산합니다. 2026·2027년 최저임금이 들어 있고 입력은 서버로 전송되지 않습니다.',
+      en: 'Calculate weekly holiday pay under the Korean Labor Standards Act from hourly wage, weekly scheduled hours, and attendance. Nothing is uploaded.',
+      ja: '韓国勤労基準法第55条に基づき、時給・週の所定労働時間・皆勤から週休手当と月換算額を計算します。入力は送信されません。',
+    },
+    keywords: [
+      '주휴수당 계산기',
+      '주휴수당 계산',
+      '알바 주휴수당',
+      '주 15시간',
+      '주휴수당 조건',
+      '주휴수당 월급',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '주휴수당은 언제 받을 수 있나요?',
+        a: '4주 평균 1주 소정근로시간이 15시간 이상이고, 그 주의 소정근로일을 모두 개근하면 주휴수당이 생깁니다. 상시 5명 미만 사업장에도 적용됩니다.',
+      },
+      {
+        q: '알바는 어떻게 계산하나요?',
+        a: '주 40시간 미만은 비례합니다. 주휴시간은 1주 소정근로시간 ÷ 5이고, 여기에 시급을 곱합니다. 주 20시간이면 4시간분입니다.',
+      },
+      {
+        q: '지각하거나 조퇴하면 못 받나요?',
+        a: '출근은 했으므로 원칙적으로 개근으로 봅니다. 다만 지각·조퇴한 시간만큼 임금이 빠질 수 있습니다. 하루를 아예 빠진 결근이면 그 주 주휴수당은 생기지 않습니다.',
+      },
+      {
+        q: '월급제도 주휴수당을 따로 받나요?',
+        a: '아니요. 월급제 월급에는 주휴수당이 이미 들어 있습니다. 주 40시간 기준 월 소정근로 209시간은 주휴 8시간을 포함한 48시간에 한 달 평균 4.345주를 곱한 값입니다.',
+      },
+      {
+        q: '주 40시간 넘게 일하면 어떻게 되나요?',
+        a: '주휴수당은 최대 8시간분까지만 계산합니다. 40시간을 넘는 시간은 연장근로이므로 연장·야간·휴일수당으로 따로 받아야 합니다.',
+      },
+    ],
+    sources: [
+      {
+        label: '근로기준법 제55조(휴일) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C55%EC%A1%B0',
+      },
+      {
+        label: '근로기준법 제18조(단시간근로자의 근로조건) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C18%EC%A1%B0',
+      },
+      {
+        label: '근로기준법 시행령 제30조(유급휴일의 기준) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C30%EC%A1%B0',
+      },
+      {
+        label: '고용노동부 고시 제2025-47호(2026년 적용 최저임금, 시간급 10,320원)',
+        href: 'https://www.moel.go.kr/common/downloadFile.do?bbs_id=19&bbs_seq=20250800121&file_ext=pdf&file_seq=20250800196',
+      },
+      {
+        label: '고용노동부 고시 제2026-60호(2027년 적용 최저임금, 시간급 10,700원)',
+        href: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744',
+      },
+    ],
+    related: ['net-pay', 'annual-leave', 'percent-calc'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

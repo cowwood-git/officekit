@@ -193,6 +193,7 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
   'annual-leave': cap('utility', ['create'], [], []),
   'severance-calc': cap('utility', ['create'], [], []),
   'net-pay': cap('utility', ['create'], [], []),
+  'weekly-holiday-calc': cap('utility', ['create'], [], []),
   calculator: cap('utility', ['create'], [], []),
   'percent-calc': cap('utility', ['create'], [], []),
   'unit-convert': cap('utility', ['convert'], [], []),

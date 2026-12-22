@@ -103,7 +103,7 @@ export const GUIDES: readonly Guide[] = [
     published: '2026-11-29',
     updated: '2026-12-22',
     legal: true,
-    tools: ['calculator', 'percent-calc'],
+    tools: ['weekly-holiday-calc', 'calculator', 'percent-calc'],
     forms: ['employment-contract', 'payslip', 'attendance-summary'],
     sources: [
       { label: '근로기준법 제55조(휴일)', href: LAW('근로기준법', '제55조') },

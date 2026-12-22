@@ -1,0 +1,242 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+import { formatWon } from '@/lib/percent-vat';
+import { calculateWeeklyHoliday, MINIMUM_WAGE } from '@/lib/weekly-holiday';
+
+const tool = getTool('weekly-holiday-calc');
+if (!tool) throw new Error('weekly-holiday-calc 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/weekly-holiday-calc/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '주휴수당 계산기', path },
+  ]),
+];
+
+const tableRows = [14, 15, 20, 25, 30, 40].map((hours) => {
+  const result = calculateWeeklyHoliday({
+    hourlyWage: MINIMUM_WAGE['2027'],
+    weeklyHours: hours,
+    attended: true,
+  });
+  return {
+    hours,
+    holidayHours: result.holidayHours,
+    weekly: result.weeklyHolidayPay,
+    monthly: result.monthlyHolidayPay,
+  };
+});
+---
+
+<BaseLayout
+  title="주휴수당 계산기 — 시급·주 15시간으로 주휴수당 계산"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">주휴수당 계산</h2>
+
+      <div class="wh-grid">
+        <div class="field">
+          <label for="wh-wage">시급</label>
+          <input
+            id="wh-wage"
+            type="text"
+            inputmode="numeric"
+            placeholder="10,320"
+            autocomplete="off"
+          />
+          <p class="hint">2026년 최저임금 10,320원 · 2027년 10,700원</p>
+        </div>
+        <div class="field">
+          <label for="wh-year">최저임금 기준</label>
+          <select id="wh-year">
+            <option value="2027">2027년 (10,700원)</option>
+            <option value="2026">2026년 (10,320원)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+          <p class="hint">연도를 고르면 시급이 바뀝니다</p>
+        </div>
+        <div class="field">
+          <label for="wh-hours">1주 소정근로시간</label>
+          <input
+            id="wh-hours"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="60"
+            step="0.5"
+            value="20"
+          />
+          <p class="hint">계약서에 정한 시간(4주 평균)</p>
+        </div>
+        <div class="field wh-attend">
+          <label class="check">
+            <input id="wh-attended" type="checkbox" checked />
+            소정근로일을 모두 개근했어요
+          </label>
+          <p class="hint">하루라도 결근하면 그 주 주휴수당은 없습니다</p>
+        </div>
+      </div>
+
+      <dl class="stat-grid wh-stats">
+        <div class="stat wh-main">
+          <dt>주휴수당(주)</dt>
+          <dd id="wh-weekly">-</dd>
+        </div>
+        <div class="stat">
+          <dt>주휴 인정 시간</dt>
+          <dd id="wh-hours-out">-</dd>
+        </div>
+        <div class="stat">
+          <dt>월 환산 주휴수당</dt>
+          <dd id="wh-monthly">-</dd>
+        </div>
+        <div class="stat">
+          <dt>주휴 포함 주급</dt>
+          <dd id="wh-total">-</dd>
+        </div>
+      </dl>
+
+      <p id="wh-note" class="wh-note"></p>
+
+      <div class="tool-actions">
+        <button id="wh-copy" class="btn btn-secondary" type="button">결과 복사</button>
+        <button id="wh-reset" class="btn btn-secondary" type="button">처음부터</button>
+        <span id="wh-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <p id="wh-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <div class="prose">
+      <h2>계산 방법 (근로기준법 제55조)</h2>
+      <ul>
+        <li>
+          <strong>받는 조건</strong>: 4주 평균 1주 소정근로시간이 <strong>15시간 이상</strong>이고, 그 주의
+          소정근로일을 <strong>모두 개근</strong>한 경우에 주휴수당이 생깁니다(근로기준법 제18조 제3항, 시행령
+          제30조).
+        </li>
+        <li>
+          <strong>주휴시간</strong> = 1주 소정근로시간 ÷ 40 × 8. 주 40시간 이상이면 8시간이 상한입니다.
+          통상 근로자가 주 5일 근무하는 사업장이면 1주 소정근로시간 ÷ 5와 같습니다(근로기준법 시행령 별표 2).
+        </li>
+        <li><strong>주휴수당</strong> = 주휴시간 × 시급. 주 20시간·시급 10,700원이면 4시간 × 10,700원 = 42,800원입니다.</li>
+        <li>
+          <strong>월 환산</strong>은 한 달을 평균 4.345주(365 ÷ 7 ÷ 12)로 보고 계산한 참고 금액입니다. 회사
+          급여는 보통 주별 금액을 합쳐 월 단위로 지급합니다.
+        </li>
+      </ul>
+      <p>
+        조건과 계산 예시를 더 자세히 설명한 <a href="/guides/weekly-holiday-pay/">주휴수당 계산법 가이드</a>와,
+        매달 실제로 받는 돈이 궁금하면 <a href="/tools/net-pay/">월급 실수령액 계산기</a>를 함께 보세요.
+      </p>
+
+      <h2>주 소정근로시간별 주휴수당 (2027년 최저임금 10,700원 기준)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">1주 소정근로시간</th>
+            <th scope="col">주휴시간</th>
+            <th scope="col" class="num">주휴수당(주)</th>
+            <th scope="col" class="num">월 환산</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tableRows.map((row) => (
+            <tr>
+              <td>{row.hours}시간</td>
+              <td>{row.holidayHours ? `${row.holidayHours}시간` : '대상 아님'}</td>
+              <td class="num">{formatWon(row.weekly)}</td>
+              <td class="num">{formatWon(row.monthly)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>
+          실제로 일한 시간이 아니라 <strong>계약서에 정한 소정근로시간</strong>이 기준입니다. 대타로 더 일한
+          시간은 주휴수당이 아니라 별도 임금으로 정산합니다.
+        </li>
+        <li>상시 5명 미만 사업장에도 주휴수당 규정이 적용됩니다. 연차·가산수당과 달리 5인 미만 예외가 없습니다.</li>
+        <li>
+          지각·조퇴는 원칙적으로 결근이 아니라 개근으로 봅니다. 다만 지각·조퇴한 시간만큼 임금이 빠질 수
+          있습니다.
+        </li>
+        <li>쉬기로 정한 공휴일은 소정근로일이 아니므로 결근으로 보지 않습니다.</li>
+        <li>
+          주휴수당은 최대 8시간분까지만 계산합니다. 주 40시간을 넘는 근무는 연장근로이므로 연장·야간·휴일
+          수당에서 따로 계산해야 합니다.
+        </li>
+        <li>
+          월급제 근로자의 월급에는 주휴수당이 이미 포함되어 있습니다(월 소정근로 209시간 = 48시간 × 4.345주). 시급제·아르바이트
+          급여명세서에 주휴수당을 별도 항목으로 적어 두면 계산을 맞춰 보기 쉽습니다.
+        </li>
+        <li>마지막 주에 퇴사하는 경우처럼 근로관계가 주 중간에 끝나면 주휴수당 발생 여부가 달라질 수 있어 고용노동부 상담(1350)으로 확인하는 편이 안전합니다.</li>
+        <li>회사 급여 프로그램과 끝수 처리가 달라 몇 원 차이 날 수 있습니다. 이 계산기는 참고용입니다.</li>
+      </ul>
+
+      <h2>입력한 금액은 서버로 가지 않습니다</h2>
+      <p>
+        모든 계산이 브라우저에서 실행됩니다. 시급·근로시간 같은 정보를 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initWeeklyHoliday } from '../../scripts/weekly-holiday-calc';
+  initWeeklyHoliday();
+</script>
+
+<style>
+  .wh-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .wh-grid :global(input[type='text']),
+  .wh-grid :global(input[type='number']),
+  .wh-grid :global(select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .wh-attend {
+    align-self: end;
+  }
+  .wh-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .wh-main dd {
+    color: var(--accent, inherit);
+  }
+  .wh-note {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .wh-grid {
+      grid-template-columns: 1fr;
+    }
+    .wh-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

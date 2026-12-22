@@ -81,6 +81,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'annual-leave': 'island',
   'severance-calc': 'hand-coins',
   'net-pay': 'wallet',
+  'weekly-holiday-calc': 'coins',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

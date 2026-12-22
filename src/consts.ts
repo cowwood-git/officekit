@@ -28,6 +28,7 @@ export const CALC_TOOLS: ReadonlySet<string> = new Set([
   'annual-leave',
   'severance-calc',
   'net-pay',
+  'weekly-holiday-calc',
   'unit-convert',
   'quote-generator',
 ]);
