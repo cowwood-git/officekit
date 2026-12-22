@@ -47,6 +47,7 @@ describe('tool-capabilities', () => {
       'net-pay',
       'weekly-holiday-calc',
       'minimum-wage-calc',
+      'prorated-pay',
       'unit-convert',
     ]);
     const noInput = tools

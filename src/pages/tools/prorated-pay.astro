@@ -1,0 +1,286 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+import { formatNumber, formatWon } from '@/lib/percent-vat';
+import { calculateProratedPay } from '@/lib/prorated-pay';
+
+const tool = getTool('prorated-pay');
+if (!tool) throw new Error('prorated-pay 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/prorated-pay/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '급여 일할계산기', path },
+  ]),
+];
+
+const exampleSalary = 3_000_000;
+const example = calculateProratedPay({
+  monthlySalary: exampleSalary,
+  year: 2026,
+  month: 12,
+  startDate: '2026-12-15',
+  endDate: '2026-12-31',
+  workweek: 5,
+});
+const exampleMethods = example?.methods ?? [];
+---
+
+<BaseLayout
+  title="급여 일할계산기 — 중도 입사·퇴사 월급 계산"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">급여 일할계산</h2>
+
+      <div class="pp-grid">
+        <div class="field">
+          <label for="pp-salary">월급(세전)</label>
+          <input
+            id="pp-salary"
+            type="text"
+            inputmode="numeric"
+            placeholder="3,000,000"
+            autocomplete="off"
+          />
+          <p class="hint">기본급 등 고정 월급 (수당·공제 전)</p>
+        </div>
+        <div class="field">
+          <label for="pp-month">기준월</label>
+          <input id="pp-month" type="month" />
+          <p class="hint">입사하거나 퇴사한 달</p>
+        </div>
+        <div class="field">
+          <label for="pp-start">입사일(기간 시작일)</label>
+          <input id="pp-start" type="date" />
+          <p class="hint">월 중간 입사면 그 날짜</p>
+        </div>
+        <div class="field">
+          <label for="pp-end">마지막 근무일</label>
+          <input id="pp-end" type="date" />
+          <p class="hint">퇴사한 달이면 마지막으로 일한 날</p>
+        </div>
+        <div class="field pp-wide">
+          <label for="pp-workweek">근무 형태</label>
+          <select id="pp-workweek">
+            <option value="5" selected>주 5일 근무 (토요일 무급휴무·일요일 주휴)</option>
+            <option value="6">주 6일 근무 (일요일 주휴)</option>
+          </select>
+          <p class="hint">유급일 기준 계산에만 쓰입니다</p>
+        </div>
+      </div>
+
+      <dl class="stat-grid pp-stats">
+        <div class="stat pp-main">
+          <dt>일할 급여 (역일 기준)</dt>
+          <dd id="pp-amount">-</dd>
+        </div>
+        <div class="stat">
+          <dt>재직 역일수</dt>
+          <dd id="pp-days">-</dd>
+        </div>
+        <div class="stat">
+          <dt>재직 유급일수</dt>
+          <dd id="pp-paid-days">-</dd>
+        </div>
+        <div class="stat">
+          <dt>방식별 최대 차이</dt>
+          <dd id="pp-diff">-</dd>
+        </div>
+      </dl>
+
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <caption class="visually-hidden">방식별 일할 급여 비교</caption>
+          <thead>
+            <tr>
+              <th scope="col">계산 방식</th>
+              <th scope="col">계산식</th>
+              <th scope="col" class="num">세전 금액</th>
+            </tr>
+          </thead>
+          <tbody id="pp-methods"></tbody>
+        </table>
+      </div>
+
+      <p id="pp-note" class="pp-note"></p>
+
+      <div class="tool-actions">
+        <button id="pp-copy" class="btn btn-secondary" type="button">결과 복사</button>
+        <button id="pp-reset" class="btn btn-secondary" type="button">처음부터</button>
+        <span id="pp-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <p id="pp-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <div class="prose">
+      <h2>계산 기준 (고용노동부 일할계산 안내)</h2>
+      <ul>
+        <li>
+          근로기준법에는 월 중간 입사·퇴사 월급을 몇 일로 나누라는 <strong>법정 공식이 따로 없습니다</strong>.
+          회사 <strong>취업규칙·근로계약</strong>에 정한 방식이 있으면 그것을 먼저 따릅니다(근로기준법 제17조
+          제2항, 제93조).
+        </li>
+        <li>
+          <strong>역일 기준</strong>: 월급 ÷ 해당 월 역일수(28~31일) × 재직 역일수(양 끝 포함). 고용노동부는
+          별도 규정이 없을 때 이 방식을 일반적으로 안내합니다.
+        </li>
+        <li>
+          <strong>유급일 기준</strong>: 월급 ÷ 기준월 유급일수 × 재직 기간 유급일수. 소정근로일과 주휴일 등
+          유급으로 처리되는 날을 포함합니다. 이 계산기는 주 5일제면 토요일을 무급휴무로 보고 유급일에서 뺍니다.
+        </li>
+        <li>
+          <strong>30일 기준</strong>: 월급 ÷ 30일 × 재직 역일수. 실무에서 쓰는 방식이지만 법정 공식은 아니므로
+          회사 규정을 확인해야 합니다.
+        </li>
+        <li>
+          금액은 원 미만을 버립니다. 어느 방식이든 실제 근로시간 기준 시급으로 환산했을 때
+          <a href="/tools/minimum-wage-calc/">최저임금</a> 이상이어야 합니다.
+        </li>
+      </ul>
+
+      <h2>계산 예시 — 2026년 12월 15일 입사, 월급 300만원, 주 5일 근무</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">계산 방식</th>
+            <th scope="col">계산식</th>
+            <th scope="col" class="num">세전 금액</th>
+          </tr>
+        </thead>
+        <tbody>
+          {exampleMethods.map((method) => (
+            <tr>
+              <td>{method.label}</td>
+              <td>
+                {formatWon(exampleSalary)} ÷ {formatNumber(method.denominator)}일 ×{' '}
+                {formatNumber(method.numerator)}일
+              </td>
+              <td class="num">{formatWon(method.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        12월은 31일이고 15일부터 31일까지는 17일입니다. 12월 토요일은 5·12·19·26일로 네 번이라 유급일은
+        27일이고, 재직 기간의 토요일 두 번(19·26일)을 빼면 유급일은 15일입니다. 같은 조건에서도 방식에 따라
+        금액이 {formatWon(example?.maxDiff ?? 0)}까지 차이 나므로, 급여명세서의 계산식이 어느 분모를 쓰는지
+        먼저 확인하는 것이 좋습니다.
+      </p>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>재직 기간은 <strong>입사일부터 마지막 근무일까지 양 끝을 포함</strong>해서 셉니다.</li>
+        <li>역일 기준은 달력 일수로 나누므로 같은 기간이라도 2월(28일)에는 하루치가 커지고 31일인 달에는 작아집니다.</li>
+        <li>
+          관공서 공휴일(대체공휴일 포함)은 상시 5인 이상 사업장에서 유급으로 처리되므로 유급일 기준에 더할 수
+          있습니다. 이 계산기는 토요일만 무급휴무로 보는 단순 모델이라 <strong>공휴일·무급휴가·결근</strong>은
+          반영하지 않았습니다.
+        </li>
+        <li>상여금·수당·식대는 지급 조건이 회사마다 다릅니다. 기본급 일할계산과 별도로 계산 규정을 확인하세요.</li>
+        <li>세금·4대보험을 뗀 실수령액은 <a href="/tools/net-pay/">월급 실수령액 계산기</a>에서 이어서 확인할 수 있습니다.</li>
+        <li>퇴직금·연차 정산은 <a href="/tools/severance-calc/">퇴직금 계산기</a>, <a href="/tools/annual-leave/">연차휴가 계산기</a>를 함께 쓰세요.</li>
+        <li>회사 규정과 명세서 금액이 다르면 급여 담당자에게 분모와 기간을 확인하고, 필요하면 노무사·고용노동부 상담(1350)에 문의하세요. 이 계산기는 참고용입니다.</li>
+      </ul>
+
+      <h2>입력한 금액은 서버로 가지 않습니다</h2>
+      <p>
+        모든 계산이 브라우저에서 실행됩니다. 월급·입사일 같은 정보를 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initProratedPay } from '../../scripts/prorated-pay';
+  initProratedPay();
+</script>
+
+<style>
+  .pp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .pp-grid :global(input[type='text']),
+  .pp-grid :global(input[type='month']),
+  .pp-grid :global(input[type='date']),
+  .pp-grid :global(select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .pp-wide {
+    grid-column: 1 / -1;
+  }
+  .pp-wide :global(select) {
+    max-width: 26rem;
+  }
+  .pp-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .pp-main dd {
+    color: var(--accent, inherit);
+  }
+  .pp-table-wrap {
+    margin-top: 0.9rem;
+    overflow-x: auto;
+  }
+  .pp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pp-table th,
+  .pp-table :global(td) {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .pp-table thead th {
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .pp-table tbody :global(th) {
+    color: inherit;
+    font-weight: 700;
+  }
+  .pp-table :global(.num) {
+    text-align: right;
+  }
+  .pp-table :global(tr[data-method='calendar']) {
+    background: color-mix(in srgb, var(--accent, #2563eb) 6%, transparent);
+  }
+  .pp-table :global(tr[data-method='calendar'] td:last-child) {
+    font-weight: 700;
+  }
+  .pp-note {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .pp-grid {
+      grid-template-columns: 1fr;
+    }
+    .pp-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

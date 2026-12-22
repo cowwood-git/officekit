@@ -510,6 +510,7 @@ export const TOOL_HUBS: ToolHub[] = [
       '월급 실수령액 계산하기',
       '알바 주휴수당 계산하기',
       '최저임금 월급과 충족 여부 확인하기',
+      '중도 입사·퇴사 월급 일할계산하기',
       '부가세 포함·별도 금액 계산하기',
       'cm·inch·평 단위 바꾸기',
       'VCF 연락처·ICS 일정 파일 열기',
@@ -559,6 +560,11 @@ export const TOOL_HUBS: ToolHub[] = [
           need: '최저임금 월급 확인',
           tool: '최저임금 월급 계산기',
           href: '/tools/minimum-wage-calc/',
+        },
+        {
+          need: '중도 입·퇴사 급여 일할계산',
+          tool: '급여 일할계산기',
+          href: '/tools/prorated-pay/',
         },
         {
           need: '부가세 포함·별도 금액',

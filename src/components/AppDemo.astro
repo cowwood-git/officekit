@@ -762,6 +762,24 @@ const { type } = Astro.props;
 }
 
 {
+  type === 'prorated' && (
+    <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
+      <rect x="76" y="14" width="120" height="84" rx="4" class="demo-paper" />
+      <text x="86" y="34" class="demo-static-label">12월 15일 입사</text>
+      <text x="186" y="34" class="demo-ink" font-size="9" text-anchor="end">17 / 31일</text>
+      <path d="M86 44 H186" class="demo-line" stroke-width="1" />
+      <g class="pr-row">
+        <text x="86" y="61" class="demo-static-label">3,000,000 ÷ 31</text>
+        <text x="186" y="61" class="demo-ink" font-size="9" text-anchor="end">× 17</text>
+      </g>
+      <text x="186" y="86" class="pr-total demo-accent-text" font-size="11" font-weight="700" text-anchor="end">
+        1,645,161원
+      </text>
+    </svg>
+  )
+}
+
+{
   type === 'percent' && (
     <svg class="app-demo-svg demo-cycle" viewBox="0 0 272 112" role="presentation">
       <rect x="76" y="16" width="120" height="80" rx="4" class="demo-paper" />

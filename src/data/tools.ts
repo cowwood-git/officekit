@@ -3107,6 +3107,76 @@ export const tools: Tool[] = [
     related: ['weekly-holiday-calc', 'net-pay', 'annual-leave'],
   },
   {
+    slug: 'prorated-pay',
+    category: 'utility',
+    icon: '🗓️',
+    title: {
+      ko: '급여 일할계산기',
+      en: 'Prorated Salary Calculator',
+      ja: '給与日割り計算',
+    },
+    summary: {
+      ko: '중도 입사·퇴사한 달의 세전 월급을 역일·유급일·30일 기준으로 계산합니다.',
+      en: 'Calculate prorated monthly pay for a partial month under Korean payroll practices.',
+      ja: '月中入社・退社した月の給与を暦日・有給日・30日基準で計算します。',
+    },
+    description: {
+      ko: '월급과 기준월, 입사일·마지막 근무일을 넣으면 역일 기준·유급일 기준·30일 기준 일할 급여를 나란히 계산합니다. 고용노동부 일할계산 안내와 회사 규정 확인용이며 입력은 서버로 전송되지 않습니다.',
+      en: 'Compare prorated monthly salary by calendar days, paid days, and 30-day basis for mid-month join or resignation. Nothing is uploaded.',
+      ja: '月中入社・退社した月の給与を暦日・有給日・30日基準で並べて計算します。入力は送信されません。',
+    },
+    keywords: [
+      '급여 일할계산',
+      '일할계산기',
+      '중도입사 급여',
+      '중도퇴사 급여',
+      '월급 일할계산',
+      '30일 기준 일할',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '중도 입사·퇴사 월급은 어떤 방식으로 계산하나요?',
+        a: '근로기준법에 정한 공식은 없어 회사 취업규칙이나 근로계약에 정한 방식이 먼저입니다. 정한 바가 없으면 고용노동부는 월급을 그 달 역일수로 나누는 방식을 일반적으로 안내하고, 소정근로일과 유급일을 기준으로 계산하는 방식도 안내합니다.',
+      },
+      {
+        q: '역일 기준과 유급일 기준은 무엇이 다른가요?',
+        a: '역일 기준은 주말을 포함한 달력 날짜로 나누고, 유급일 기준은 무급휴무일(주 5일제 토요일)을 뺀 유급일로 분모와 분자를 맞춥니다. 주 5일제라면 두 방식이 비슷하지만 토요일이 몇 번 끼느냐에 따라 금액이 달라질 수 있습니다.',
+      },
+      {
+        q: '월급을 30일로 나누는 방식도 되나요?',
+        a: '실무에서 자주 쓰지만 근로기준법이 정한 공식은 아닙니다. 회사 규정에 30일 기준이 적혀 있으면 그 방식을 따르되, 결과가 실제 근로시간 기준 시급으로 환산해 최저임금에 미달하지 않아야 합니다.',
+      },
+      {
+        q: '입사일과 퇴사일도 일수에 넣나요?',
+        a: '재직 기간은 입사일부터 마지막 근무일까지 양 끝을 포함해 셉니다. 12월 15일 입사해 31일까지 일하면 17일입니다. 퇴사일은 마지막으로 근무한 날을 넣으세요.',
+      },
+      {
+        q: '계산 결과가 최저임금보다 적어 보여요.',
+        a: '일할계산한 금액도 실제 근로시간과 비교해 시급이 최저임금 이상이어야 합니다. 이 계산기는 기본급 일할계산만 보여 주므로 최저임금 월급 계산기로 기준을 확인하고, 문제가 있으면 고용노동부 상담(1350)이나 노무사에게 문의하세요.',
+      },
+    ],
+    sources: [
+      {
+        label: '근로기준법 제17조(근로조건의 명시) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C17%EC%A1%B0',
+      },
+      {
+        label: '근로기준법 제93조(취업규칙의 작성·신고) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C93%EC%A1%B0',
+      },
+      {
+        label: '고용노동부 1350 상담 — 중도 입·퇴사 급여 일할계산 안내',
+        href: 'https://1350.moel.go.kr/rtmview.do?id=1000323009',
+      },
+      {
+        label: '고용노동부 빠른인터넷상담 — 월급제 근로자 일할계산',
+        href: 'https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202408210326456840345',
+      },
+    ],
+    related: ['net-pay', 'minimum-wage-calc', 'severance-calc'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

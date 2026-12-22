@@ -83,6 +83,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'net-pay': 'wallet',
   'weekly-holiday-calc': 'coins',
   'minimum-wage-calc': 'scales',
+  'prorated-pay': 'receipt',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

@@ -195,6 +195,7 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
   'net-pay': cap('utility', ['create'], [], []),
   'weekly-holiday-calc': cap('utility', ['create'], [], []),
   'minimum-wage-calc': cap('utility', ['create'], [], []),
+  'prorated-pay': cap('utility', ['create'], [], []),
   calculator: cap('utility', ['create'], [], []),
   'percent-calc': cap('utility', ['create'], [], []),
   'unit-convert': cap('utility', ['convert'], [], []),

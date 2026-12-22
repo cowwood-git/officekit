@@ -54,7 +54,7 @@ export const GUIDES: readonly Guide[] = [
     published: '2026-11-29',
     updated: '2026-12-22',
     legal: true,
-    tools: ['annual-leave', 'date-calc', 'calculator'],
+    tools: ['prorated-pay', 'annual-leave', 'date-calc', 'calculator'],
     forms: ['employment-contract', 'payslip', 'wage-ledger'],
     sources: [
       { label: '근로기준법 제17조(근로조건의 명시)', href: LAW('근로기준법', '제17조') },

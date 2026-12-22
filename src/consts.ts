@@ -30,6 +30,7 @@ export const CALC_TOOLS: ReadonlySet<string> = new Set([
   'net-pay',
   'weekly-holiday-calc',
   'minimum-wage-calc',
+  'prorated-pay',
   'unit-convert',
   'quote-generator',
 ]);
