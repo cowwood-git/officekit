@@ -3177,6 +3177,76 @@ export const tools: Tool[] = [
     related: ['net-pay', 'minimum-wage-calc', 'severance-calc'],
   },
   {
+    slug: 'overtime-pay',
+    category: 'utility',
+    icon: '⏱️',
+    title: {
+      ko: '연장·야간·휴일수당 계산기',
+      en: 'Overtime & Holiday Pay Calculator',
+      ja: '残業・夜間・休日手当計算',
+    },
+    summary: {
+      ko: '연장·야간·휴일근로 시간으로 1.5배·2배 가산수당과 총액을 계산합니다.',
+      en: 'Calculate Korean overtime, night, and holiday premiums from hours and hourly wage.',
+      ja: '残業・夜間・休日労働時間から1.5倍・2倍の割増手当と合計を計算します。',
+    },
+    description: {
+      ko: '근로기준법 제56조대로 연장 1.5배, 야간 0.5배 가산, 휴일 8시간 초과 2배와 중복 가산을 계산합니다. 월급을 209시간으로 시급 환산하고 상시 5명 미만·주 12시간 한도를 안내하며 입력은 서버로 전송되지 않습니다.',
+      en: 'Calculate Korean overtime, night, and holiday premiums under Article 56, including overlapping night premiums and the 5-employee threshold. Nothing is uploaded.',
+      ja: '韓国勤労基準法第56条に基づき、残業1.5倍・夜間加算・休日8時間超過2倍と重複加算を計算します。入力は送信されません。',
+    },
+    keywords: [
+      '연장수당 계산기',
+      '야간수당 계산',
+      '휴일수당 계산',
+      '가산수당 계산',
+      '연장근로 1.5배',
+      '야간근로 0.5배',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '연장·야간·휴일수당은 각각 몇 배인가요?',
+        a: '근로기준법 제56조에 따라 연장근로는 1.5배, 야간근로(22시~다음 날 6시)는 0.5배 가산, 휴일근로는 8시간 이내 1.5배·8시간 초과 2배입니다. 연장 야간은 2배, 휴일 야간은 휴일 배율에 0.5배를 더합니다.',
+      },
+      {
+        q: '5인 미만 사업장도 가산수당을 줘야 하나요?',
+        a: '아니요. 근로기준법 제56조는 상시 5명 이상 사업장에 적용됩니다. 5명 미만은 연장·야간·휴일근로를 해도 가산 없이 실근로 시간분(100%)만 지급하면 됩니다. 최저임금과 주휴수당은 별도로 지켜야 합니다.',
+      },
+      {
+        q: '야간근로 시간은 어떻게 세나요?',
+        a: '오후 10시부터 다음 날 오전 6시 사이에 실제로 일한 시간을 휴게시간을 빼고 셉니다. 연장근로나 휴일근로와 겹치면 각 가산이 중복됩니다.',
+      },
+      {
+        q: '연장근로는 주 몇 시간까지 가능한가요?',
+        a: '원칙적으로 당사자 합의로 1주 12시간까지입니다. 1주 총 근로시간 중 40시간을 초과하는 시간이 기준이고(고용노동부 2024년 행정해석 변경), 상시 30명 미만 사업장은 근로자대표 서면합의로 8시간을 더할 수 있습니다.',
+      },
+      {
+        q: '월급제는 시급을 어떻게 구하나요?',
+        a: '주 40시간 근무 기준 월 소정근로 209시간으로 월급을 나눠 통상시급을 구합니다. 단시간 근로자는 실제 월 소정근로시간으로 나눠야 하고, 상여·수당이 통상임금에 포함되는지는 회사 규정을 확인하세요.',
+      },
+    ],
+    sources: [
+      {
+        label: '근로기준법 제56조(연장·야간 및 휴일 근로) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C56%EC%A1%B0',
+      },
+      {
+        label: '근로기준법 제53조(연장 근로의 제한) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95/%EC%A0%9C53%EC%A1%B0',
+      },
+      {
+        label: '고용노동부 1350 상담 — 연장·야간·휴일 가산수당과 5인 이상 적용',
+        href: 'https://1350.moel.go.kr/rtmview.do?id=1000305969',
+      },
+      {
+        label: '고용노동부 보도자료(2024-01-22) — 연장근로 한도 위반 기준 행정해석 변경',
+        href: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=16103',
+      },
+    ],
+    related: ['weekly-holiday-calc', 'minimum-wage-calc', 'net-pay'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

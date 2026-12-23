@@ -84,6 +84,7 @@ export const TOOL_ICONS: Record<string, string> = {
   'weekly-holiday-calc': 'coins',
   'minimum-wage-calc': 'scales',
   'prorated-pay': 'receipt',
+  'overtime-pay': 'clock-countdown',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

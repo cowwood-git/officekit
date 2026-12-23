@@ -511,6 +511,7 @@ export const TOOL_HUBS: ToolHub[] = [
       '알바 주휴수당 계산하기',
       '최저임금 월급과 충족 여부 확인하기',
       '중도 입사·퇴사 월급 일할계산하기',
+      '연장·야간·휴일 가산수당 계산하기',
       '부가세 포함·별도 금액 계산하기',
       'cm·inch·평 단위 바꾸기',
       'VCF 연락처·ICS 일정 파일 열기',
@@ -565,6 +566,11 @@ export const TOOL_HUBS: ToolHub[] = [
           need: '중도 입·퇴사 급여 일할계산',
           tool: '급여 일할계산기',
           href: '/tools/prorated-pay/',
+        },
+        {
+          need: '연장·야간·휴일수당 확인',
+          tool: '연장·야간·휴일수당 계산기',
+          href: '/tools/overtime-pay/',
         },
         {
           need: '부가세 포함·별도 금액',
