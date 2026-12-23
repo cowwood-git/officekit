@@ -88,6 +88,8 @@ export const APP_FLOWS: Record<string, string> = {
   'minimum-wage-calc': '연도·주 근로시간 → 최저 월급·충족 확인',
   'prorated-pay': '월급·재직기간 → 일할 급여',
   'overtime-pay': '가산 시간 → 연장·야간·휴일수당',
+  'csv-encoding': 'EUC-KR ↔ UTF-8 인코딩 바꾸기',
+  'xlsx-sheets': '엑셀 시트 ↔ CSV·XLSX 파일',
   'percent-calc': '금액 → %·부가세',
   'unit-convert': '단위 ↔ 단위',
   'qr-generate': '주소·글 → QR',

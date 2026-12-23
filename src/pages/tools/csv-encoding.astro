@@ -1,0 +1,200 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+
+const tool = getTool('csv-encoding');
+if (!tool) throw new Error('csv-encoding 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/csv-encoding/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: 'CSV 인코딩 변환', path },
+  ]),
+];
+---
+
+<BaseLayout
+  title="CSV 인코딩 변환 — UTF-8 ↔ EUC-KR(CP949) 한글 깨짐 해결"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">CSV 인코딩 변환</h2>
+
+      <label class="dropzone" id="ce-drop" for="ce-input">
+        <span class="dropzone-icon" aria-hidden="true">🔤</span>
+        <strong>인코딩을 바꿀 CSV·텍스트 파일을 끌어다 놓으세요</strong>
+        <small>CSV · TSV · TXT · 50MB · 브라우저에서만 변환</small>
+        <input id="ce-input" class="visually-hidden" type="file" accept=".csv,.tsv,.txt" />
+      </label>
+
+      <p id="ce-status" class="status" role="status" aria-live="polite"></p>
+      <p id="ce-error" class="error" role="alert" hidden></p>
+
+      <div id="ce-panel" hidden>
+        <p id="ce-file-info" class="file-info-line"></p>
+
+        <div class="kit-grid">
+          <div class="field">
+            <label for="ce-source">원본 인코딩</label>
+            <select id="ce-source">
+              <option value="auto" selected>자동 (UTF-8 우선, 아니면 CP949)</option>
+              <option value="utf-8">UTF-8로 강제</option>
+              <option value="euc-kr">EUC-KR(CP949)로 강제</option>
+            </select>
+            <span class="hint">글자가 깨져 보이면 직접 골라 보세요</span>
+          </div>
+          <div class="field">
+            <label for="ce-target">바꿀 인코딩</label>
+            <select id="ce-target">
+              <option value="utf-8-bom" selected>UTF-8 (BOM 포함 · 한글 엑셀 호환)</option>
+              <option value="euc-kr">EUC-KR (CP949 · 옛 엑셀·정부 사이트)</option>
+              <option value="utf-8">UTF-8 (BOM 없음 · 웹·프로그램)</option>
+            </select>
+            <span class="hint">엑셀에서 열 파일이면 BOM 포함이 안전합니다</span>
+          </div>
+        </div>
+
+        <dl class="stat-grid ce-stats">
+          <div class="stat">
+            <dt>감지된 원본 인코딩</dt>
+            <dd id="ce-detected">-</dd>
+          </div>
+          <div class="stat">
+            <dt>원본 크기</dt>
+            <dd id="ce-original-size">-</dd>
+          </div>
+          <div class="stat ce-main">
+            <dt>바꾼 크기</dt>
+            <dd id="ce-output-size">-</dd>
+          </div>
+          <div class="stat">
+            <dt>줄 수</dt>
+            <dd id="ce-lines">-</dd>
+          </div>
+        </dl>
+
+        <h3 class="ce-preview-title">변환 결과 미리보기</h3>
+        <pre id="ce-preview" class="ce-preview" tabindex="0" aria-label="변환 결과 앞부분 미리보기"></pre>
+        <p class="hint">앞 8줄만 보여 줍니다. 내려받는 파일에는 전체 내용이 들어갑니다.</p>
+
+        <p id="ce-note" class="ce-note"></p>
+
+        <div class="tool-actions">
+          <a id="ce-download" class="btn" href="#" hidden>변환 파일 내려받기</a>
+          <button id="ce-clear" class="btn btn-secondary" type="button">다른 파일</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>왜 엑셀에서 CSV 한글이 깨지나요</h2>
+      <p>
+        CSV 파일 자체에는 “이 파일은 어떤 문자 인코딩인지” 적어 두는 자리가 없습니다. 그래서 Windows용 한글
+        엑셀은 UTF-8로 저장된 CSV를 열 때 BOM(파일 맨 앞의 보이지 않는 표식)이 없으면 시스템 기본 인코딩인
+        <strong>CP949(EUC-KR)</strong>로 읽어 한글이 깨집니다. 반대로 정부·은행·옛 사내 시스템에서 받은 CSV는
+        CP949인 경우가 많아 UTF-8로 읽으면 글자가 깨집니다.
+      </p>
+      <p>
+        이 도구는 파일의 바이트를 읽어 어떤 인코딩인지 먼저 살펴보고, CSV의 쉼표·따옴표·줄바꿈 구조는 그대로 둔 채
+        문자 인코딩만 바꿔 새 파일로 내려받습니다. 원본 파일은 바뀌지 않습니다.
+      </p>
+
+      <h2>어떤 출력 인코딩을 고를까요</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">파일을 여는 곳</th>
+            <th scope="col">고를 인코딩</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Windows 한글 엑셀</td><td>UTF-8 (BOM 포함)</td></tr>
+          <tr><td>옛 엑셀·정부24·은행·ERP 업로드</td><td>EUC-KR (CP949)</td></tr>
+          <tr><td>웹 서비스·프로그램·데이터베이스</td><td>UTF-8 (BOM 없음)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>
+          <strong>자동 판별</strong>은 UTF-8 BOM이 있으면 UTF-8, 없으면 UTF-8로 엄격하게 읽어 보고 실패하면
+          EUC-KR(CP949)로 봅니다. 오래된 파일이 깨지면 원본 인코딩을 직접 바꿔 보세요.
+        </li>
+        <li>
+          EUC-KR(CP949)로 바꿀 때 이모지·일부 특수문자·한자 확장 글자는 표현할 수 없습니다. 조용히 지우지 않고
+          목록을 보여 주니, 그런 글자가 있으면 UTF-8로 저장하세요.
+        </li>
+        <li>
+          원본에 이미 깨진 바이트가 있으면 대체 문자(�)로 표시하고 개수를 알려 줍니다. 인코딩을 바꿔도 이미
+          깨진 글자는 되살아나지 않습니다.
+        </li>
+        <li>파일은 브라우저 메모리에서만 처리되고 서버로 전송되지 않습니다.</li>
+        <li>
+          표 내용을 바꾸거나 XLSX로 바꾸려면 <a href="/tools/csv-xlsx/">CSV ↔ XLSX 변환</a>, 정리·합치기는
+          <a href="/tools/merge-tables/">여러 표 합치기</a>를 쓰세요.
+        </li>
+      </ul>
+
+      <h2>입력한 파일은 서버로 가지 않습니다</h2>
+      <p>
+        모든 변환이 브라우저에서 실행됩니다. 파일을 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initCsvEncoding } from '../../scripts/csv-encoding';
+  initCsvEncoding();
+</script>
+
+<style>
+  .ce-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .ce-main dd {
+    color: var(--accent, inherit);
+  }
+  .ce-preview-title {
+    margin: 1rem 0 0.4rem;
+    font-size: 0.9rem;
+  }
+  .ce-preview {
+    margin: 0;
+    max-height: 16rem;
+    overflow: auto;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre;
+    tab-size: 4;
+  }
+  .ce-note {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .ce-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

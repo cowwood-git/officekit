@@ -179,6 +179,8 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
   'csv-pivot': cap('sheet', ['extract', 'organize'], ['csv', 'xlsx'], ['csv']),
   'csv-join': cap('sheet', ['organize'], ['csv', 'xlsx'], ['csv']),
   'csv-xlsx': cap('sheet', ['convert'], ['csv', 'xlsx', 'xls'], ['csv', 'xlsx']),
+  'csv-encoding': cap('sheet', ['convert'], ['csv', 'tsv', 'txt'], ['csv', 'tsv', 'txt']),
+  'xlsx-sheets': cap('sheet', ['organize', 'convert'], ['xlsx', 'xls', 'ods'], ['csv', 'xlsx']),
   'csv-chart': cap('sheet', ['create', 'extract'], ['csv', 'xlsx'], ['png', 'svg']),
 
   // TEXT

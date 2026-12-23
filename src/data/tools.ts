@@ -1824,6 +1824,72 @@ export const tools: Tool[] = [
     related: ['csv-clean', 'sheet-viewer', 'csv-json'],
   },
   {
+    slug: 'csv-encoding',
+    category: 'document',
+    icon: '🔤',
+    title: {
+      ko: 'CSV 인코딩 변환',
+      en: 'CSV Encoding Converter',
+      ja: 'CSVエンコーディング変換',
+    },
+    summary: {
+      ko: 'CSV·텍스트 파일의 UTF-8 ↔ EUC-KR(CP949) 인코딩을 바꿉니다.',
+      en: 'Convert CSV and text files between UTF-8 and Korean EUC-KR (CP949).',
+      ja: 'CSV・テキストファイルのUTF-8とEUC-KR(CP949)を相互変換します。',
+    },
+    description: {
+      ko: 'CSV·텍스트 파일의 인코딩을 자동으로 감지해 UTF-8(BOM 포함)이나 EUC-KR(CP949)로 바꿉니다. 엑셀에서 한글이 깨질 때 원인을 고치고, 원본 구조는 그대로 두며 파일은 서버로 전송되지 않습니다.',
+      en: 'Detect and convert the encoding of CSV and text files between UTF-8 (with optional BOM) and EUC-KR (CP949) to fix Korean text in Excel. Nothing is uploaded.',
+      ja: 'CSV・テキストの文字コードを自動判定し、UTF-8(BOM付き)やEUC-KR(CP949)に変換してExcelの文字化けを直します。入力は送信されません。',
+    },
+    keywords: [
+      'CSV 인코딩 변환',
+      '엑셀 한글 깨짐',
+      'EUC-KR UTF-8',
+      'CP949 변환',
+      'CSV UTF-8 BOM',
+      '한글 CSV 깨짐',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '엑셀에서 CSV 한글이 깨지는 이유는 무엇인가요?',
+        a: 'CSV에는 인코딩을 적어 두는 표준 표식이 없습니다. Windows용 한글 엑셀은 BOM이 없는 UTF-8 CSV를 시스템 기본 인코딩인 CP949(EUC-KR)로 읽어 글자가 깨집니다. UTF-8(BOM 포함)으로 바꿔 열면 해결됩니다.',
+      },
+      {
+        q: '어떤 인코딩으로 바꿔야 하나요?',
+        a: 'Windows 한글 엑셀에서 열 파일이면 UTF-8(BOM 포함)이 가장 안전합니다. 옛 엑셀이나 정부·은행·ERP 업로드가 CP949만 받는다면 EUC-KR(CP949)을 고르세요. 웹·프로그램에서 읽을 파일은 BOM 없는 UTF-8이 좋습니다.',
+      },
+      {
+        q: '이모지나 특수문자를 넣었더니 오류가 납니다.',
+        a: 'EUC-KR(CP949)에는 이모지·일부 특수문자·확장 한자를 표현할 수 없습니다. 조용히 지우지 않고 표현할 수 없는 글자를 알려 주니, 해당 글자를 빼거나 UTF-8로 저장하세요.',
+      },
+      {
+        q: '원본 파일이 바뀌거나 서버로 전송되나요?',
+        a: '아니요. 원본은 그대로 두고 바뀐 인코딩의 새 파일만 내려받습니다. 변환은 브라우저 메모리에서만 실행되며 파일이 서버로 전송되지 않습니다.',
+      },
+      {
+        q: '쉼표나 따옴표 같은 CSV 구조도 바뀌나요?',
+        a: '아니요. 파일 전체의 문자 인코딩만 바꾸고 쉼표·따옴표·줄바꿈·열 순서는 그대로 유지합니다. 표 내용을 바꾸려면 CSV ↔ XLSX 변환이나 여러 표 합치기를 쓰세요.',
+      },
+    ],
+    sources: [
+      {
+        label: 'Unicode — UTF-8 and BOM FAQ',
+        href: 'https://www.unicode.org/faq/utf_bom.html',
+      },
+      {
+        label: 'WHATWG Encoding Standard',
+        href: 'https://encoding.spec.whatwg.org/',
+      },
+      {
+        label: 'SheetJS — Codepage support (CP949 포함)',
+        href: 'https://docs.sheetjs.com/docs/api/utilities/codepage/',
+      },
+    ],
+    related: ['csv-xlsx', 'xlsx-sheets', 'text-convert'],
+  },
+  {
     slug: 'csv-chart',
     category: 'document',
     icon: '📈',
@@ -5031,6 +5097,66 @@ export const tools: Tool[] = [
       { label: 'RFC 4180 — CSV 형식', href: 'https://www.rfc-editor.org/rfc/rfc4180' },
     ],
     related: ['csv-join', 'csv-clean', 'csv-stats'],
+  },
+  {
+    slug: 'xlsx-sheets',
+    category: 'document',
+    icon: '📑',
+    title: {
+      ko: '엑셀 시트 분리·병합',
+      en: 'Excel Sheet Splitter & Merger',
+      ja: 'Excelシート分割・結合',
+    },
+    summary: {
+      ko: '엑셀 시트를 CSV·XLSX로 나누거나 여러 파일의 시트를 하나로 합칩니다.',
+      en: 'Split Excel sheets into CSV or XLSX files, or merge workbooks into one.',
+      ja: 'ExcelシートをCSV・XLSXに分割し、複数ファイルのシートを1つに結合します。',
+    },
+    description: {
+      ko: '엑셀 통합문서를 시트마다 CSV(UTF-8 BOM)나 XLSX 파일로 나누고, 여러 엑셀 파일의 시트를 그대로 모으거나 첫 시트 데이터를 세로로 이어 붙입니다. 중복 시트 이름을 정리하며 파일은 서버로 전송되지 않습니다.',
+      en: 'Split sheets from an Excel workbook into CSV or XLSX files, or merge multiple workbooks by copying sheets or appending first-sheet rows. Nothing is uploaded.',
+      ja: 'ExcelのシートをCSV・XLSXに分割し、複数ファイルのシートをそのまま結合するか先頭シートの行を連結します。入力は送信されません。',
+    },
+    keywords: [
+      '엑셀 시트 나누기',
+      '엑셀 시트 합치기',
+      '시트 분리',
+      'XLSX 병합',
+      '엑셀 파일 합치기',
+      '시트별 CSV',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '시트 여러 개를 한 번에 나눌 수 있나요?',
+        a: '네. 파일을 넣으면 시트 목록이 체크박스로 나오고, 고른 시트마다 CSV 또는 XLSX 파일이 하나씩 생깁니다. 파일이 두 개 이상이면 ZIP 하나로 묶어 내려받습니다.',
+      },
+      {
+        q: '시트 합치기의 두 방식은 어떻게 다른가요?',
+        a: '“시트 그대로 모으기”는 여러 파일의 모든 시트를 한 통합문서에 그대로 담습니다. “첫 시트 데이터를 이어 붙이기”는 파일마다 첫 번째 시트의 행을 세로로 이어 붙이고, 헤더 행을 한 번만 남기는 옵션을 고를 수 있습니다.',
+      },
+      {
+        q: '시트 이름이 겹치면 어떻게 되나요?',
+        a: '모으기 방식에서 이름이 같으면 두 번째부터 _2, _3을 붙입니다. 엑셀 규칙에 맞게 \\ / ? * [ ] : 문자는 공백으로 바꾸고 이름은 31자로 줄입니다.',
+      },
+      {
+        q: '서식·차트·매크로도 유지되나요?',
+        a: '셀 값·수식 결과·기본 구조는 옮겨지지만 매크로·차트·피벗 테이블·조건부 서식·글꼴 같은 서식 일부는 보존되지 않을 수 있습니다. 서식이 중요한 파일은 원본을 백업해 두세요.',
+      },
+      {
+        q: '암호가 걸린 엑셀도 열 수 있나요?',
+        a: '아니요. 암호로 보호된 통합문서는 읽지 못합니다. 먼저 Excel 등에서 암호를 푼 파일을 넣어 주세요.',
+      },
+    ],
+    sources: [
+      { label: 'SheetJS — API Reference', href: 'https://docs.sheetjs.com/docs/api/' },
+      {
+        label: 'Microsoft — Excel 시트 이름 규칙',
+        href: 'https://support.microsoft.com/en-us/office/rename-a-worksheet-3f1f7148-ee83-404d-8ef0-9ff99fbad1f9',
+      },
+      { label: 'RFC 4180 — CSV 형식', href: 'https://www.rfc-editor.org/rfc/rfc4180' },
+    ],
+    related: ['csv-xlsx', 'merge-tables', 'csv-encoding'],
   },
   {
     slug: 'barcode-generator',

@@ -85,6 +85,8 @@ export const TOOL_ICONS: Record<string, string> = {
   'minimum-wage-calc': 'scales',
   'prorated-pay': 'receipt',
   'overtime-pay': 'clock-countdown',
+  'csv-encoding': 'translate',
+  'xlsx-sheets': 'split-horizontal',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

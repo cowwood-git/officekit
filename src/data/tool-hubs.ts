@@ -353,6 +353,9 @@ export const TOOL_HUBS: ToolHub[] = [
       '표를 피벗으로 요약하기',
       'CSV 통계로 평균·빈도 보기',
       '여러 CSV·엑셀 파일을 한 표로 합치기',
+      'CSV 한글 깨짐 인코딩 바꾸기',
+      '엑셀 시트마다 CSV·XLSX로 나누기',
+      '여러 엑셀 파일의 시트 합치기',
     ],
     guide: {
       title: '표 작업, 이 도구부터',
@@ -364,6 +367,16 @@ export const TOOL_HUBS: ToolHub[] = [
         { need: '표를 JSON으로 넘기기', tool: 'CSV ↔ JSON', href: '/tools/csv-json/' },
         { need: '표로 차트 그리기', tool: 'CSV 차트', href: '/tools/csv-chart/' },
         { need: '표를 SQL로 만들기', tool: 'CSV → SQL', href: '/tools/csv-sql/' },
+        {
+          need: 'CSV 한글 깨짐 고치기',
+          tool: 'CSV 인코딩 변환',
+          href: '/tools/csv-encoding/',
+        },
+        {
+          need: '엑셀 시트 나누기·합치기',
+          tool: '엑셀 시트 분리·병합',
+          href: '/tools/xlsx-sheets/',
+        },
       ],
     },
     tips: {

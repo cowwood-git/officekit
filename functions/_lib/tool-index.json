@@ -139,6 +139,10 @@
     "title": "CSV ↔ XLSX 변환",
     "summary": "CSV를 엑셀로, 엑셀 시트를 CSV로 바꿉니다."
   },
+  "csv-encoding": {
+    "title": "CSV 인코딩 변환",
+    "summary": "CSV·텍스트 파일의 UTF-8 ↔ EUC-KR(CP949) 인코딩을 바꿉니다."
+  },
   "csv-chart": {
     "title": "CSV 차트 만들기",
     "summary": "표를 막대·선·파이 차트로 바꿉니다."
@@ -382,6 +386,10 @@
   "merge-tables": {
     "title": "여러 표 합치기",
     "summary": "여러 CSV·엑셀 파일을 열 이름 기준으로 한 표로 합칩니다."
+  },
+  "xlsx-sheets": {
+    "title": "엑셀 시트 분리·병합",
+    "summary": "엑셀 시트를 CSV·XLSX로 나누거나 여러 파일의 시트를 하나로 합칩니다."
   },
   "barcode-generator": {
     "title": "바코드 만들기",
