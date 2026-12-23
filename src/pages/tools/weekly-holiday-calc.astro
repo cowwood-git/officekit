@@ -218,6 +218,25 @@ const tableRows = [14, 15, 20, 25, 30, 40].map((hours) => {
   .wh-attend {
     align-self: end;
   }
+  .wh-attend .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .wh-attend :global(input[type='checkbox']) {
+    width: 1.05rem;
+    height: 1.05rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    flex: none;
+    accent-color: var(--accent, #2563eb);
+  }
   .wh-stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-top: 1rem;
