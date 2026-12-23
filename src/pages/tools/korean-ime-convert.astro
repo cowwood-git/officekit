@@ -1,0 +1,182 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+
+const tool = getTool('korean-ime-convert');
+if (!tool) throw new Error('korean-ime-convert 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/korean-ime-convert/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '한영 타자 변환기', path },
+  ]),
+];
+---
+
+<BaseLayout
+  title="한영 타자 변환기 — 영타 ↔ 한타 (dkssud → 안녕)"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">한영 타자 변환</h2>
+
+      <div class="ki-head">
+        <div class="field">
+          <label for="ki-direction">변환 방향</label>
+          <select id="ki-direction">
+            <option value="auto" selected>자동 (한글이 있으면 한타 → 영타)</option>
+            <option value="en-ko">영타 → 한타 (dkssud → 안녕)</option>
+            <option value="ko-en">한타 → 영타 (안녕 → dkssud)</option>
+          </select>
+        </div>
+        <p class="ki-summary">
+          한/영 전환을 놓쳐 친 글자를 두벌식 자판 규칙으로 되돌립니다.
+          <span id="ki-resolved" class="ki-resolved" aria-live="polite"></span>
+        </p>
+      </div>
+
+      <div class="ki-grid">
+        <div class="field">
+          <label for="ki-input">입력</label>
+          <textarea
+            id="ki-input"
+            rows="10"
+            placeholder="dkssudgktpdy"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="ki-output">결과</label>
+          <textarea id="ki-output" rows="10" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="tool-actions">
+        <button id="ki-copy" class="btn" type="button">결과 복사</button>
+        <button id="ki-swap" class="btn btn-secondary" type="button">결과를 입력으로</button>
+        <button id="ki-clear" class="btn btn-secondary" type="button">지우기</button>
+        <span id="ki-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>왜 dkssud가 안녕이 되나요</h2>
+      <p>
+        표준 두벌식 자판은 영문 키 하나에 한글 자모 하나가 짝지어져 있습니다. <code>d</code>는 ㅇ,
+        <code>k</code>는 ㅏ, <code>s</code>는 ㄴ이라 <code>dkssud</code>를 자모로 바꾸면 ㅇㅏㄴㄴㅕㅇ이 되고,
+        한국어 입력기와 같은 규칙으로 초성·중성·종성을 묶으면 <strong>안녕</strong>이 됩니다.
+      </p>
+      <table>
+        <thead>
+          <tr><th scope="col">키</th><th scope="col">자모</th><th scope="col">키</th><th scope="col">자모</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>q w e r t</td><td>ㅂ ㅈ ㄷ ㄱ ㅅ</td><td>y u i o p</td><td>ㅛ ㅕ ㅑ ㅐ ㅔ</td></tr>
+          <tr><td>a s d f g</td><td>ㅁ ㄴ ㅇ ㄹ ㅎ</td><td>h j k l</td><td>ㅗ ㅓ ㅏ ㅣ</td></tr>
+          <tr><td>z x c v</td><td>ㅋ ㅌ ㅊ ㅍ</td><td>b n m</td><td>ㅠ ㅜ ㅡ</td></tr>
+          <tr><td>Shift Q W E R T</td><td>ㅃ ㅉ ㄸ ㄲ ㅆ</td><td>Shift O P</td><td>ㅒ ㅖ</td></tr>
+        </tbody>
+      </table>
+
+      <h2>조립 규칙</h2>
+      <ul>
+        <li>받침이 뒤에 오는 모음을 만나면 다음 글자의 첫소리로 넘어갑니다. <code>rksk</code>는 ‘간ㅏ’가 아니라 <strong>가나</strong>입니다.</li>
+        <li>겹모음 7개(ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ)와 겹받침 11개(ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ)를 합칩니다. <code>rhk</code> → 과, <code>rkqt</code> → 값.</li>
+        <li>겹받침 뒤에 모음이 오면 뒤쪽 자음만 넘어갑니다. <code>rkqtl</code> → 갑시, <code>ekfrl</code> → 달기.</li>
+        <li>쌍자음은 Shift(대문자 Q·W·E·R·T)로 칩니다. 같은 자음을 두 번 쳐도 쌍자음이 되지 않아 <code>rr</code>은 ㄱㄱ입니다.</li>
+      </ul>
+
+      <h2>자주 쓰는 예시</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">잘못 친 글</th><th scope="col">바른 글</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dkssud</code></td><td>안녕</td></tr>
+          <tr><td><code>dkssudgktpdy</code></td><td>안녕하세요</td></tr>
+          <tr><td><code>tkfkdgo</code></td><td>사랑해</td></tr>
+          <tr><td><code>rkatkgkqslek</code></td><td>감사합니다</td></tr>
+          <tr><td><code>ㅗ디ㅣㅐ</code></td><td>hello</td></tr>
+          <tr><td><code>ㅛㅐㅕ셔ㅠㄷ</code></td><td>youtube</td></tr>
+        </tbody>
+      </table>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>표준 두벌식 자판 기준입니다. 세벌식 자판이나 옛한글은 변환하지 않고 그대로 둡니다.</li>
+        <li>Q·W·E·R·T·O·P가 아닌 대문자는 소문자와 같은 자모로 읽습니다. 휴대폰 자동 대문자로 첫 글자가 바뀌었다면 소문자로 고쳐 보세요.</li>
+        <li>완성된 음절로만 된 글은 왕복 변환해도 같지만, 낱자모를 따로 쓴 경우(<code>ㄱㅅ</code> → <code>rt</code> → ㄳ)는 원래대로 돌아오지 않을 수 있습니다.</li>
+        <li>기호·숫자·공백은 그대로 두고 자동 모드는 한글이 있으면 한타→영타, 없으면 영타→한타로 판단합니다.</li>
+        <li>입력한 글은 브라우저 안에서만 변환되고 서버로 전송되지 않습니다.</li>
+      </ul>
+
+      <h2>입력한 글은 서버로 가지 않습니다</h2>
+      <p>
+        모든 변환이 브라우저에서 실행됩니다. 메신저·메일에 붙여넣은 문장도 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initKoreanIme } from '../../scripts/korean-ime-convert';
+  initKoreanIme();
+</script>
+
+<style>
+  .ki-head {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) 1fr;
+    align-items: end;
+    gap: 0.8rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .ki-head :global(select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .ki-summary {
+    margin: 0 0 0.45rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .ki-resolved {
+    display: inline-block;
+    margin-left: 0.25rem;
+    color: var(--accent-strong, var(--accent));
+    font-weight: 700;
+  }
+  .ki-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .ki-grid :global(textarea) {
+    width: 100%;
+    min-width: 0;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  @media (max-width: 640px) {
+    .ki-head,
+    .ki-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

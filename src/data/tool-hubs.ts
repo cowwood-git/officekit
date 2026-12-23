@@ -434,6 +434,7 @@ export const TOOL_HUBS: ToolHub[] = [
       '복사한 문장의 공백·줄바꿈 정리하기',
       '두 문서 버전의 차이 비교하기',
       'JSON을 예쁘게 포맷하고 검증하기',
+      '한영 전환을 놓친 글 되돌리기',
     ],
     guide: {
       title: '텍스트 작업, 이 도구부터',
@@ -443,6 +444,11 @@ export const TOOL_HUBS: ToolHub[] = [
           need: '자기소개서·보고서 글자수 확인',
           tool: '글자수 세기',
           href: '/tools/text-counter/',
+        },
+        {
+          need: '한영 전환 오타 되돌리기',
+          tool: '한영 타자 변환기',
+          href: '/tools/korean-ime-convert/',
         },
         {
           need: '복사한 글의 빈 줄·중복 정리',
@@ -537,6 +543,7 @@ export const TOOL_HUBS: ToolHub[] = [
       '상품 바코드·라벨 PDF 만들기',
       '주소 라벨·DL 봉투 인쇄하기',
       '안전한 비밀번호 생성하기',
+      '사업자등록번호 형식 확인하기',
       '파일 해시로 무결성 확인하기',
       '연락처·링크 QR 코드 만들기',
       '사진 파일 이름을 규칙에 맞게 바꾸기',
@@ -614,6 +621,11 @@ export const TOOL_HUBS: ToolHub[] = [
           need: '내려받은 파일 변조 확인',
           tool: '파일 해시',
           href: '/tools/file-hash/',
+        },
+        {
+          need: '사업자등록번호 형식 확인',
+          tool: '사업자등록번호 검증기',
+          href: '/tools/biz-number-check/',
         },
       ],
     },

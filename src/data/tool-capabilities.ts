@@ -199,6 +199,8 @@ export const TOOL_CAPABILITIES: Record<string, ToolCapability> = {
   'minimum-wage-calc': cap('utility', ['create'], [], []),
   'prorated-pay': cap('utility', ['create'], [], []),
   'overtime-pay': cap('utility', ['create'], [], []),
+  'korean-ime-convert': cap('text', ['convert'], ['text'], ['text']),
+  'biz-number-check': cap('utility', ['create'], [], []),
   calculator: cap('utility', ['create'], [], []),
   'percent-calc': cap('utility', ['create'], [], []),
   'unit-convert': cap('utility', ['convert'], [], []),

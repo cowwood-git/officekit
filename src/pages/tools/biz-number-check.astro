@@ -1,0 +1,208 @@
+---
+import ToolLayout from '@/components/ToolLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getTool } from '@/data/tools';
+import { SITE } from '@/consts';
+import { breadcrumbSchema, faqSchema, toolSchema } from '@/lib/schema';
+import { hubCrumb } from '@/lib/related-tools';
+
+const tool = getTool('biz-number-check');
+if (!tool) throw new Error('biz-number-check 도구를 찾을 수 없습니다.');
+const site = Astro.site ?? new URL(SITE.url);
+const path = '/tools/biz-number-check/';
+const jsonLd = [
+  toolSchema(tool, site, path),
+  faqSchema(tool.faq),
+  breadcrumbSchema(site, [
+    { name: '홈', path: '/' },
+    ...hubCrumb(tool.slug),
+    { name: '사업자등록번호 검증기', path },
+  ]),
+];
+---
+
+<BaseLayout
+  title="사업자등록번호 검증기 — 형식·체크섬 한 번에 확인"
+  description={tool.description.ko}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <ToolLayout tool={tool}>
+    <section class="tool-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title" class="visually-hidden">사업자등록번호 검증</h2>
+
+      <div class="field">
+        <label for="bz-input">사업자등록번호</label>
+        <textarea
+          id="bz-input"
+          rows="6"
+          placeholder="123-45-67891&#10;220-81-62517"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <p class="hint">한 줄에 하나씩, 또는 쉼표로 구분해 여러 개를 넣을 수 있습니다. 하이픈·공백은 있어도 됩니다.</p>
+      </div>
+
+      <dl class="stat-grid bz-stats">
+        <div class="stat">
+          <dt>검사한 번호</dt>
+          <dd id="bz-total">-</dd>
+        </div>
+        <div class="stat bz-main-ok">
+          <dt>정상</dt>
+          <dd id="bz-valid">-</dd>
+        </div>
+        <div class="stat bz-main-bad">
+          <dt>오류</dt>
+          <dd id="bz-invalid">-</dd>
+        </div>
+      </dl>
+
+      <div class="bz-table-wrap">
+        <table class="bz-table">
+          <caption class="visually-hidden">사업자등록번호 검증 결과</caption>
+          <thead>
+            <tr>
+              <th scope="col">입력</th>
+              <th scope="col">형식</th>
+              <th scope="col">판정</th>
+              <th scope="col">안내</th>
+            </tr>
+          </thead>
+          <tbody id="bz-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="tool-actions">
+        <button id="bz-copy" class="btn" type="button">결과 복사</button>
+        <button id="bz-clear" class="btn btn-secondary" type="button">지우기</button>
+        <span id="bz-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <div class="prose">
+      <h2>검증 방법 (국세청 부여체계)</h2>
+      <p>
+        사업자등록번호는 10자리(<code>000-00-00000</code> 형태)이고, 마지막 한 자리는 앞 9자리의
+        <strong>검증번호</strong>입니다. 국세청이 공개한 계산 규칙은 다음과 같습니다.
+      </p>
+      <ol>
+        <li>앞 9자리에 가중치 <code>1, 3, 7, 1, 3, 7, 1, 3, 5</code>를 차례로 곱해 모두 더합니다.</li>
+        <li>9번째 숫자 × 5를 10으로 나눈 몫을 한 번 더 더합니다.</li>
+        <li>합계의 일의 자리를 10에서 뺀 값(10이면 0)이 마지막 검증번호입니다.</li>
+      </ol>
+      <p>
+        예를 들어 <code>124-81-00998</code>은 앞 9자리 계산 결과 <code>118 + 4 = 122</code>이고,
+        <code>(10 − 2) = 8</code>이 마지막 숫자와 같아 형식이 정상입니다.
+      </p>
+
+      <h2>결과 예시</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">입력</th><th scope="col">판정</th><th scope="col">이유</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>123-45-67891</code></td><td>정상</td><td>10자리, 검증번호 일치</td></tr>
+          <tr><td><code>123-45-67890</code></td><td>오류</td><td>검증번호 불일치 (기대값 1)</td></tr>
+          <tr><td><code>000-00-00000</code></td><td>오류</td><td>모두 0인 번호는 사용할 수 없음</td></tr>
+          <tr><td><code>123456789</code> (9자리)</td><td>오류</td><td>자릿수 부족, 마지막 검증번호 안내</td></tr>
+        </tbody>
+      </table>
+
+      <h2>알아두세요</h2>
+      <ul>
+        <li>
+          이 계산은 <strong>형식만</strong> 확인합니다. 검증번호가 맞아도 실제로 등록된 사업자가 아니거나 폐업한
+          번호일 수 있습니다. 실제 등록·휴폐업 여부는 <a href="https://www.hometax.go.kr/" rel="noopener">국세청 홈택스</a>의
+          사업자등록상태 조회나 국세청 상담(126)으로 확인하세요.
+        </li>
+        <li>하이픈·공백을 지우고 숫자만 남겨 검사합니다. 결과 표에는 <code>000-00-00000</code> 형식으로 다시 맞춰 보여 줍니다.</li>
+        <li>9자리까지만 알고 있으면 마지막 검증번호를 계산해 안내하므로, 번호를 옮겨 적다 틀린 자리를 찾을 때 도움이 됩니다.</li>
+        <li>거래처 주소·대표자까지 확인하려면 국세청 사업자등록 상태조회나 공공데이터포털의 사업자등록정보 조회를 쓰세요.</li>
+        <li>입력한 번호는 브라우저 안에서만 검사되고 서버로 전송되지 않습니다.</li>
+      </ul>
+
+      <h2>입력한 번호는 서버로 가지 않습니다</h2>
+      <p>
+        모든 검사가 브라우저에서 실행됩니다. 거래처 사업자등록번호를 서버에 올리지 않습니다. 자세한 원리는
+        <a href="/method/">작동 원리</a>에 정리했습니다.
+      </p>
+    </div>
+  </ToolLayout>
+</BaseLayout>
+
+<script>
+  import { initBizNumberCheck } from '../../scripts/biz-number-check';
+  initBizNumberCheck();
+</script>
+
+<style>
+  .tool-panel :global(textarea) {
+    width: 100%;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .bz-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+  .bz-main-ok dd {
+    color: #1b5e20;
+  }
+  .bz-main-bad dd {
+    color: #8e1b1b;
+  }
+  .bz-table-wrap {
+    margin-top: 0.9rem;
+    overflow-x: auto;
+  }
+  .bz-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .bz-table th,
+  .bz-table :global(td) {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .bz-table thead th {
+    color: var(--muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bz-table :global(td:last-child) {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .bz-table :global(tr[data-valid='false']) {
+    background: color-mix(in srgb, #c62828 6%, transparent);
+  }
+  .bz-table :global(.bz-badge) {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bz-table :global(.bz-badge-ok) {
+    background: color-mix(in srgb, #2e7d32 14%, transparent);
+    color: #1b5e20;
+  }
+  .bz-table :global(.bz-badge-bad) {
+    background: color-mix(in srgb, #c62828 14%, transparent);
+    color: #8e1b1b;
+  }
+  @media (max-width: 640px) {
+    .bz-stats {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+</style>

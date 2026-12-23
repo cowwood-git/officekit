@@ -81,5 +81,6 @@ describe('사업자등록번호', () => {
     expect(isValidBizNo('123-45-67891')).toBe(true);
     expect(isValidBizNo('123-45-67890')).toBe(false);
     expect(isValidBizNo('12345')).toBe(false);
+    expect(isValidBizNo('000-00-00000')).toBe(false);
   });
 });

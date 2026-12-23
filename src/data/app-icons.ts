@@ -87,6 +87,8 @@ export const TOOL_ICONS: Record<string, string> = {
   'overtime-pay': 'clock-countdown',
   'csv-encoding': 'translate',
   'xlsx-sheets': 'split-horizontal',
+  'korean-ime-convert': 'keyboard',
+  'biz-number-check': 'seal-check',
   calculator: 'calculator',
   'percent-calc': 'percent',
   'unit-convert': 'ruler',

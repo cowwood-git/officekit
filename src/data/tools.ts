@@ -3313,6 +3313,137 @@ export const tools: Tool[] = [
     related: ['weekly-holiday-calc', 'minimum-wage-calc', 'net-pay'],
   },
   {
+    slug: 'korean-ime-convert',
+    category: 'text',
+    icon: '⌨️',
+    title: {
+      ko: '한영 타자 변환기',
+      en: 'Korean/English Keyboard Converter',
+      ja: '韓英タイプ変換',
+    },
+    summary: {
+      ko: '한/영 전환을 놓쳐 친 영문·한글을 두벌식 자판 규칙으로 되돌립니다.',
+      en: 'Convert mistyped Korean and English text using the Korean 2-set keyboard layout.',
+      ja: '韓英切り替えを忘れて入力した文字を2ボル式配列の規則で変換します。',
+    },
+    description: {
+      ko: 'dkssud를 안녕으로, ㅗ디ㅣㅐ를 hello로 되돌립니다. 두벌식 자판과 한글 조합 규칙(겹모음·겹받침·받침 넘김)을 그대로 따라 양방향으로 변환하며 입력한 글은 서버로 전송되지 않습니다.',
+      en: 'Fix Korean/English keyboard mix-ups both ways with the 2-set layout and Hangul composition rules. Nothing is uploaded.',
+      ja: 'dkssudを안녕、ㅗ디ㅣㅐをhelloのように双方向変換します。入力は送信されません。',
+    },
+    keywords: [
+      '한영 변환',
+      '한영 타자 변환기',
+      '영타 한타',
+      'dkssud 안녕',
+      '한글 오타 변환',
+      '두벌식 변환',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: 'dkssud가 왜 안녕이 되나요?',
+        a: '두벌식 자판에서 d는 ㅇ, k는 ㅏ, s는 ㄴ, u는 ㅕ에 해당합니다. dkssud를 자모로 바꾸면 ㅇㅏㄴㄴㅕㅇ이 되고, 입력기가 초성·중성·종성을 묶어 안녕이 됩니다.',
+      },
+      {
+        q: '겹모음과 겹받침도 변환되나요?',
+        a: '네. ㅘ·ㅙ·ㅚ·ㅝ·ㅞ·ㅟ·ㅢ와 ㄳ·ㄵ·ㄶ·ㄺ·ㄻ·ㄼ·ㄽ·ㄾ·ㄿ·ㅀ·ㅄ을 조합하거나 영문 키 두 개로 풀어 줍니다. 받침 뒤에 모음이 오면 다음 글자 첫소리로 넘어가는 규칙도 반영합니다.',
+      },
+      {
+        q: '쌍자음은 어떻게 치나요?',
+        a: '쌍자음 ㄲ·ㄸ·ㅃ·ㅆ·ㅉ와 ㅒ·ㅖ는 Shift를 누른 대문자 R·E·Q·T·W·O·P로 칩니다. 같은 자음을 두 번 친 rr은 쌍자음이 아니라 ㄱㄱ으로 남습니다.',
+      },
+      {
+        q: '한/영 자동 판단은 어떻게 하나요?',
+        a: '입력에 한글 음절이나 낱자모가 있으면 한타→영타로, 없으면 영타→한타로 바꿉니다. 결과가 이상하면 변환 방향을 직접 고르세요.',
+      },
+      {
+        q: '세벌식이나 휴대폰 자동 대문자도 되나요?',
+        a: '표준 두벌식 자판만 지원하므로 세벌식·옛한글은 변환하지 않고 그대로 둡니다. Q·W·E·R·T·O·P가 아닌 대문자는 소문자와 같은 자모로 읽으니, 첫 글자가 대문자로 바뀌었다면 소문자로 고쳐 보세요.',
+      },
+    ],
+    sources: [
+      {
+        label: 'Unicode Standard — Chapter 3, Hangul Syllable Composition & Decomposition',
+        href: 'https://www.unicode.org/versions/latest/core-spec/chapter-3/',
+      },
+      {
+        label: 'Unicode — Hangul Syllables code chart',
+        href: 'https://www.unicode.org/charts/PDF/UAC00.pdf',
+      },
+      {
+        label: 'KS X 5002 정보 처리용 건반 배열 — e나라표준인증',
+        href: 'https://standard.go.kr/',
+      },
+    ],
+    related: ['text-convert', 'text-cleanup', 'text-counter'],
+  },
+  {
+    slug: 'biz-number-check',
+    category: 'utility',
+    icon: '🪪',
+    title: {
+      ko: '사업자등록번호 검증기',
+      en: 'Korean Business Number Validator',
+      ja: '事業者登録番号検証',
+    },
+    summary: {
+      ko: '사업자등록번호 여러 개의 자릿수와 검증번호(체크섬)를 한 번에 확인합니다.',
+      en: 'Validate Korean business registration numbers with the official checksum.',
+      ja: '韓国の事業者登録番号の桁数とチェックディジットをまとめて確認します。',
+    },
+    description: {
+      ko: '국세청 부여체계의 가중치로 사업자등록번호 10자리와 마지막 검증번호를 확인하고 000-00-00000 형식으로 맞춰 보여 줍니다. 여러 번호를 한 번에 검사하며 입력한 번호는 서버로 전송되지 않습니다.',
+      en: 'Check Korean business registration numbers with the National Tax Service checksum, format them, and validate many at once. Nothing is uploaded.',
+      ja: '国税庁の付与体系の重みで事業者登録番号10桁と検証番号を確認し、複数番号をまとめて検証します。入力は送信されません。',
+    },
+    keywords: [
+      '사업자등록번호 검증',
+      '사업자번호 체크',
+      '사업자등록번호 체크섬',
+      '사업자번호 유효성',
+      '사업자번호 형식',
+    ],
+    updated: '2026-12-22',
+    faq: [
+      {
+        q: '검증번호가 맞으면 실제로 등록된 사업자인가요?',
+        a: '아니요. 이 도구는 번호 형식과 검증번호만 확인합니다. 실제 등록 여부와 휴업·폐업 상태는 국세청 홈택스의 사업자등록상태 조회나 국세청 상담(126)으로 확인해야 합니다.',
+      },
+      {
+        q: '마지막 검증번호는 어떻게 계산하나요?',
+        a: '앞 9자리에 가중치 1,3,7,1,3,7,1,3,5를 곱해 더하고, 9번째 숫자×5를 10으로 나눈 몫을 더합니다. 합계의 일의 자리를 10에서 뺀 값(10이면 0)이 마지막 숫자와 같아야 합니다.',
+      },
+      {
+        q: '000-00-00000은 왜 오류인가요?',
+        a: '모두 0이면 계산식은 통과하지만 실제 사업자등록번호가 아니므로 오류로 판정합니다.',
+      },
+      {
+        q: '하이픈 없이 넣어도 되나요?',
+        a: '네. 하이픈과 공백은 지우고 숫자만 남겨 검사한 뒤 000-00-00000 형식으로 다시 맞춰 보여 줍니다. 여러 번호는 줄바꿈·쉼표·세미콜론으로 구분하세요.',
+      },
+      {
+        q: '9자리까지만 알면 마지막 숫자를 알 수 있나요?',
+        a: '네. 9자리를 넣으면 앞 9자리 기준으로 계산한 마지막 검증번호를 안내합니다. 옮겨 적다 빠진 숫자를 찾을 때 참고하세요.',
+      },
+    ],
+    sources: [
+      {
+        label: '국세청 — 사업자등록번호 부여체계',
+        href: 'https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1386',
+      },
+      {
+        label: '국세청 홈택스 — 사업자등록상태 조회',
+        href: 'https://www.hometax.go.kr/',
+      },
+      {
+        label: '부가가치세법 제32조(세금계산서 등) — 국가법령정보센터',
+        href: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B2%95/%EC%A0%9C32%EC%A1%B0',
+      },
+    ],
+    related: ['quote-generator', 'calculator', 'net-pay'],
+  },
+  {
     slug: 'calculator',
     category: 'utility',
     icon: '🧮',

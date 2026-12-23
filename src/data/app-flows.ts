@@ -90,6 +90,8 @@ export const APP_FLOWS: Record<string, string> = {
   'overtime-pay': '가산 시간 → 연장·야간·휴일수당',
   'csv-encoding': 'EUC-KR ↔ UTF-8 인코딩 바꾸기',
   'xlsx-sheets': '엑셀 시트 ↔ CSV·XLSX 파일',
+  'korean-ime-convert': 'dkssud ↔ 안녕 (영타·한타)',
+  'biz-number-check': '사업자번호 목록 → 형식·체크섬 판정',
   'percent-calc': '금액 → %·부가세',
   'unit-convert': '단위 ↔ 단위',
   'qr-generate': '주소·글 → QR',

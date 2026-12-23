@@ -49,6 +49,7 @@ describe('tool-capabilities', () => {
       'minimum-wage-calc',
       'prorated-pay',
       'overtime-pay',
+      'biz-number-check',
       'unit-convert',
     ]);
     const noInput = tools

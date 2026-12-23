@@ -121,7 +121,8 @@ export function formatBizNo(value: string): string {
 /** 국세청 사업자등록번호 체크섬. */
 export function isValidBizNo(value: string): boolean {
   const digits = value.replace(/\D/g, '');
-  if (digits.length !== 10) return false;
+  // 모두 0은 체크섬 계산을 통과하지만 실제 번호가 아니다.
+  if (digits.length !== 10 || digits === '0000000000') return false;
   const numbers = digits.split('').map(Number);
   const weights = [1, 3, 7, 1, 3, 7, 1, 3, 5];
   let sum = 0;
