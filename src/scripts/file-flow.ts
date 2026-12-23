@@ -414,3 +414,59 @@ if (article && body) {
     void receiveHandoff();
   }
 }
+
+/* ---------- 파일 연결(PWA file_handlers)로 열린 파일 받기 ---------- */
+
+interface LaunchFileHandleLike {
+  getFile(): Promise<File>;
+}
+
+interface LaunchParamsLike {
+  files?: LaunchFileHandleLike[];
+}
+
+interface LaunchQueueLike {
+  setConsumer(consumer: (params: LaunchParamsLike) => void | Promise<void>): void;
+}
+
+async function receiveLaunchedFiles(params: LaunchParamsLike): Promise<void> {
+  const handles = params.files ?? [];
+  if (handles.length === 0) return;
+  const files: File[] = [];
+  for (const handle of handles) {
+    try {
+      files.push(await handle.getFile());
+    } catch {
+      // 하나를 못 읽어도 나머지 파일은 시도한다.
+    }
+  }
+  if (files.length === 0) return;
+  const input = targetInput(files);
+  if (!input) return;
+  if (fillInput(input, files)) {
+    const names = files.map((file) => file.name).join(', ');
+    showInfo(input, `파일 연결로 열었어요: ${names}`);
+  }
+}
+
+const launchQueue = (window as Window & { launchQueue?: LaunchQueueLike }).launchQueue;
+if (article && body && launchQueue && typeof launchQueue.setConsumer === 'function') {
+  const waitReady = (): Promise<void> => {
+    if (!body.classList.contains('is-loading')) return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      window.addEventListener('officekit:tool-ready', finish, { once: true });
+      window.setTimeout(finish, 6500);
+    });
+  };
+  // 파일 연결은 설치된 데스크톱 크롬 계열 PWA에서만 호출된다. 지원하지 않으면 위 소비자는 등록되지 않는다.
+  launchQueue.setConsumer(async (params) => {
+    await waitReady();
+    await receiveLaunchedFiles(params);
+  });
+}

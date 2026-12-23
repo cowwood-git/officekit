@@ -49,6 +49,57 @@
       "short_name": "OCR",
       "url": "/tools/image-ocr/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "글자수 세기",
+      "short_name": "글자수",
+      "url": "/tools/text-counter/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/tools/pdf-viewer/",
+      "accept": {
+        "application/pdf": [".pdf"]
+      },
+      "launch_type": "single-client"
+    },
+    {
+      "action": "/tools/image-compress/",
+      "accept": {
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/png": [".png"],
+        "image/webp": [".webp"]
+      },
+      "launch_type": "single-client"
+    },
+    {
+      "action": "/tools/heic-to-jpg/",
+      "accept": {
+        "image/heic": [".heic"],
+        "image/heif": [".heif"]
+      },
+      "launch_type": "single-client"
+    },
+    {
+      "action": "/tools/sheet-viewer/",
+      "accept": {
+        "text/csv": [".csv"],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "application/vnd.ms-excel": [".xls"],
+        "application/vnd.oasis.opendocument.spreadsheet": [".ods"]
+      },
+      "launch_type": "single-client"
+    },
+    {
+      "action": "/tools/hwpx-viewer/",
+      "accept": {
+        "application/x-hwp": [".hwp"],
+        "application/haansofthwp": [".hwp"],
+        "application/vnd.hancom.hwpx": [".hwpx"]
+      },
+      "launch_type": "single-client"
     }
   ]
 }
