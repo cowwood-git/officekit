@@ -1,4 +1,6 @@
 ---
+import CompanyPreset from '@/components/forms/CompanyPreset.astro';
+import ConfirmDialog from '@/components/forms/ConfirmDialog.astro';
 import ToolLayout from '@/components/ToolLayout.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTool } from '@/data/tools';
@@ -79,6 +81,7 @@ const jsonLd = [
             <p>입력한 정보가 PDF 상단에 그대로 표시됩니다.</p>
           </div>
         </div>
+        <CompanyPreset showAssets={false} />
         <div class="quote-parties">
           <fieldset class="party-card">
             <legend>공급자 <span class="party-hint">내 회사</span></legend>
@@ -155,7 +158,7 @@ const jsonLd = [
 
         <label class="quote-save">
           <input id="q-save-company" type="checkbox" />
-          <span>회사 정보를 이 브라우저에 저장</span>
+          <span>PDF를 만들 때 회사 정보도 이 브라우저에 저장</span>
         </label>
       </div>
 
@@ -267,10 +270,16 @@ const jsonLd = [
       <h2>알아두세요</h2>
       <ul>
         <li>이 도구는 <strong>참고용 서식</strong>입니다. 세금계산서 발행이나 세무 신고를 대신하지 않습니다.</li>
-        <li>회사 정보 저장을 체크하면 이 브라우저에만 보관됩니다. 서버에는 저장하지 않습니다.</li>
+        <li>
+          공급자 정보는 양식(견적서·세금계산서 등)의 <strong>내 회사 정보</strong>와 같은 프로필로 이 브라우저에만
+          저장됩니다. 서버에는 저장하지 않습니다.
+        </li>
         <li>PDF 글자는 텍스트로 들어가 선택·검색·복사할 수 있습니다.</li>
         <li>품목이 많으면 자동으로 다음 페이지로 넘어갑니다.</li>
-        <li>글꼴은 나눔고딕으로 표시되며, 회사 로고·도장은 넣지 않습니다.</li>
+        <li>
+          글꼴은 나눔고딕으로 표시되며, 견적서 PDF에는 회사 로고·도장을 넣지 않습니다. 양식 프로필에 저장된
+          로고·도장은 지우지 않고 그대로 둡니다.
+        </li>
       </ul>
 
       <h2>파일은 서버로 가지 않습니다</h2>
@@ -280,6 +289,7 @@ const jsonLd = [
         <a href="/method/">작동 원리</a>에 정리했습니다.
       </p>
     </div>
+    <ConfirmDialog />
   </ToolLayout>
 </BaseLayout>
 

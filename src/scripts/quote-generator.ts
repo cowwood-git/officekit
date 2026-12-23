@@ -1,3 +1,9 @@
+import {
+  clearCompanyProfile,
+  loadCompanyProfile,
+  saveCompanyProfile,
+  updateCompanyText,
+} from '@/lib/company-profile';
 import type { DocFonts } from '@/lib/doc/fonts';
 import { formatBytes } from '@/lib/files';
 import {
@@ -17,7 +23,6 @@ import {
 import { buildQuotePdf } from '@/lib/quote-pdf';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 
-const PRESET_KEY = 'officekit-quote-company';
 const MAX_ITEMS = 30;
 
 let resultUrl: string | null = null;
@@ -43,6 +48,45 @@ const readParty = (prefix: string): Party => ({
   address: byId<HTMLInputElement>(`${prefix}-address`)?.value.trim() ?? '',
   contact: byId<HTMLInputElement>(`${prefix}-contact`)?.value.trim() ?? '',
 });
+
+const setParty = (prefix: string, party: Party): void => {
+  const entries: Array<[keyof Party, string]> = [
+    ['company', 'company'],
+    ['businessNumber', 'biz'],
+    ['representative', 'ceo'],
+    ['address', 'address'],
+    ['contact', 'contact'],
+  ];
+  for (const [field, suffix] of entries) {
+    const input = byId<HTMLInputElement>(`${prefix}-${suffix}`);
+    if (input) input.value = party[field];
+  }
+};
+
+let confirmPromise: Promise<boolean> | null = null;
+
+const askConfirmDialog = (message: string): Promise<boolean> => {
+  const dialog = document.querySelector<HTMLDialogElement>('[data-confirm-dialog]');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    return Promise.resolve(window.confirm(message));
+  }
+  const messageEl = dialog.querySelector<HTMLElement>('[data-confirm-message]');
+  if (messageEl) messageEl.textContent = message;
+  return new Promise((resolve) => {
+    const onClose = () => {
+      dialog.removeEventListener('close', onClose);
+      resolve(dialog.returnValue === 'confirm');
+    };
+    dialog.returnValue = 'cancel';
+    dialog.addEventListener('close', onClose);
+    try {
+      dialog.showModal();
+    } catch {
+      dialog.removeEventListener('close', onClose);
+      resolve(window.confirm(message));
+    }
+  });
+};
 
 let fontsPromise: Promise<DocFonts> | null = null;
 
@@ -230,36 +274,84 @@ export function initQuoteGenerator(): void {
     },
   });
 
+  const companyStatus = document.querySelector<HTMLElement>('[data-company-status]');
+  const setCompanyStatus = (message: string) => {
+    if (companyStatus) companyStatus.textContent = message;
+  };
+
   const loadPreset = () => {
-    try {
-      const raw = localStorage.getItem(PRESET_KEY);
-      if (!raw) return;
-      const party = JSON.parse(raw) as Partial<Party>;
-      const set = (id: string, value: string | undefined) => {
-        const input = byId<HTMLInputElement>(id);
-        if (input && value) input.value = value;
-      };
-      set('q-supplier-company', party.company);
-      set('q-supplier-biz', party.businessNumber);
-      set('q-supplier-ceo', party.representative);
-      set('q-supplier-address', party.address);
-      set('q-supplier-contact', party.contact);
-      if (saveCompany) saveCompany.checked = true;
-    } catch {
-      // 저장된 값이 깨졌으면 무시한다.
-    }
+    const profile = loadCompanyProfile();
+    if (!profile) return;
+    setParty('q-supplier', profile);
+    if (saveCompany) saveCompany.checked = true;
+    setCompanyStatus(`저장된 회사 정보를 상호 칸에 채웠습니다: ${profile.company}`);
+  };
+
+  /** 공급자 칸을 공용 프로필에 저장한다. 양식에서 저장한 로고·도장은 유지한다. */
+  const persistCompany = (): boolean => {
+    const party = readParty('q-supplier');
+    if (!party.company) return false;
+    const next = updateCompanyText(loadCompanyProfile(), party);
+    return saveCompanyProfile(next);
   };
 
   const savePreset = () => {
-    try {
-      if (saveCompany?.checked) {
-        localStorage.setItem(PRESET_KEY, JSON.stringify(readParty('q-supplier')));
-      } else {
-        localStorage.removeItem(PRESET_KEY);
+    if (!saveCompany?.checked) return;
+    // 저장이 막혀도 PDF 생성은 계속한다.
+    persistCompany();
+  };
+
+  const bindCompanyBar = () => {
+    const loadButton = document.querySelector<HTMLButtonElement>('[data-company-load]');
+    const saveButton = document.querySelector<HTMLButtonElement>('[data-company-save]');
+    const clearButton = document.querySelector<HTMLButtonElement>('[data-company-clear]');
+
+    loadButton?.addEventListener('click', () => {
+      const profile = loadCompanyProfile();
+      if (!profile) {
+        setCompanyStatus('저장된 회사 정보가 없습니다.');
+        return;
       }
-    } catch {
-      // 저장이 막혀도 PDF 생성은 계속한다.
-    }
+      setParty('q-supplier', profile);
+      if (saveCompany) saveCompany.checked = true;
+      setCompanyStatus(`불러옴: ${profile.company}`);
+    });
+
+    saveButton?.addEventListener('click', () => {
+      const party = readParty('q-supplier');
+      if (!party.company) {
+        setCompanyStatus('상호를 먼저 입력하세요.');
+        return;
+      }
+      if (!persistCompany()) {
+        setCompanyStatus('브라우저 저장이 막혀 있습니다.');
+        return;
+      }
+      if (saveCompany) saveCompany.checked = true;
+      setCompanyStatus(`저장됨: ${party.company}`);
+    });
+
+    clearButton?.addEventListener('click', async () => {
+      if (!loadCompanyProfile()) {
+        setCompanyStatus('저장된 회사 정보가 없습니다.');
+        return;
+      }
+      if (!confirmPromise) {
+        confirmPromise = askConfirmDialog(
+          '저장된 회사 정보를 지울까요? 입력한 문서 내용은 지워지지 않습니다.',
+        ).finally(() => {
+          confirmPromise = null;
+        });
+      }
+      const ok = await confirmPromise;
+      if (!ok) return;
+      if (!clearCompanyProfile()) {
+        setCompanyStatus('브라우저 저장소를 지우지 못했습니다.');
+        return;
+      }
+      if (saveCompany) saveCompany.checked = false;
+      setCompanyStatus('회사 정보를 지웠습니다.');
+    });
   };
 
   const run = async () => {
@@ -354,6 +446,7 @@ export function initQuoteGenerator(): void {
   if (dateInput && !dateInput.value) dateInput.value = today();
   if (validInput && !validInput.value) validInput.value = addDays(today(), 14);
   setDefaultNumber();
+  bindCompanyBar();
   loadPreset();
   addItemRow();
   updateTotals();

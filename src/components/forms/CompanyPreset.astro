@@ -1,3 +1,12 @@
+---
+interface Props {
+  /** 로고·도장 업로드 영역을 보여줄지(양식 전용). 견적서처럼 이미지를 쓰지 않는 곳은 끈다. */
+  showAssets?: boolean;
+}
+
+const { showAssets = true } = Astro.props;
+---
+
 <section
   class="company-preset"
   data-company-preset
@@ -17,7 +26,9 @@
     </div>
   </div>
 
-  <div class="company-preset-assets">
+  {
+    showAssets && (
+      <div class="company-preset-assets">
     <div class="company-asset">
       <span class="company-asset-label">로고</span>
       <label class="company-file">
@@ -53,7 +64,9 @@
       </button>
       <span class="company-asset-hint">투명 PNG 권장</span>
     </div>
-  </div>
+      </div>
+    )
+  }
 </section>
 
 <style>

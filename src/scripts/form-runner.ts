@@ -5,6 +5,12 @@
  * 입력값과 반복 입력(품목·지출 내역)은 이 브라우저(localStorage)에만 임시 저장한다.
  */
 
+import {
+  type CompanyProfile,
+  clearCompanyProfile,
+  loadCompanyProfile,
+  saveCompanyProfile,
+} from '@/lib/company-profile';
 import type { DocFonts } from '@/lib/doc/fonts';
 import { DOC_NO_HIDDEN, isDocNoHidden, todayIso } from '@/lib/doc/format';
 import { layoutDocument } from '@/lib/doc/layout';
@@ -29,20 +35,9 @@ const DRAFT_V1 = 'officekit.forms.draft.v1.';
 const DRAFT_V2 = 'officekit.forms.draft.v2.';
 /** 초안 보관 기간. 공용 PC에 개인정보가 오래 남지 않게 한다. */
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const COMPANY_KEY = 'officekit.forms.company.v1';
 
 type InputElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 type ItemsLayout = 'body' | 'attachment';
-
-interface CompanyProfile {
-  company: string;
-  businessNumber: string;
-  representative: string;
-  address: string;
-  contact: string;
-  logo?: DocImageAsset | null;
-  seal?: DocImageAsset | null;
-}
 
 interface RoleValue {
   label: string;
@@ -458,17 +453,6 @@ export function initForm(template: FormTemplate): void {
         }
       : null;
 
-  const parseAsset = (value: unknown): DocImageAsset | null => {
-    if (!value || typeof value !== 'object') return null;
-    const record = value as Record<string, unknown>;
-    if (typeof record.src !== 'string' || !record.src.startsWith('data:image/')) {
-      return null;
-    }
-    const width = typeof record.width === 'number' ? record.width : 0;
-    const height = typeof record.height === 'number' ? record.height : 0;
-    return width > 0 && height > 0 ? { src: record.src, width, height } : null;
-  };
-
   const updateCompanyImagePreviews = (): void => {
     const set = (
       asset: DocImageAsset | null,
@@ -490,28 +474,6 @@ export function initForm(template: FormTemplate): void {
     };
     set(companyImages.logo, '[data-company-logo-preview]', '[data-company-logo-remove]');
     set(companyImages.seal, '[data-company-seal-preview]', '[data-company-seal-remove]');
-  };
-
-  const readCompanyProfile = (): CompanyProfile | null => {
-    try {
-      const raw = localStorage.getItem(COMPANY_KEY);
-      if (!raw) return null;
-      const parsed: unknown = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return null;
-      const record = parsed as Record<string, unknown>;
-      const profile: CompanyProfile = {
-        company: typeof record.company === 'string' ? record.company : '',
-        businessNumber: typeof record.businessNumber === 'string' ? record.businessNumber : '',
-        representative: typeof record.representative === 'string' ? record.representative : '',
-        address: typeof record.address === 'string' ? record.address : '',
-        contact: typeof record.contact === 'string' ? record.contact : '',
-        logo: parseAsset(record.logo),
-        seal: parseAsset(record.seal),
-      };
-      return profile.company.trim() ? profile : null;
-    } catch {
-      return null;
-    }
   };
 
   const readCompanyFromForm = (): CompanyProfile | null => {
@@ -1358,7 +1320,7 @@ export function initForm(template: FormTemplate): void {
   const companyClear = root.querySelector<HTMLButtonElement>('[data-company-clear]');
 
   companyLoad?.addEventListener('click', () => {
-    const profile = readCompanyProfile();
+    const profile = loadCompanyProfile();
     if (!profile) {
       setCompanyStatus('저장된 회사 정보가 없습니다.');
       return;
@@ -1373,16 +1335,15 @@ export function initForm(template: FormTemplate): void {
       setCompanyStatus('상호를 먼저 입력하세요.');
       return;
     }
-    try {
-      localStorage.setItem(COMPANY_KEY, JSON.stringify(profile));
-      setCompanyStatus(`저장됨: ${profile.company}`);
-    } catch {
+    if (!saveCompanyProfile(profile)) {
       setCompanyStatus('브라우저 저장이 막혀 있습니다.');
+      return;
     }
+    setCompanyStatus(`저장됨: ${profile.company}`);
   });
 
   companyClear?.addEventListener('click', async () => {
-    if (!readCompanyProfile()) {
+    if (!loadCompanyProfile()) {
       setCompanyStatus('저장된 회사 정보가 없습니다.');
       return;
     }
@@ -1390,15 +1351,14 @@ export function initForm(template: FormTemplate): void {
       '저장된 회사 정보를 지울까요? 입력한 문서 내용은 지워지지 않습니다.',
     );
     if (!ok) return;
-    try {
-      localStorage.removeItem(COMPANY_KEY);
-      companyImages = { logo: null, seal: null };
-      updateCompanyImagePreviews();
-      schedulePreview(0);
-      setCompanyStatus('회사 정보를 지웠습니다.');
-    } catch {
+    if (!clearCompanyProfile()) {
       setCompanyStatus('브라우저 저장소를 지우지 못했습니다.');
+      return;
     }
+    companyImages = { logo: null, seal: null };
+    updateCompanyImagePreviews();
+    schedulePreview(0);
+    setCompanyStatus('회사 정보를 지웠습니다.');
   });
 
   const logoInput = root.querySelector<HTMLInputElement>('[data-company-logo]');
@@ -1853,7 +1813,7 @@ export function initForm(template: FormTemplate): void {
   setLayoutMode(readSavedLayoutMode() ?? (filledRows > 8 ? 'attachment' : 'body'));
   applyState(state);
   updateLayoutHint();
-  const savedCompany = readCompanyProfile();
+  const savedCompany = loadCompanyProfile();
   if (savedCompany) {
     companyImages = {
       logo: savedCompany.logo ?? null,
