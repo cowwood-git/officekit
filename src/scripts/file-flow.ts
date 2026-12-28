@@ -167,8 +167,11 @@ async function withStore<T>(
   const db = await openDb();
   try {
     return await new Promise<T>((resolve, reject) => {
-      const request = run(db.transaction(STORE, mode).objectStore(STORE));
-      request.onsuccess = () => resolve(request.result);
+      const transaction = db.transaction(STORE, mode);
+      const request = run(transaction.objectStore(STORE));
+      // 저장이 끝나기 전에 다음 화면으로 넘어가면 큰 파일이 사라질 수 있어 완료까지 기다린다.
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
       request.onerror = () => reject(request.error);
     });
   } finally {

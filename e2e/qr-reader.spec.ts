@@ -87,4 +87,28 @@ test.describe('QR·바코드 읽기', () => {
     });
     await expect(page.locator('#qrr-format')).toHaveText('EAN-13');
   });
+
+  test('카메라가 열리기 전에 화면을 바꾸면 카메라를 켜 두지 않는다', async ({ page }) => {
+    await page.addInitScript(() => {
+      const tracks: MediaStreamTrack[] = [];
+      Object.assign(window, { cameraTracks: tracks });
+      navigator.mediaDevices.getUserMedia = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        const stream = document.createElement('canvas').captureStream(1);
+        tracks.push(...stream.getTracks());
+        return stream;
+      };
+    });
+    await page.goto('/tools/qr-reader/');
+    await page.click('button[data-mode="camera"]');
+    await page.click('#qrr-start');
+    await page.click('button[data-mode="image"]');
+    const states = () =>
+      page.evaluate(() =>
+        (window as unknown as { cameraTracks: MediaStreamTrack[] }).cameraTracks.map(
+          (track) => track.readyState,
+        ),
+      );
+    await expect.poll(states).toEqual(['ended']);
+  });
 });

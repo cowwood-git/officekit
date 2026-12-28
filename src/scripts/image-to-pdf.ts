@@ -310,7 +310,7 @@ export function initImageToPdf(): void {
   });
 
   sortButton?.addEventListener('click', () => {
-    items.sort((a, b) => a.file.name.localeCompare(b.file.name, 'ko'));
+    items.sort((a, b) => a.file.name.localeCompare(b.file.name, 'ko', { numeric: true }));
     clearResult();
     render();
   });

@@ -124,7 +124,11 @@ export function initQrReader(): void {
     error.textContent = message;
   };
 
+  // 카메라 허용을 기다리는 사이 화면을 바꾸면, 늦게 열린 카메라가 켜진 채 남지 않게 한다.
+  let cameraRequest = 0;
+
   const stopCamera = () => {
+    cameraRequest += 1;
     if (timer !== null) {
       window.clearInterval(timer);
       timer = null;
@@ -258,13 +262,21 @@ export function initQrReader(): void {
   const startCamera = async () => {
     showError('');
     status.textContent = '카메라를 여는 중…';
+    stopCamera();
+    const request = cameraRequest;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      const opened = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
         audio: false,
       });
+      if (request !== cameraRequest) {
+        for (const track of opened.getTracks()) track.stop();
+        return;
+      }
+      stream = opened;
       video.srcObject = stream;
       await video.play();
+      if (request !== cameraRequest) return;
       if (startButton) startButton.hidden = true;
       if (stopButton) stopButton.hidden = false;
       status.textContent = '카메라를 비추면 자동으로 인식합니다.';
@@ -282,7 +294,7 @@ export function initQrReader(): void {
         scanning = true;
         void detectCanvas(canvas)
           .then((detected) => {
-            if (!detected) return;
+            if (!detected || !stream) return;
             stopCamera();
             showResult(detected.text, detected.format);
           })
@@ -291,6 +303,7 @@ export function initQrReader(): void {
           });
       }, 250);
     } catch (cause) {
+      if (request !== cameraRequest) return;
       console.error(cause);
       const name = cause instanceof Error ? cause.name : '';
       showError(
