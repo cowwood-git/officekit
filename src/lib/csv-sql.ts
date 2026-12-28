@@ -96,7 +96,7 @@ export function buildSql(rows: string[][], options: SqlOptions): SqlResult {
   if (rows.length === 0) return { create: '', inserts: '', full: '' };
   const headers = rows[0] ?? [];
   const data = rows.slice(1);
-  const width = Math.max(...rows.map((row) => row.length));
+  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
   const columns = uniqueNames(
     Array.from({ length: width }, (_, index) => sanitizeColumnName(headers[index] ?? '', index)),
   );

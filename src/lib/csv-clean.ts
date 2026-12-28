@@ -1,4 +1,5 @@
 import { rowsToCsv } from './csv-cell';
+import { parseNumber } from './csv-stats';
 
 export type FilterOperator =
   | 'contains'
@@ -51,10 +52,7 @@ export function headerLabels(header: string[]): string[] {
 }
 
 function numericValue(value: string): number | null {
-  const cleaned = value.replace(/[,\s₩원%]/g, '');
-  if (cleaned === '') return null;
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : null;
+  return parseNumber(value);
 }
 
 function matches(value: string, operator: FilterOperator, target: string): boolean {

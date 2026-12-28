@@ -15,6 +15,7 @@ import {
 } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { createRunGate } from '@/lib/run-gate';
+import { readableCells, SHEET_READ } from '@/lib/sheet';
 import { decodeDelimited } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 
@@ -228,7 +229,7 @@ export function initCsvXlsx(): void {
           ...(file.name.toLowerCase().endsWith('.tsv') ? { FS: '\t' } : {}),
         });
       } else {
-        workbook = xlsx.read(bytes, { type: 'array' });
+        workbook = readableCells(xlsx, xlsx.read(bytes, SHEET_READ));
       }
 
       const sheetNames = sheetsFor(workbook);

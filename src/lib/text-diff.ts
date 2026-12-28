@@ -167,7 +167,7 @@ function diffCore(a: string[], b: string[]): RawOp[] {
     const text = a[index];
     if (text !== undefined) ops.push({ type: 'same', text });
   }
-  ops.push(...myers(a.slice(start, endA), b.slice(start, endB)));
+  for (const op of myers(a.slice(start, endA), b.slice(start, endB))) ops.push(op);
   for (let index = endA; index < a.length; index += 1) {
     const text = a[index];
     if (text !== undefined) ops.push({ type: 'same', text });

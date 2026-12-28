@@ -20,7 +20,8 @@ const NUMBER = /^-?(0|[1-9]\d*)(\.\d+)?$/;
 export function coerceScalar(value: string): string | number | boolean {
   const trimmed = value.trim();
   if (trimmed === '') return '';
-  if (NUMBER.test(trimmed)) return Number(trimmed);
+  // 16자리가 넘는 번호는 숫자로 바꾸면 끝자리가 달라져 문자로 둔다.
+  if (NUMBER.test(trimmed) && trimmed.replace(/\D/g, '').length <= 15) return Number(trimmed);
   if (trimmed === 'true') return true;
   if (trimmed === 'false') return false;
   return value;
@@ -28,12 +29,13 @@ export function coerceScalar(value: string): string | number | boolean {
 
 /** 헤더의 빈 칸과 중복을 정리한다. */
 export function uniqueHeaders(headers: string[]): string[] {
-  const used = new Map<string, number>();
+  const used = new Set<string>();
   return headers.map((header, index) => {
     const base = header.trim() || `열${index + 1}`;
-    const count = used.get(base) ?? 0;
-    used.set(base, count + 1);
-    return count === 0 ? base : `${base}_${count + 1}`;
+    let name = base;
+    for (let n = 2; used.has(name); n += 1) name = `${base}_${n}`;
+    used.add(name);
+    return name;
   });
 }
 

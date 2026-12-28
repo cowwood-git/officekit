@@ -1,3 +1,5 @@
+import { readableCells, SHEET_READ } from './sheet';
+
 export interface TableData {
   rows: string[][];
   sheetName: string;
@@ -43,7 +45,7 @@ export async function readWorkbookSheets(file: File): Promise<SheetData[]> {
     const text = decodeDelimited(new Uint8Array(await file.arrayBuffer()));
     workbook = XLSX.read(text, { type: 'string' });
   } else {
-    workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    workbook = readableCells(XLSX, XLSX.read(await file.arrayBuffer(), SHEET_READ));
   }
 
   const sheets: SheetData[] = [];

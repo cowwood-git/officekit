@@ -56,7 +56,7 @@ export const MAX_CORRELATION_COLUMNS = 8;
 export function parseNumber(value: string): number | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  let text = trimmed.replace(/[,\s₩$€£¥]/g, '');
+  let text = trimmed.replace(/[,\s₩$€£¥]/g, '').replace(/원$/, '');
   const negativeParens = /^\((.*)\)$/.exec(text);
   if (negativeParens) text = `-${negativeParens[1] ?? ''}`;
   const percent = text.endsWith('%');

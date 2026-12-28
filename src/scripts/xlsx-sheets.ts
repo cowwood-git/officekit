@@ -1,4 +1,5 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { readableCells, SHEET_READ } from '@/lib/sheet';
 import {
   type MergeEntry,
   type MergeMode,
@@ -256,7 +257,7 @@ export function initXlsxSheets(): void {
         if (!looksLikeSpreadsheet(new Uint8Array(data.slice(0, 4)), file.name)) {
           throw new Error('통합문서 서명이 아닙니다.');
         }
-        const workbook = XLSX.read(data, { type: 'array', cellNF: true });
+        const workbook = readableCells(XLSX, XLSX.read(data, SHEET_READ));
         const summaries = sheetSummaries(XLSX, workbook);
         if (workbook.SheetNames.length === 0) {
           throw new Error('시트가 없습니다.');

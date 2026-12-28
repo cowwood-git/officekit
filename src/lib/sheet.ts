@@ -1,4 +1,4 @@
-import type { CellObject, WorkSheet } from 'xlsx';
+import type { CellObject, WorkBook, WorkSheet } from 'xlsx';
 
 import { safeFileName } from './files';
 
@@ -38,6 +38,42 @@ export function paginate(total: number, pageSize: number, page: number): Paginat
  */
 export function cellDateText(value: Date): string {
   return value.toISOString().slice(0, 19).replace('T00:00:00', '');
+}
+
+/** 엑셀 파일을 읽을 때 쓰는 옵션. 칸 서식(z)이 있어야 readableCells 가 글자를 바로잡는다. */
+export const SHEET_READ = { type: 'array', cellNF: true } as const;
+
+/**
+ * 엑셀 칸의 «보이는 글자»(w)를 사람이 기대하는 값으로 바로잡는다. 값(v)과 서식(z)은 그대로 둔다.
+ * - 서식 없는 12자리 이상 번호(바코드·전화번호·주문번호)는 8.8E+12 가 아니라 모든 자릿수로.
+ * - 엑셀 기본 날짜(서식 14·22)는 미국식 1/5/26 이 아니라 2026-01-05 로.
+ */
+export function readableCells(xlsx: typeof import('xlsx'), workbook: WorkBook): WorkBook {
+  const date1904 = workbook.Workbook?.WBProps?.date1904 ?? false;
+  for (const name of workbook.SheetNames) {
+    const sheet = workbook.Sheets[name];
+    if (!sheet) continue;
+    for (const [address, cell] of Object.entries(sheet) as [string, CellObject][]) {
+      if (address.startsWith('!') || (cell.t !== 'n' && cell.t !== 'd')) continue;
+      if (cell.z === 'm/d/yy' || cell.z === 'm/d/yy h:mm') {
+        const format = cell.z === 'm/d/yy' ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm';
+        if (cell.v instanceof Date) {
+          cell.w = cell.v.toISOString().slice(0, format.length).replace('T', ' ');
+        } else {
+          cell.w = xlsx.SSF.format(format, cell.v, { date1904 });
+        }
+      } else if (
+        typeof cell.v === 'number' &&
+        Number.isInteger(cell.v) &&
+        /E\+/i.test(cell.w ?? '') &&
+        (!cell.z || cell.z === 'General' || cell.z === '@') &&
+        Math.abs(cell.v) < 1e21
+      ) {
+        cell.w = String(cell.v);
+      }
+    }
+  }
+  return workbook;
 }
 
 /**

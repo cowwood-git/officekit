@@ -1,4 +1,5 @@
 import { rowsToCsv } from './csv-cell';
+import { parseNumber } from './csv-stats';
 
 export type Aggregate = 'sum' | 'count' | 'avg' | 'min' | 'max';
 
@@ -17,12 +18,13 @@ export interface PivotResult {
   columnLabels: string[];
 }
 
-export function parseNumeric(value: string): number | null {
-  const cleaned = value.replace(/[,\s₩원%]/g, '');
-  if (cleaned === '') return null;
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : null;
-}
+/** 쉼표·통화 기호·(1,200) 같은 음수 표기까지 통계 도구와 같은 규칙으로 읽는다. */
+export const parseNumeric = parseNumber;
+
+/** 행·열 이름이 빈 줄도 버리지 않고 이 이름으로 모은다. */
+export const BLANK_LABEL = '(빈 칸)';
+
+const labelOf = (value: string | undefined): string => value?.trim() || BLANK_LABEL;
 
 function aggregateValues(values: string[], aggregate: Aggregate): number {
   if (aggregate === 'count') return values.length;
@@ -30,8 +32,9 @@ function aggregateValues(values: string[], aggregate: Aggregate): number {
   if (numbers.length === 0) return 0;
   if (aggregate === 'sum') return numbers.reduce((sum, value) => sum + value, 0);
   if (aggregate === 'avg') return numbers.reduce((sum, value) => sum + value, 0) / numbers.length;
-  if (aggregate === 'min') return Math.min(...numbers);
-  return Math.max(...numbers);
+  // 스프레드(...)는 값이 십만 개를 넘으면 브라우저가 멈춘다.
+  const pick = aggregate === 'min' ? Math.min : Math.max;
+  return numbers.reduce((best, value) => pick(best, value));
 }
 
 function formatAggregate(value: number, aggregate: Aggregate): string {
@@ -47,18 +50,17 @@ export function pivotTable(rows: string[][], options: PivotOptions): PivotResult
   }
   const header = rows[0] ?? [];
   const data = rows.slice(1);
-  const rowLabels = [
-    ...new Set(data.map((row) => row[options.rowColumn] ?? '').filter((value) => value !== '')),
-  ].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
-  const columnLabels = [
-    ...new Set(data.map((row) => row[options.columnColumn] ?? '').filter((value) => value !== '')),
-  ].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+  const rowLabels = [...new Set(data.map((row) => labelOf(row[options.rowColumn])))].sort((a, b) =>
+    a.localeCompare(b, 'ko', { numeric: true }),
+  );
+  const columnLabels = [...new Set(data.map((row) => labelOf(row[options.columnColumn])))].sort(
+    (a, b) => a.localeCompare(b, 'ko', { numeric: true }),
+  );
 
   const buckets = new Map<string, string[]>();
   for (const row of data) {
-    const rowLabel = row[options.rowColumn] ?? '';
-    const columnLabel = row[options.columnColumn] ?? '';
-    if (rowLabel === '' || columnLabel === '') continue;
+    const rowLabel = labelOf(row[options.rowColumn]);
+    const columnLabel = labelOf(row[options.columnColumn]);
     const key = `${rowLabel}\u0000${columnLabel}`;
     const list = buckets.get(key) ?? [];
     list.push(row[options.valueColumn] ?? '');
@@ -76,7 +78,7 @@ export function pivotTable(rows: string[][], options: PivotOptions): PivotResult
     if (options.includeTotals) {
       const all: string[] = [];
       for (const columnLabel of columnLabels) {
-        all.push(...(buckets.get(`${rowLabel}\u0000${columnLabel}`) ?? []));
+        for (const value of buckets.get(`${rowLabel}\u0000${columnLabel}`) ?? []) all.push(value);
       }
       values.push(formatAggregate(aggregateValues(all, options.aggregate), options.aggregate));
     }
@@ -87,13 +89,13 @@ export function pivotTable(rows: string[][], options: PivotOptions): PivotResult
     const totals = columnLabels.map((columnLabel) => {
       const all: string[] = [];
       for (const rowLabel of rowLabels) {
-        all.push(...(buckets.get(`${rowLabel}\u0000${columnLabel}`) ?? []));
+        for (const value of buckets.get(`${rowLabel}\u0000${columnLabel}`) ?? []) all.push(value);
       }
       return formatAggregate(aggregateValues(all, options.aggregate), options.aggregate);
     });
     if (options.includeTotals) {
       const all: string[] = [];
-      for (const values of buckets.values()) all.push(...values);
+      for (const values of buckets.values()) for (const value of values) all.push(value);
       totals.push(formatAggregate(aggregateValues(all, options.aggregate), options.aggregate));
     }
     body.push(['합계', ...totals]);

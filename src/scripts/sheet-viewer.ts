@@ -5,6 +5,8 @@ import {
   formatCellValue,
   isNumericCell,
   paginate,
+  readableCells,
+  SHEET_READ,
   sheetFileName,
   sheetForJson,
 } from '@/lib/sheet';
@@ -267,10 +269,10 @@ export function initSheetViewer(): void {
         const text = await decodeCsv(file, encoding);
         workbook = XLSX.read(text, { type: 'string', cellDates: true });
       } else {
-        workbook = XLSX.read(new Uint8Array(await file.arrayBuffer()), {
-          type: 'array',
-          cellDates: true,
-        });
+        workbook = readableCells(
+          XLSX,
+          XLSX.read(new Uint8Array(await file.arrayBuffer()), { ...SHEET_READ, cellDates: true }),
+        );
       }
 
       const firstName = workbook.SheetNames[0];
