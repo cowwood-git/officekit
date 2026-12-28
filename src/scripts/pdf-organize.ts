@@ -3,6 +3,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { normalizeRotation, organizeFileName, rotateBy } from '@/lib/pdf-organize';
 import { applyQuickAction, type QuickMode } from '@/lib/pdf-quick';
 import { userMessage } from '@/lib/user-message';
@@ -149,7 +150,7 @@ export function initPdfOrganize(): void {
     render();
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     if (busy) return;
     showError('');
     clearResult();
@@ -231,7 +232,7 @@ export function initPdfOrganize(): void {
     } finally {
       busy = false;
     }
-  };
+  });
 
   const apply = async () => {
     const loaded = current;

@@ -1,4 +1,5 @@
 import { formatBytes } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   isValidQrErrorLevel,
   isValidQrSize,
@@ -228,7 +229,7 @@ export function initQrBatch(): void {
     { content: 'https://officekit.kr/tools/quote-generator/', name: '견적서' },
   ];
 
-  const handleFile = async (file: File | undefined) => {
+  const handleFile = latestFile(async (file: File | undefined) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       showError('CSV·XLSX 파일은 5MB 이하만 불러올 수 있습니다.');
@@ -259,7 +260,7 @@ export function initQrBatch(): void {
     } finally {
       fileInput.value = '';
     }
-  };
+  });
 
   const generateZip = async () => {
     if (running) return;

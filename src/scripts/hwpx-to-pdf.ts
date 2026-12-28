@@ -1,5 +1,6 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHangulFile } from '@/lib/hwpx';
+import { latestFile } from '@/lib/latest-file';
 import {
   A4_POINTS,
   imagesToPdf,
@@ -89,7 +90,7 @@ export function initHwpxToPdf(): void {
     if (pageCount) pageCount.textContent = '-';
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearDocument();
     panel.hidden = true;
@@ -126,7 +127,7 @@ export function initHwpxToPdf(): void {
         userMessage(cause, '한글 문서를 읽지 못했습니다. 한글에서 다시 저장한 뒤 시도하세요.'),
       );
     }
-  };
+  });
 
   const run = async () => {
     if (!loaded || running) return;

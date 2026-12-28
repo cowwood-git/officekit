@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { buildPagePlan, insertFileName, type PagePlan, segmentLabel } from '@/lib/pdf-page-insert';
 import { userMessage } from '@/lib/user-message';
 import { copyOnlyPages } from '../lib/pdf-pages';
@@ -144,7 +145,7 @@ export function initPdfPageInsert(): void {
     renderPreview();
   };
 
-  const acceptFile = async (file: File, target: 'base' | 'source') => {
+  const acceptFile = latestFile(async (file: File, target: 'base' | 'source') => {
     showError('');
     revoke();
     const validation = validatePdfSelection([file]);
@@ -200,7 +201,7 @@ export function initPdfPageInsert(): void {
       );
       status.textContent = '';
     }
-  };
+  });
 
   const apply = async () => {
     if (!base || !source || busy) return;

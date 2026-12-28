@@ -1,5 +1,6 @@
 import type { CellObject, Range, WorkBook, WorkSheet } from 'xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   columnLabel,
   formatCellValue,
@@ -238,7 +239,7 @@ export function initSheetViewer(): void {
     return state.xlsx.utils.decode_range(ref);
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearUrls();
     panel.hidden = true;
@@ -327,7 +328,7 @@ export function initSheetViewer(): void {
       );
       status.textContent = '';
     }
-  };
+  });
 
   const setupDownload = (kind: 'csv' | 'json') => {
     if (!state) return;

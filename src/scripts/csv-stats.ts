@@ -8,6 +8,7 @@ import {
   type TableStats,
 } from '@/lib/csv-stats';
 import { formatBytes } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop, byId } from './kit';
@@ -270,7 +271,7 @@ export function initCsvStats(): void {
     }
   };
 
-  const loadFile = async (file: File | undefined) => {
+  const loadFile = latestFile(async (file: File | undefined) => {
     if (!file || running) return;
     if (file.size > MAX_STATS_BYTES) {
       showError(`파일은 ${formatBytes(MAX_STATS_BYTES)} 이하만 분석할 수 있습니다.`);
@@ -303,7 +304,7 @@ export function initCsvStats(): void {
       sheets = [];
       fileName = '';
     }
-  };
+  });
 
   const resetAll = () => {
     sheets = [];

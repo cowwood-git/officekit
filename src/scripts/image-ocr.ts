@@ -1,6 +1,7 @@
 import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
+import { latestFile } from '@/lib/latest-file';
 import {
   normalizeOcrText,
   type OcrLanguage,
@@ -106,7 +107,7 @@ export function initImageOcr(): void {
     if (chars) chars.textContent = `${ocrCharCount(textArea.value)}자`;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
@@ -143,7 +144,7 @@ export function initImageOcr(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const setDownload = (text: string) => {
     if (!download) return;

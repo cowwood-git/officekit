@@ -12,6 +12,7 @@ import {
 import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
 import { fitLabelText, labelRects, labelsPerPage, presetById } from '@/lib/label-print';
+import { latestFile } from '@/lib/latest-file';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop, loadJSZip } from './kit';
@@ -450,7 +451,7 @@ export function initBarcodeGenerator(): void {
         (entry): entry is { row: BarcodeRow; check: { ok: true; value: string } } => entry.check.ok,
       );
 
-  const loadBatch = async (file: File | undefined) => {
+  const loadBatch = latestFile(async (file: File | undefined) => {
     if (!file || running) return;
     if (file.size > MAX_BATCH_BYTES) {
       showError(`CSV·XLSX 파일은 ${formatBytes(MAX_BATCH_BYTES)} 이하만 불러올 수 있습니다.`);
@@ -486,7 +487,7 @@ export function initBarcodeGenerator(): void {
     } finally {
       batchFile.value = '';
     }
-  };
+  });
 
   const renderBatchCanvas = async (
     value: string,

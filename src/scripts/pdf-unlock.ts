@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { isEncryptedPdfError, unlockErrorMessage, unlockedFileName } from '@/lib/pdf-password';
 
 /**
@@ -46,7 +47,7 @@ export function initPdfUnlock(): void {
     if (download) download.hidden = true;
   };
 
-  const select = async (next: File) => {
+  const select = latestFile(async (next: File) => {
     showError('');
     clearResult();
     const validation = validatePdfSelection([next]);
@@ -85,7 +86,7 @@ export function initPdfUnlock(): void {
           ? '열기 암호 없이 인쇄·복사 같은 사용 제한만 걸린 PDF입니다. 암호 없이 제한을 풀 수 있습니다.'
           : '이 PDF를 열 때 쓰는 암호를 입력하세요.';
     if (kind === 'open') password.focus();
-  };
+  });
 
   const run = async () => {
     if (!file || !bytes || kind === 'plain') return;

@@ -7,6 +7,7 @@ import {
   toCsv,
 } from '@/lib/csv-clean';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { createRunGate } from '@/lib/run-gate';
 import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
@@ -238,7 +239,7 @@ export function initCsvClean(): void {
     status.textContent = `${cleaned.stats.inputRows}행 → ${cleaned.stats.outputRows}행으로 정리했습니다.`;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     revoke();
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
@@ -271,7 +272,7 @@ export function initCsvClean(): void {
       showError('표를 읽지 못했습니다. 파일 형식과 인코딩을 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const gate = createRunGate({
     button: runButton,

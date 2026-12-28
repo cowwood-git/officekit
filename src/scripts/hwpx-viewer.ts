@@ -1,5 +1,6 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHangulFile, isHwpFile } from '@/lib/hwpx';
+import { latestFile } from '@/lib/latest-file';
 import { ensureRhwp, loadRhwpModule, type RhwpModule } from '@/lib/rhwp';
 import { userMessage } from '@/lib/user-message';
 
@@ -136,7 +137,7 @@ export function initHwpxViewer(): void {
     updatePager();
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearDocument();
     panel.hidden = true;
@@ -199,7 +200,7 @@ export function initHwpxViewer(): void {
         userMessage(cause, '한글 문서를 읽지 못했습니다. 한글에서 다시 저장한 뒤 시도하세요.'),
       );
     }
-  };
+  });
 
   layoutSelect?.addEventListener('change', () => {
     layout = layoutSelect.value === 'spread' ? 'spread' : 'single';

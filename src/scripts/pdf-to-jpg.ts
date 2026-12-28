@@ -2,6 +2,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { pageFileName, planPages } from '@/lib/pdf-image';
 import { loadJSZip } from './kit';
 
@@ -76,7 +77,7 @@ export function initPdfToJpg(): void {
     current = null;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     clearResult();
     showError([]);
     await dispose();
@@ -122,7 +123,7 @@ export function initPdfToJpg(): void {
       ]);
       status.textContent = '';
     }
-  };
+  });
 
   const convert = async () => {
     const loaded = current;

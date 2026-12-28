@@ -9,6 +9,7 @@ import {
   filterCss,
   isDefaultFilters,
 } from '@/lib/image-filter';
+import { latestFile } from '@/lib/latest-file';
 import { filterPixels } from '@/lib/pixel-filter';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
@@ -166,7 +167,7 @@ export function initImageFilter(): void {
     applyButton.disabled = false;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!file.type.startsWith('image/') && !isHeic(file)) {
@@ -206,7 +207,7 @@ export function initImageFilter(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of controls) {
     control.input?.addEventListener('input', () => {

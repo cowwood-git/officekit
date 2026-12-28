@@ -1,5 +1,6 @@
 import type { PptxViewer as PptxViewerType } from '@aiden0z/pptx-renderer';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   elementToJpeg,
   imagesToPdf,
@@ -108,7 +109,7 @@ export function initPptxToPdf(): void {
     if (slideCount) slideCount.textContent = '-';
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearDocument();
     panel.hidden = true;
@@ -196,7 +197,7 @@ export function initPptxToPdf(): void {
         ),
       );
     }
-  };
+  });
 
   const renderPptxSlides = async (
     current: LoadedPptx,

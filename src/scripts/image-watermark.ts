@@ -2,6 +2,7 @@ import { displayScale, type Size } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
+import { latestFile } from '@/lib/latest-file';
 import { outputScaleFor } from '@/lib/watermark';
 import { drawWatermark, type WatermarkLayout } from '@/lib/watermark-canvas';
 import { heicAsReadable } from './heic-file';
@@ -142,7 +143,7 @@ export function initImageWatermark(): void {
     drawPreview();
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
 
@@ -185,7 +186,7 @@ export function initImageWatermark(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of [
     textInput,

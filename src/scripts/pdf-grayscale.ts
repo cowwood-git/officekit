@@ -1,6 +1,7 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   GRAY_MAX_PAGES,
   GRAY_QUALITY,
@@ -71,7 +72,7 @@ export function initPdfGrayscale(): void {
     doc = null;
   };
 
-  const select = async (next: File) => {
+  const select = latestFile(async (next: File) => {
     showError('');
     clearResult();
     const validation = validatePdfSelection([next]);
@@ -107,7 +108,7 @@ export function initPdfGrayscale(): void {
       status.textContent = '';
       showError('PDF를 열 수 없습니다. 암호가 걸렸다면 PDF 암호 풀기로 먼저 푸세요.');
     }
-  };
+  });
 
   const run = async () => {
     if (!doc || !file || running) return;

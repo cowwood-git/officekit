@@ -14,6 +14,7 @@ import {
   xlsxFileName,
 } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { createRunGate } from '@/lib/run-gate';
 import { readableCells, SHEET_READ, tableSheet } from '@/lib/sheet';
 import { decodeDelimited } from '@/lib/table-file';
@@ -199,7 +200,7 @@ export function initCsvXlsx(): void {
     runButton.textContent = toXlsx ? 'XLSX로 변환' : 'CSV로 변환';
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     revoke();
     gate.reset();
@@ -272,7 +273,7 @@ export function initCsvXlsx(): void {
         ),
       );
     }
-  };
+  });
 
   const reloadDelimited = async () => {
     if (state?.direction !== 'to-xlsx') return;

@@ -1,6 +1,7 @@
 import type { PDFDocument as PDFDocumentType } from 'pdf-lib';
 import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { chunkPages, formatPageList, parsePageRanges } from '@/lib/pdf-split';
 import { runWithProgress } from '@/lib/work-progress';
 import { copyOnlyPages } from '../lib/pdf-pages';
@@ -87,7 +88,7 @@ export function initPdfSplit(): void {
     }
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     clearResult();
     showError([]);
 
@@ -124,7 +125,7 @@ export function initPdfSplit(): void {
       showError(['PDF를 읽을 수 없습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.']);
       status.textContent = '';
     }
-  };
+  });
 
   const loadSource = async () => {
     if (!current) throw new Error('파일이 없습니다.');

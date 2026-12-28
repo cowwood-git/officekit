@@ -1,5 +1,6 @@
 import { type Aggregate, pivotFileName, pivotTable, pivotToCsv } from '@/lib/csv-pivot';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { createRunGate } from '@/lib/run-gate';
 import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
@@ -192,7 +193,7 @@ export function initCsvPivot(): void {
     valueSelect.value = previousValue || String(Math.min(headers.length - 1, 2));
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     revoke();
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
@@ -222,7 +223,7 @@ export function initCsvPivot(): void {
       showError('표를 읽지 못했습니다. 파일 형식과 인코딩을 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const gate = createRunGate({
     button: runButton,

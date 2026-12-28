@@ -6,6 +6,7 @@ import {
   toMarkdownTable,
 } from '@/lib/csv-table';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { createRunGate } from '@/lib/run-gate';
 import { readTableFile } from '@/lib/table-file';
 
@@ -112,7 +113,7 @@ export function initCsvTable(): void {
     status.textContent = `${loaded.rows.length - 1}행을 ${isMarkdown ? 'Markdown' : 'HTML'} 표로 만들었습니다.`;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     revoke();
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
@@ -142,7 +143,7 @@ export function initCsvTable(): void {
       showError('표를 읽지 못했습니다. 파일 형식과 인코딩을 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const gate = createRunGate({
     button: runButton,

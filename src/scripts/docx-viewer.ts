@@ -1,5 +1,6 @@
 import { charCount, docxTextFileName, isDoc, isWordFile, wordCount } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { printPages } from '@/lib/print-pages';
 import { overflowMessage, pageHeight, pageWidth, renderWordPages } from '@/lib/word-doc';
 
@@ -103,7 +104,7 @@ export function initDocxViewer(): void {
     if (download) download.hidden = true;
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearDownload();
     panel.hidden = true;
@@ -174,7 +175,7 @@ export function initDocxViewer(): void {
       showError('문서를 열지 못했습니다. 암호가 걸렸거나 손상된 DOC·DOCX인지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   drop.addEventListener('dragover', (event) => {
     event.preventDefault();

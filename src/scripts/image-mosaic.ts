@@ -10,6 +10,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
+import { latestFile } from '@/lib/latest-file';
 import { blurPixels } from '@/lib/pixel-filter';
 import { blurRadius, centeredRegion, exportScaleFor, mosaicBlock } from '@/lib/redact';
 import { heicAsReadable } from './heic-file';
@@ -333,7 +334,7 @@ export function initImageMosaic(): void {
     schedule();
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
 
@@ -386,7 +387,7 @@ export function initImageMosaic(): void {
       showError('이미지를 불러오지 못했습니다. 다른 형식으로 다시 시도해 주세요.');
       status.textContent = '';
     }
-  };
+  });
 
   // ── 영역 조작 ──────────────────────────────────────────────────────────
   let drag: {

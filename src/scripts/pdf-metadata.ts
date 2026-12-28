@@ -1,6 +1,7 @@
 import type { PDFDocument } from 'pdf-lib';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   applyMetadata,
   cleanMetadata,
@@ -114,7 +115,7 @@ export function initPdfMetadata(): void {
     };
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     if (running) return;
     showError('');
     clearResult();
@@ -152,7 +153,7 @@ export function initPdfMetadata(): void {
       showError('PDF를 열 수 없습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const run = async () => {
     const loaded = current;

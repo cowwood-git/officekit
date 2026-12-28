@@ -2,6 +2,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   fitPageOnSheet,
   type Orientation,
@@ -167,7 +168,7 @@ export function initPdfResize(): void {
     void renderPreview();
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     if (running) return;
     showError('');
     clearResult();
@@ -211,7 +212,7 @@ export function initPdfResize(): void {
       showError('PDF를 열 수 없습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const run = async () => {
     const loaded = current;

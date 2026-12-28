@@ -3,6 +3,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { splitRects } from '@/lib/image-split';
+import { latestFile } from '@/lib/latest-file';
 import { heicAsReadable } from './heic-file';
 import { loadJSZip } from './kit';
 
@@ -121,7 +122,7 @@ export function initImageSplit(): void {
     applyButton.disabled = tiles.length > MAX_TILES;
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!file.type.startsWith('image/') && !isHeic(file)) {
@@ -151,7 +152,7 @@ export function initImageSplit(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of [rowsSelect, colsSelect]) {
     control.addEventListener('change', () => {

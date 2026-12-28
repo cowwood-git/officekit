@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { type BgOutput, cutoutName, downloadMb, isHexColor } from '@/lib/remove-bg';
 import { clearBgModel, ensureServiceWorkerControl, hasBgModel } from '@/lib/storage-admin';
 import { heicAsReadable } from './heic-file';
@@ -158,7 +159,7 @@ export function initRemoveBg(): void {
     setProgress(0);
   };
 
-  const accept = async (file: File) => {
+  const accept = latestFile(async (file: File) => {
     reset();
     if (file.size > MAX_FILE_BYTES) {
       showError(`사진 한 장은 ${formatBytes(MAX_FILE_BYTES)}까지 넣을 수 있습니다.`);
@@ -180,7 +181,7 @@ export function initRemoveBg(): void {
     } catch {
       showError('이 파일은 사진으로 읽을 수 없습니다. JPG·PNG·WebP·HEIC 사진을 넣어 주세요.');
     }
-  };
+  });
 
   const run = async () => {
     if (!source) return;

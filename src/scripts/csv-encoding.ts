@@ -9,6 +9,7 @@ import {
   previewLines,
 } from '@/lib/csv-encoding';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 
 interface State {
   name: string;
@@ -149,7 +150,7 @@ export function initCsvEncoding(): void {
     }
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     if (file.size > MAX_TOTAL_BYTES) {
       showError(`파일이 너무 큽니다. ${formatBytes(MAX_TOTAL_BYTES)} 이하 파일을 넣어 주세요.`);
       return;
@@ -159,7 +160,7 @@ export function initCsvEncoding(): void {
     panel.hidden = false;
     sourceSelect.value = 'auto';
     await render();
-  };
+  });
 
   input.addEventListener('change', () => {
     const file = input.files?.[0];

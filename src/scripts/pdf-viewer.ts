@@ -1,6 +1,7 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { clampPage, fitWidthZoom, nextZoom } from '@/lib/pdf-viewer';
 
 /**
@@ -133,7 +134,7 @@ export function initPdfViewer(): void {
     status.textContent = '';
   };
 
-  const open = async (file: File) => {
+  const open = latestFile(async (file: File) => {
     showError('');
     const validation = validatePdfSelection([file]);
     if (!validation.ok) {
@@ -206,7 +207,7 @@ export function initPdfViewer(): void {
             : 'PDF를 열 수 없습니다. 파일이 손상되지 않았는지 확인하세요.';
       showError(message);
     }
-  };
+  });
 
   input.addEventListener('change', () => {
     const file = input.files?.[0];

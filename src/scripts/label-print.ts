@@ -14,6 +14,7 @@ import {
   presetById,
   rowsFromTable,
 } from '@/lib/label-print';
+import { latestFile } from '@/lib/latest-file';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
@@ -277,7 +278,7 @@ export function initLabelPrint(): void {
     { name: '이인연', postal: '03154', address: '서울시 종로구 사직로 1', phone: '02-000-0000' },
   ];
 
-  const handleFile = async (file: File | undefined) => {
+  const handleFile = latestFile(async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_CSV_BYTES) {
       showError('CSV·XLSX 파일은 5MB 이하만 불러올 수 있습니다.');
@@ -310,7 +311,7 @@ export function initLabelPrint(): void {
     } finally {
       fileInput.value = '';
     }
-  };
+  });
 
   const drawLabel = (
     page: import('pdf-lib').PDFPage,

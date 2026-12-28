@@ -9,6 +9,7 @@ import {
 } from '@/lib/csv-pdf';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { readTableFile } from '@/lib/table-file';
 
 interface State {
@@ -196,7 +197,7 @@ export function initCsvPdf(): void {
     }
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
@@ -228,7 +229,7 @@ export function initCsvPdf(): void {
       showError('표를 읽지 못했습니다. 파일 형식과 인코딩을 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of [titleInput, sizeSelect, orientationSelect, fontRange, headerCheck]) {
     control?.addEventListener('input', () => {

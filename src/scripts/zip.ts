@@ -1,5 +1,6 @@
 import type JSZip from 'jszip';
 import { formatBytes } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { decodeDelimited } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import {
@@ -196,7 +197,7 @@ export function initZipTool(): void {
     updateExtractState();
   };
 
-  const loadZip = async (file: File | undefined) => {
+  const loadZip = latestFile(async (file: File | undefined) => {
     if (!file || running) return;
     if (file.size > MAX_ZIP_BYTES) {
       showError(`ZIP 파일은 ${formatBytes(MAX_ZIP_BYTES)} 이하만 열 수 있습니다.`);
@@ -255,7 +256,7 @@ export function initZipTool(): void {
       running = false;
       updateExtractState();
     }
-  };
+  });
 
   const previewEntry = async (entry: ZipEntry) => {
     if (!zip) return;

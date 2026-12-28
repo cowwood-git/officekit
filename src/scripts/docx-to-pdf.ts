@@ -1,5 +1,6 @@
 import { isWordFile } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   A4_POINTS,
   elementToJpeg,
@@ -80,7 +81,7 @@ export function initDocxToPdf(): void {
     return element;
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     clearResult();
     clearHost();
@@ -126,7 +127,7 @@ export function initDocxToPdf(): void {
         ),
       );
     }
-  };
+  });
 
   const run = async () => {
     if (!host || running) return;

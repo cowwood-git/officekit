@@ -11,6 +11,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
 import { parseJson } from '@/lib/json-numbers';
+import { latestFile } from '@/lib/latest-file';
 import { runLabel } from '@/lib/run-gate';
 import { userMessage } from '@/lib/user-message';
 
@@ -209,7 +210,7 @@ export function initCsvJson(): void {
     }
   };
 
-  const loadFile = async (file: File) => {
+  const loadFile = latestFile(async (file: File) => {
     showError('');
     clearOutput();
 
@@ -240,7 +241,7 @@ export function initCsvJson(): void {
       showError('파일을 읽지 못했습니다.');
       status.textContent = '';
     }
-  };
+  });
 
   modes.addEventListener('click', (event) => {
     const target = event.target;

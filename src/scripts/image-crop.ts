@@ -11,6 +11,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
+import { latestFile } from '@/lib/latest-file';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -180,7 +181,7 @@ export function initImageCrop(): void {
     return { url: URL.createObjectURL(blob), size: { width, height }, scale };
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!file.type.startsWith('image/') && !isHeic(file)) {
@@ -238,7 +239,7 @@ export function initImageCrop(): void {
       showError('이미지를 불러오지 못했습니다. 다른 형식으로 다시 시도해 주세요.');
       status.textContent = '';
     }
-  };
+  });
 
   // ── 포인터로 크롭 영역 조정 ─────────────────────────────────────────────
   let drag: {

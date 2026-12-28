@@ -16,6 +16,7 @@ import {
 } from '@/lib/csv-chart';
 import { trimEmptyEdges } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 
@@ -581,7 +582,7 @@ export function initCsvChart(): void {
     }, 'image/png');
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     revoke();
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
@@ -638,7 +639,7 @@ export function initCsvChart(): void {
       status.textContent = '';
       showError(userMessage(cause, '표를 읽지 못했습니다.'));
     }
-  };
+  });
 
   for (const control of [
     typeSelect,

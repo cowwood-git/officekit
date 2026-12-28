@@ -1,4 +1,5 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { userMessage } from '@/lib/user-message';
 import {
   type CalendarEvent,
@@ -232,7 +233,7 @@ export function initVcfIcsViewer(): void {
     csvTimer = window.setTimeout(clearCsv, 5000);
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clear();
     if (!/\.(vcf|vcs|ics|ical)$/i.test(file.name)) {
@@ -269,7 +270,7 @@ export function initVcfIcsViewer(): void {
       status.textContent = '';
       showError(userMessage(cause, '파일을 읽지 못했습니다. VCF·ICS 형식인지 확인하세요.'));
     }
-  };
+  });
 
   drop.addEventListener('dragover', (event) => {
     event.preventDefault();

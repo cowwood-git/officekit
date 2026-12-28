@@ -12,6 +12,7 @@ import {
   type View,
 } from '@/lib/id-photo';
 import { setDpi } from '@/lib/image-dpi';
+import { latestFile } from '@/lib/latest-file';
 import { heicAsReadable } from './heic-file';
 import { removeBackgroundInWorker, toModelInput } from './remove-bg-client';
 
@@ -143,7 +144,7 @@ export function initIdPhoto(): void {
     render();
   };
 
-  const select = async (file: File) => {
+  const select = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!file.type.startsWith('image/') && !/\.(heic|heif)$/i.test(file.name)) {
@@ -168,7 +169,7 @@ export function initIdPhoto(): void {
       status.textContent = '';
       showError('사진을 열 수 없습니다. 다른 파일로 시도하세요.');
     }
-  };
+  });
 
   const run = async () => {
     if (!image) return;

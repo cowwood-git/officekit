@@ -246,6 +246,8 @@ export function initQrReader(): void {
       bitmap.close();
 
       const detected = await detectCanvas(canvas);
+      // 분석하는 사이 다른 사진을 골랐으면 앞 사진의 결과를 보여 주지 않는다.
+      if (file !== pendingFile) return;
       if (detected) {
         showResult(detected.text, detected.format);
       } else {
@@ -253,6 +255,7 @@ export function initQrReader(): void {
         status.textContent = '';
       }
     } catch (cause) {
+      if (file !== pendingFile) return;
       console.error(cause);
       showError('이미지를 읽지 못했습니다.');
       status.textContent = '';

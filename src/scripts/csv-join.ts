@@ -1,5 +1,6 @@
 import { type JoinType, joinFileName, joinTables, joinToCsv } from '@/lib/csv-join';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { createRunGate } from '@/lib/run-gate';
 import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
@@ -181,7 +182,7 @@ export function initCsvJoin(): void {
     select.value = previous || '0';
   };
 
-  const acceptFile = async (which: 'left' | 'right', file: File) => {
+  const acceptFile = latestFile(async (which: 'left' | 'right', file: File) => {
     showError('');
     if (!/\.(csv|tsv|xlsx|xls|ods)$/i.test(file.name)) {
       showError('CSV·TSV·XLSX·XLS·ODS 파일만 사용할 수 있습니다.');
@@ -217,7 +218,7 @@ export function initCsvJoin(): void {
       showError('표를 읽지 못했습니다. 파일 형식과 인코딩을 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   const bindDrop = (drop: HTMLElement, input: HTMLInputElement, which: 'left' | 'right') => {
     drop.addEventListener('dragover', (event) => {

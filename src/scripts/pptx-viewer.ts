@@ -1,5 +1,6 @@
 import type { PptxViewer as PptxViewerType, SlideHandle } from '@aiden0z/pptx-renderer';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { userMessage } from '@/lib/user-message';
 
 type WebPptPresentation = import('@web-ppt/core').Presentation;
@@ -188,7 +189,7 @@ export function initPptxViewer(): void {
     }
   };
 
-  const load = async (file: File) => {
+  const load = latestFile(async (file: File) => {
     showError('');
     panel.hidden = true;
     destroy();
@@ -246,7 +247,7 @@ export function initPptxViewer(): void {
         userMessage(cause, 'PPTX를 읽지 못했습니다. PowerPoint에서 다시 저장한 뒤 시도하세요.'),
       );
     }
-  };
+  });
 
   drop.addEventListener('dragover', (event) => {
     event.preventDefault();

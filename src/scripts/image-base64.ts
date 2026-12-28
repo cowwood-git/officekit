@@ -9,6 +9,7 @@ import {
   snippetsFor,
 } from '@/lib/base64-image';
 import { formatBytes } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { bindDrop, byId, copyText, errorSetter } from './kit';
 
 /** 이미지 Base64 — 이미지 → data URI·HTML·CSS 코드, 붙여 넣은 Base64 → 이미지 파일. */
@@ -43,7 +44,7 @@ export function initImageBase64(): void {
     output.value = snippets[(format?.value as keyof typeof snippets) ?? 'dataUri'] ?? uri;
   };
 
-  const encode = async (file: File) => {
+  const encode = latestFile(async (file: File) => {
     showError('');
     if (file.size > BASE64_MAX_BYTES) {
       showError(`${formatBytes(BASE64_MAX_BYTES)} 이하 이미지만 바꿀 수 있습니다.`);
@@ -71,7 +72,7 @@ export function initImageBase64(): void {
     }
     if (encodePanel) encodePanel.hidden = false;
     renderOutput();
-  };
+  });
 
   const runDecode = () => {
     showDecodeError('');

@@ -2,6 +2,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { exifFacts, exifMapUrl } from '@/lib/image-info';
+import { latestFile } from '@/lib/latest-file';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -129,7 +130,7 @@ export function initImageInfo(): void {
     }
   };
 
-  const acceptFile = async (file: File) => {
+  const acceptFile = latestFile(async (file: File) => {
     showError('');
     clearResult();
     if (!file.type.startsWith('image/') && !isHeic(file)) {
@@ -182,7 +183,7 @@ export function initImageInfo(): void {
       showError('이미지를 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   applyButton.addEventListener(
     'click',

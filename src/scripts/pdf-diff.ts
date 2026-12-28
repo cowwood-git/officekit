@@ -2,6 +2,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import {
   comparePdfPages,
   MAX_COMPARE_PAGES,
@@ -120,7 +121,7 @@ export function initPdfDiff(): void {
     }
   };
 
-  const load = async (file: File, side: 'old' | 'new') => {
+  const load = latestFile(async (file: File, side: 'old' | 'new') => {
     showError('');
     hideOcrSuggest();
     revoke();
@@ -178,7 +179,7 @@ export function initPdfDiff(): void {
       status.textContent = '';
       updateReady();
     }
-  };
+  });
 
   const extract = async (pdf: LoadedPdf, label: string): Promise<string[]> => {
     const pages: string[] = [];

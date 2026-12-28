@@ -8,6 +8,7 @@ import {
   rgbToHex,
 } from '@/lib/color-palette';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
 import { heicAsReadable } from './heic-file';
 import { bindDrop, byId, copyText, errorSetter } from './kit';
 
@@ -64,7 +65,7 @@ export function initImageColors(): void {
     swatches.replaceChildren(...swatchList.map((swatch) => chip(swatch, swatch.share)));
   };
 
-  const select = async (file: File) => {
+  const select = latestFile(async (file: File) => {
     showError('');
     if (!file.type.startsWith('image/') && !/\.(heic|heif)$/i.test(file.name)) {
       showError('이미지 파일을 넣어 주세요.');
@@ -96,7 +97,7 @@ export function initImageColors(): void {
       console.error(cause);
       showError('이미지를 열 수 없습니다.');
     }
-  };
+  });
 
   canvas.addEventListener('click', (event) => {
     const rect = canvas.getBoundingClientRect();
