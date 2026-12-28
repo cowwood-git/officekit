@@ -11,7 +11,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { expect, type Page, test } from '@playwright/test';
+import { type Download, expect, type Page, test } from '@playwright/test';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 
@@ -124,12 +124,12 @@ async function snapshot(page: Page) {
       return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
     };
     const main = document.querySelector('main') ?? document.body;
-    const alerts = [...main.querySelectorAll('[role="alert"], .notice-warn, .error')]
+    const alerts = [...main.querySelectorAll('[role="alert"], .error')]
       .filter(visible)
       .map((el) => (el as HTMLElement).innerText.trim())
       .filter(Boolean);
     return {
-      text: (main as HTMLElement).innerText.length,
+      text: (main as HTMLElement).innerText,
       media: [...main.querySelectorAll('canvas, img, svg, video, table, li')].filter(visible)
         .length,
       alerts,
@@ -149,7 +149,10 @@ async function waitReaction(
     await page.waitForTimeout(500);
     now = await snapshot(page);
     if (now.alerts.length > before.alerts.length) return { reacted: true, ...now };
-    if (Math.abs(now.text - before.text) > 15 || now.media > before.media) {
+    if (
+      (now.text !== before.text && !/(중…|중\.\.\.)/.test(now.text)) ||
+      now.media > before.media
+    ) {
       // 잠깐 더 기다려 뒤늦게 뜨는 안내까지 본다.
       await page.waitForTimeout(1500);
       return { reacted: true, ...(await snapshot(page)) };
@@ -206,27 +209,47 @@ async function runAndDownload(
   const button = primaryButton(page);
   if ((await button.count()) === 0) return { note: '실행 버튼 없음', problem: null };
   const label = ((await button.innerText()).trim() || '(이름 없음)').slice(0, 20);
-  const direct = page.waitForEvent('download', { timeout: 8_000 }).catch(() => null);
+  if (label.startsWith('복사')) return { note: '복사 도구 — 받을 결과 없음', problem: null };
+  const known = new Set((await snapshot(page)).alerts);
+  let download: Download | null = null;
+  page.once('download', (d) => {
+    download = d;
+  });
   await button.click();
-  let download = await direct;
-  if (!download) {
-    const control = downloadControl(page);
-    try {
-      await control.waitFor({ state: 'visible', timeout });
-    } catch {
-      const alerts = (await snapshot(page)).alerts;
-      if (alerts.length)
-        return {
-          note: `«${label}» 후 안내`,
-          problem: `실행 후 안내: ${alerts.join(' / ').slice(0, 160)}`,
-        };
-      return { note: `«${label}» 실행 — 받을 결과 없음`, problem: null };
+  // 바로 내려받기 · 받기 단추 · 새 안내 중 먼저 나오는 것을 본다.
+  const control = downloadControl(page);
+  const deadline = Date.now() + timeout;
+  while (!download && Date.now() < deadline) {
+    await page.waitForTimeout(300);
+    if (download) break;
+    const fresh = (await snapshot(page)).alerts.filter((text) => !known.has(text));
+    if (fresh.length) {
+      const text = fresh.join(' / ').slice(0, 160);
+      // «코드·이미지를 찾지 못했습니다»는 그 파일에 없다는 바른 안내다.
+      const failed =
+        !/찾지 못/.test(text) &&
+        /못했|못합|실패|오류|손상|열 수 없|지원하지|문제가 발생/.test(text);
+      return {
+        note: `«${label}» 후 안내: ${text}`,
+        problem: failed ? `실행 후 실패 안내: ${text}` : null,
+      };
     }
-    const wait = page.waitForEvent('download', { timeout: 30_000 }).catch(() => null);
-    await control.click();
-    download = await wait;
-    if (!download) return { note: `«${label}» 실행 — 받기 단추가 내려받기를 안 함`, problem: null };
+    if (await control.isVisible()) {
+      const wait = page.waitForEvent('download', { timeout: 30_000 }).catch(() => null);
+      await control.click();
+      download = await wait;
+      if (!download)
+        return {
+          note: `«${label}» 실행 — 받기 단추가 내려받기를 안 함`,
+          problem: '내려받기 안 됨',
+        };
+    }
   }
+  if (!download) return { note: `«${label}» 실행 — 받을 결과 없음`, problem: null };
+  return inspectDownload(label, download);
+}
+
+async function inspectDownload(label: string, download: Download) {
   const path = await download.path();
   const name = download.suggestedFilename();
   const problem = path ? await inspectOutput(name, readFileSync(path)) : '내려받기 경로 없음';
@@ -262,7 +285,8 @@ for (const t of tools) {
         } else {
           const run = await runAndDownload(page, reactTimeout);
           note = run.note;
-          if (run.problem) {
+          const refused = run.problem?.startsWith('실행 후 실패 안내') && MAY_REJECT.has(fname);
+          if (run.problem && !refused) {
             verdict = 'bad-output';
             note = `${run.note} · ${run.problem}`;
           }
@@ -294,7 +318,7 @@ for (const t of tools) {
           // 반응은 했는데 안내가 없다 — 실행까지 눌러 결과가 깨졌는지 본다.
           const run = await runAndDownload(page, 30_000);
           note = run.note;
-          if (run.problem && !run.problem.startsWith('실행 후 안내')) verdict = 'bad-output';
+          if (run.problem && !run.problem.startsWith('실행 후 실패 안내')) verdict = 'bad-output';
           else if (!run.problem) {
             verdict = 'no-warning';
             test.info().annotations.push({ type: '안내 없음', description: run.note });

@@ -256,3 +256,39 @@ test.describe('실제 한글 문서(HWP·HWPX)', () => {
     });
   }
 });
+
+test.describe('아이폰 HEIC 두 장 이상 쓰는 도구', () => {
+  for (const tool of ['image-collage', 'image-merge']) {
+    test(`${tool}: HEIC와 JPG를 함께 넣어 결과를 받는다`, async ({ page }) => {
+      await page.goto(`/tools/${tool}/`);
+      const input = page.locator('main input[type="file"]').first();
+      await input.setInputFiles([C('heic-example.heic'), C('jpg-exif-landscape-1.jpg')]);
+      const run = page.locator('main button.btn:not(.btn-secondary):visible:enabled').first();
+      await run.click({ timeout: 60_000 });
+      const control = 'main [id$="download"]:visible >> nth=0';
+      await page.locator(control).waitFor({ timeout: 60_000 });
+      const { buffer } = await download(page, control);
+      const { channels } = await sharp(buffer).stats();
+      expect(Math.max(...channels.map((c) => c.stdev)), '빈 그림이 아님').toBeGreaterThan(10);
+    });
+  }
+});
+
+test('한글 뷰어: 효과가 걸린 그림 4개가 모두 보인다(자르기 범위가 그림 안)', async ({ page }) => {
+  // @rhwp/core 0.9.0은 그림 효과가 있으면 원본 크기를 잘못 읽어 네 번째 그림이 빈 칸이었다(0.9.1에서 고침).
+  await page.goto('/tools/hwpx-viewer/');
+  await page.setInputFiles('#hv-input', C('hwp-picture.hwp'));
+  await page.locator('#hv-content .hwp-svg-page svg').first().waitFor({ timeout: 60_000 });
+  const boxes = await page
+    .locator('#hv-content .hwp-svg-page svg svg:has(> image)')
+    .evaluateAll((els) =>
+      els.map((el) => (el.getAttribute('viewBox') ?? '').split(/\s+/).map(Number)),
+    );
+  expect(boxes).toHaveLength(4);
+  for (const [x = -1, y = -1, w = 0, h = 0] of boxes) {
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(w).toBeGreaterThan(100);
+    expect(y + h).toBeLessThanOrEqual(110.5);
+  }
+});
