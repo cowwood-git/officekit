@@ -292,3 +292,67 @@ test('한글 뷰어: 효과가 걸린 그림 4개가 모두 보인다(자르기 
     expect(y + h).toBeLessThanOrEqual(110.5);
   }
 });
+
+test.describe('값을 넣어야 결과가 나오는 PDF 도구', () => {
+  test('암호 걸기 → 풀기: 실제 논문이 잠기고, 풀면 글자가 원본과 같다', async ({ page }) => {
+    const src = await pdfPageTexts(readFileSync(C('pdf-paper.pdf')));
+    await page.goto('/tools/pdf-protect/');
+    await page.setInputFiles('#pp-input', C('pdf-paper.pdf'));
+    await page.fill('#pp-password', '견적2027!');
+    await page.fill('#pp-confirm', '견적2027!');
+    await page.click('#pp-apply');
+    await expect(page.locator('#pp-result')).toBeVisible({ timeout: 90_000 });
+    const locked = await download(page, '#pp-download');
+    const { doc } = await mupdfDoc(locked.buffer);
+    expect(doc.needsPassword()).toBe(true);
+    expect(doc.authenticatePassword('틀린암호')).toBe(0);
+    expect(doc.authenticatePassword('견적2027!')).not.toBe(0);
+
+    // 잠긴 파일을 다른 도구에 넣으면 한글로 이유를 알려 준다.
+    const file = { name: '잠긴.pdf', mimeType: 'application/pdf', buffer: locked.buffer };
+    for (const tool of ['pdf-merge', 'pdf-page-insert', 'pdf-organize', 'pdf-compress']) {
+      await page.goto(`/tools/${tool}/`);
+      await page.locator('main input[type="file"]').first().setInputFiles(file);
+      const alert = page.locator('main [role="alert"]:visible').filter({ hasText: '암호' });
+      await expect(alert.first(), tool).toBeVisible({ timeout: 30_000 });
+      await expect(alert.first(), tool).not.toContainText('PDFDocument');
+    }
+
+    await page.goto('/tools/pdf-unlock/');
+    await page.setInputFiles('#pu-input', file);
+    await page.fill('#pu-password', '견적2027!');
+    await page.click('#pu-apply');
+    await expect(page.locator('#pu-result')).toBeVisible({ timeout: 90_000 });
+    const opened = await download(page, '#pu-download');
+    expect(await pdfPageTexts(opened.buffer)).toEqual(src);
+  });
+
+  test('가리기: 덮은 쪽의 글자가 파일에서 실제로 사라지고 다른 쪽은 그대로다', async ({ page }) => {
+    const src = await pdfPageTexts(readFileSync(C('pdf-paper.pdf')));
+    await page.goto('/tools/pdf-redact/');
+    await page.setInputFiles('#rd-input', C('pdf-paper.pdf'));
+    await expect(page.locator('#rd-preview-label')).toContainText('1 / 14쪽', { timeout: 30_000 });
+    await page.waitForFunction(
+      () => !document.querySelector('[data-tool-body]')?.classList.contains('is-loading'),
+    );
+    const overlay = page.locator('#rd-overlay');
+    await overlay.scrollIntoViewIfNeeded();
+    const size = await overlay.boundingBox();
+    if (!size) throw new Error('미리보기 없음');
+    // 제목이 있는 위쪽 1/4을 덮는다.
+    await overlay.dragTo(overlay, {
+      sourcePosition: { x: size.width * 0.05, y: size.height * 0.05 },
+      targetPosition: { x: size.width * 0.95, y: size.height * 0.25 },
+    });
+    await expect(page.locator('#rd-preview-label')).toContainText('가리기 1개');
+    await page.click('#rd-apply');
+    await expect(page.locator('#rd-result')).toBeVisible({ timeout: 90_000 });
+    const { buffer } = await download(page, '#rd-download');
+    const out = await pdfPageTexts(buffer);
+    expect(out).toHaveLength(14);
+    expect(out[0]).not.toContain('Trace-based');
+    expect(out[1]).toBe(src[1]);
+    // 화면에만 덮은 것이 아니라 원본 글자 자료 자체가 없어야 한다.
+    expect(buffer.includes(Buffer.from('Trace-based'))).toBe(false);
+  });
+});
