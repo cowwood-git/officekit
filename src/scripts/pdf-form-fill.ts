@@ -106,6 +106,7 @@ export function initPdfFormFill(): void {
     if (field.type === 'text') {
       if (field.multiline) {
         const textarea = document.createElement('textarea');
+        if (field.maxLength) textarea.maxLength = field.maxLength;
         textarea.id = id;
         textarea.rows = 3;
         textarea.value = field.value;
@@ -115,6 +116,7 @@ export function initPdfFormFill(): void {
       const inputElement = document.createElement('input');
       inputElement.id = id;
       inputElement.type = 'text';
+      if (field.maxLength) inputElement.maxLength = field.maxLength;
       inputElement.value = field.value;
       inputElement.disabled = field.readOnly;
       return inputElement;
@@ -175,12 +177,7 @@ export function initPdfFormFill(): void {
   const renderFields = () => {
     if (!current) return;
     fieldList.replaceChildren();
-    const query = filter.value.trim().toLowerCase();
-    let visible = 0;
-
     current.fields.forEach((field, index) => {
-      if (query && !field.name.toLowerCase().includes(query)) return;
-      visible += 1;
       const row = document.createElement('div');
       row.className = 'pf-field';
 
@@ -203,11 +200,25 @@ export function initPdfFormFill(): void {
       row.append(head, createControl(field, index));
       fieldList.append(row);
     });
+    filterFields();
+  };
+
+  // 검색은 줄을 숨기기만 한다. 다시 그리면 입력하던 값이 사라지고, 빠진 칸이 빈 값으로 저장된다.
+  const filterFields = () => {
+    if (!current) return;
+    const query = filter.value.trim().toLowerCase();
+    let visible = 0;
+    fieldList.querySelector('.pf-empty')?.remove();
+    fieldList.querySelectorAll<HTMLElement>('.pf-field').forEach((row, index) => {
+      const name = current?.fields[index]?.name.toLowerCase() ?? '';
+      row.hidden = query !== '' && !name.includes(query);
+      if (!row.hidden) visible += 1;
+    });
 
     if (fieldCount) fieldCount.textContent = `${visible} / ${current.fields.length}개 필드`;
     if (visible === 0) {
       const empty = document.createElement('p');
-      empty.className = 'muted';
+      empty.className = 'muted pf-empty';
       empty.textContent = '검색과 일치하는 필드가 없습니다.';
       fieldList.append(empty);
     }
@@ -302,6 +313,7 @@ export function initPdfFormFill(): void {
             value: field.getText() ?? '',
             options: [],
             multiline: field.isMultiline(),
+            maxLength: field.getMaxLength(),
             readOnly: field.isReadOnly(),
           };
         }
@@ -438,7 +450,8 @@ export function initPdfFormFill(): void {
     const textValues = values
       .filter((value) => typeof value.value === 'string' || Array.isArray(value.value))
       .map((value) => value.value as string | string[]);
-    const unicode = needsUnicodeFont(textValues);
+    // 목록 상자는 고르지 않은 항목까지 그리므로 선택지의 글자도 함께 본다.
+    const unicode = needsUnicodeFont([...textValues, ...loaded.fields.map((f) => f.options)]);
 
     clearResult();
     showError('');
@@ -544,7 +557,7 @@ export function initPdfFormFill(): void {
     }
   };
 
-  filter.addEventListener('input', renderFields);
+  filter.addEventListener('input', filterFields);
   applyButton.addEventListener('click', () => void doWork(applyButton, run));
 
   resetButton?.addEventListener('click', () => {

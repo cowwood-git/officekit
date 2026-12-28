@@ -13,6 +13,8 @@ export interface FormFieldInfo {
   options: string[];
   multiline: boolean;
   readOnly: boolean;
+  /** 양식이 정한 최대 글자 수 */
+  maxLength?: number;
 }
 
 export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
