@@ -61,6 +61,14 @@ describe('countBusinessDays', () => {
 });
 
 describe('addBusinessDays', () => {
+  it('긴 기간도 끝까지 센다', () => {
+    // 주말만 빼면 5영업일 = 7일. 예전에는 1만 일에서 멈춰 틀린 날짜가 나왔다.
+    expect(toISODate(addBusinessDays(date('2026-01-05'), 10_000, new Set()))).toBe(
+      toISODate(addCalendarDays(date('2026-01-05'), 14_000)),
+    );
+    expect(() => addBusinessDays(date('2026-01-05'), 1e12)).toThrow(RangeError);
+  });
+
   it('공휴일을 건너뛴다', () => {
     expect(toISODate(addBusinessDays(date('2026-02-13'), 1, holidays))).toBe('2026-02-19');
   });

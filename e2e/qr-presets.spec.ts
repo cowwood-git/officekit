@@ -49,4 +49,14 @@ test.describe('QR 프리셋', () => {
     await page.fill('#qr-text', 'officekit.kr');
     await expect(page.locator('#qr-payload')).toHaveText('https://officekit.kr');
   });
+
+  test('폰 폭에서 QR을 만들어도 화면이 옆으로 넘치지 않는다', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/tools/qr-generate/');
+    await page.fill('#qr-text', 'https://example.com');
+    await page.selectOption('#qr-size', '1024');
+    await expect(page.locator('#qr-download-png')).toBeEnabled();
+    await expect(page.locator('#qr-canvas')).toHaveAttribute('width', '1024');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
 });

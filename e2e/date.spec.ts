@@ -37,4 +37,14 @@ test.describe('날짜·영업일 계산기', () => {
     await expect(page.locator('#dc-diff-business')).toHaveText('5일');
     await expect(page.locator('#dc-diff-holidays')).toHaveText('0일');
   });
+
+  test('여러 해에 걸친 기간도 모든 해의 공휴일을 뺀다', async ({ page }) => {
+    await page.goto('/tools/date-calc/');
+    await page.fill('#dc-start', '2015-01-01');
+    await page.fill('#dc-end', '2026-12-31');
+    await expect(page.locator('#dc-diff-business')).toHaveText('2981일');
+    await page.fill('#dc-amount', '999999999999');
+    await expect(page.locator('#dc-error')).toContainText('36,500 이하');
+    await expect(page.locator('#dc-result')).toHaveText('-');
+  });
 });

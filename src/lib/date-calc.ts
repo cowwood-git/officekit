@@ -6,6 +6,15 @@ export interface DateParts {
 
 const DAY_MS = 86_400_000;
 
+/** 더하고 빼는 기간의 상한(일·영업일). 넘으면 틀린 날짜 대신 안내한다. */
+export const MAX_AMOUNT = 36_500;
+
+/** 두 날짜 사이의 상한(약 200년). */
+export const MAX_SPAN_DAYS = 73_050;
+
+/** 설날·추석·부처님오신날 자료가 있는 마지막 해. */
+export const LAST_LUNAR_YEAR = 2050;
+
 export function parseISODate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return null;
@@ -77,15 +86,14 @@ export function addBusinessDays(
   holidays: Set<string> = new Set(),
 ): Date {
   if (!Number.isFinite(days) || days === 0) return new Date(start);
+  if (Math.abs(days) > MAX_AMOUNT) throw new RangeError('기간이 너무 깁니다.');
   const step = days > 0 ? 1 : -1;
   let remaining = Math.abs(Math.trunc(days));
   let cursor = new Date(start);
-  let guard = 0;
 
-  while (remaining > 0 && guard < 10_000) {
+  while (remaining > 0) {
     cursor = addCalendarDays(cursor, step);
     if (isBusinessDay(cursor, holidays)) remaining -= 1;
-    guard += 1;
   }
   return cursor;
 }
@@ -101,15 +109,12 @@ export function holidaysInRange(
   holidays: Map<string, string>,
 ): HolidayEntry[] {
   const result: HolidayEntry[] = [];
-  let cursor = start;
-  let guard = 0;
-  while (diffCalendarDays(cursor, end) >= 0 && guard < 4000) {
-    const iso = toISODate(cursor);
-    const name = holidays.get(iso);
-    if (name) result.push({ date: iso, name });
-    cursor = addCalendarDays(cursor, 1);
-    guard += 1;
+  const from = toISODate(start);
+  const to = toISODate(end);
+  for (const [date, name] of holidays) {
+    if (date >= from && date <= to) result.push({ date, name });
   }
+  result.sort((a, b) => a.date.localeCompare(b.date));
   return result;
 }
 

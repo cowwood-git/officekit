@@ -6,6 +6,9 @@ import {
   formatKoreanDate,
   type HolidayEntry,
   holidaysInRange,
+  LAST_LUNAR_YEAR,
+  MAX_AMOUNT,
+  MAX_SPAN_DAYS,
   parseHolidayInput,
   parseISODate,
   supplementKoreanHolidays,
@@ -43,7 +46,7 @@ async function loadHolidays(start: Date, end: Date): Promise<Map<string, string>
   const first = Math.min(start.getFullYear(), end.getFullYear());
   const last = Math.max(start.getFullYear(), end.getFullYear());
   const merged = new Map<string, string>();
-  for (let year = first; year <= last && year <= first + 5; year += 1) {
+  for (let year = first; year <= last; year += 1) {
     for (const [date, name] of await loadYear(year)) merged.set(date, name);
   }
   return merged;
@@ -137,7 +140,10 @@ export function initDateCalc(): void {
     const excludeHolidays = useHolidays?.checked ?? true;
     const holidays = new Map<string, string>();
     if (excludeHolidays) {
-      const loaded = await loadHolidays(start, end);
+      const loaded =
+        Math.abs(diffCalendarDays(start, end)) > MAX_SPAN_DAYS
+          ? new Map<string, string>()
+          : await loadHolidays(start, end);
       for (const [date, name] of loaded) holidays.set(date, name);
       for (const date of custom.dates) holidays.set(date, '직접 추가');
     }
@@ -157,6 +163,13 @@ export function initDateCalc(): void {
       if (diffBusiness) diffBusiness.textContent = '-';
       if (diffHolidays) diffHolidays.textContent = '-';
       if (dday) dday.textContent = '-';
+      renderHolidayList([]);
+    } else if (diffCalendarDays(start, end) > MAX_SPAN_DAYS) {
+      showError('두 날짜 사이는 200년 이하로 입력하세요.');
+      for (const cell of [diffTotal, diffBusiness, diffHolidays, dday]) {
+        if (cell) cell.textContent = '-';
+      }
+      if (diffNote) diffNote.textContent = '';
       renderHolidayList([]);
     } else {
       const total = diffCalendarDays(start, end);
@@ -186,9 +199,21 @@ export function initDateCalc(): void {
     const businessMode = unit?.value === 'business';
     let result: Date;
 
+    if (Math.abs(signedAmount) > MAX_AMOUNT) {
+      showError(`기간은 ${MAX_AMOUNT.toLocaleString('ko-KR')} 이하로 입력하세요.`);
+      if (resultValue) resultValue.textContent = '-';
+      if (resultIso) resultIso.textContent = '-';
+      if (status) status.textContent = '';
+      lastSummary = summaryLines.join('\n');
+      return;
+    }
+
     if (businessMode) {
       const loaded = excludeHolidays
-        ? await loadHolidays(base, addCalendarDays(base, signedAmount * 2))
+        ? await loadHolidays(
+            base,
+            addCalendarDays(base, signedAmount * 2 + Math.sign(signedAmount) * 14),
+          )
         : new Map();
       if (id !== runId) return;
       const set = new Set(loaded.keys());
@@ -210,8 +235,13 @@ export function initDateCalc(): void {
     lastSummary = summaryLines.join('\n');
 
     if (status) {
+      const beyondLunar =
+        end.getFullYear() > LAST_LUNAR_YEAR ||
+        (businessMode && result.getFullYear() > LAST_LUNAR_YEAR);
       status.textContent = excludeHolidays
-        ? '한국 법정공휴일 기준으로 계산했습니다. 회사 휴무는 직접 추가하세요.'
+        ? beyondLunar
+          ? `${LAST_LUNAR_YEAR}년 뒤는 설날·추석·부처님오신날을 뺀 공휴일만 반영했습니다.`
+          : '한국 법정공휴일 기준으로 계산했습니다. 회사 휴무는 직접 추가하세요.'
         : '주말만 제외했습니다. 공휴일 제외를 켜면 더 정확합니다.';
     }
   };

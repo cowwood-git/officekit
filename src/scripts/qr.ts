@@ -129,6 +129,8 @@ export function initQrGenerator(): void {
         errorCorrectionLevel: level,
         color: { dark: '#111111', light: '#ffffff' },
       });
+      // 라이브러리가 박아 넣는 px 크기를 지워 폰 화면 폭에 맞춘다(저장 크기는 그대로).
+      canvas.removeAttribute('style');
       latestSvg = await QRCode.toString(latestPayload, {
         type: 'svg',
         margin: 2,
