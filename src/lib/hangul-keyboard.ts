@@ -197,10 +197,11 @@ export function enToKo(text: string): string {
         continue;
       }
       if (state.cho >= 0 && state.jong > 0) {
-        const finalChar = JONG[state.jong] ?? '';
-        const split = COMPOUND_FINALS[finalChar];
+        // 루프 안에서 state 를 다시 대입해 추론이 순환하므로 타입을 적어 준다(ts 7022).
+        const finalChar: string = JONG[state.jong] ?? '';
+        const split: readonly [string, string] | undefined = COMPOUND_FINALS[finalChar];
         if (split) {
-          const [stay, move] = split;
+          const [stay, move]: readonly [string, string] = split;
           state.jong = JONG_INDEX.get(stay) ?? 0;
           flush();
           state = { cho: CHO_INDEX.get(move) ?? 0, jung: vowelIndex, jong: 0 };
