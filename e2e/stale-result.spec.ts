@@ -38,4 +38,52 @@ test.describe('설정을 바꾸면 옛 결과를 치운다', () => {
     await page.locator('#pm-title').fill('둘째 제목');
     await expect(download).toBeHidden();
   });
+
+  test('PDF 암호: 암호를 고치면 옛 암호로 잠근 파일이 남지 않는다', async ({ page }) => {
+    await page.goto('/tools/pdf-protect/');
+    await page.locator('#pp-input').setInputFiles(fixture('pages.pdf'));
+    await page.locator('#pp-password').fill('first-pass-1');
+    await page.locator('#pp-confirm').fill('first-pass-1');
+    await page.locator('#pp-apply').click();
+    const download = page.locator('#pp-download');
+    await expect(download).toBeVisible();
+    // 암호를 눈으로 확인하는 것만으로는 결과가 사라지지 않는다.
+    await page.locator('#pp-show').check();
+    await expect(download).toBeVisible();
+    await page.locator('#pp-password').fill('second-pass-2');
+    await expect(download).toBeHidden();
+  });
+
+  test('PDF 서식: 값을 고치면 옛 파일이 남지 않는다', async ({ page }) => {
+    await page.goto('/tools/pdf-form-fill/');
+    await page.locator('#pf-input').setInputFiles(fixture('form.pdf'));
+    const field = page.locator('#pf-fields input[type=text], #pf-fields textarea').first();
+    await field.fill('첫 값');
+    await page.locator('#pf-apply').click();
+    const download = page.locator('#pf-download');
+    await expect(download).toBeVisible();
+    await page.locator('#pf-filter').fill('a');
+    await expect(download).toBeVisible();
+    await page.locator('#pf-filter').fill('');
+    await field.fill('둘째 값');
+    await expect(download).toBeHidden();
+  });
+
+  test('CSV → JSON: 원본을 고치면 옛 결과를 치우고, 결과를 고치면 고친 글을 받는다', async ({
+    page,
+  }) => {
+    await page.goto('/tools/csv-json/');
+    await page.fill('#cj-source', 'a,b\n1,2');
+    await page.click('#cj-convert');
+    const download = page.locator('#cj-download');
+    await expect(download).toBeVisible();
+    await page.fill('#cj-output', '{"고침":true}');
+    const saved = await download.evaluate(async (link) =>
+      (await fetch((link as HTMLAnchorElement).href)).text(),
+    );
+    expect(saved).toBe('{"고침":true}');
+    await page.fill('#cj-source', 'a,b\n3,4');
+    await expect(download).toBeHidden();
+    await expect(page.locator('#cj-output')).toHaveValue('');
+  });
 });

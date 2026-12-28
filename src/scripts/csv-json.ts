@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { rowsToCsv } from '@/lib/csv-cell';
 import {
   coerceScalar,
@@ -83,6 +84,7 @@ export function initCsvJson(): void {
     if (download) download.hidden = true;
     if (meta) meta.textContent = '';
   };
+  clearOnChange(clearOutput, [output]);
 
   const selectedDelimiter = (): Delimiter | 'auto' => {
     const value = delimiter?.value ?? 'auto';
@@ -103,6 +105,25 @@ export function initCsvJson(): void {
     clearOutput();
     showError('');
   };
+
+  /** 결과 칸의 글을 그대로 담는다. 손으로 고친 뒤 받아도 고친 글이 담긴다. */
+  const prepareDownload = () => {
+    if (!download) return;
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    const target = mode === 'csv2json' ? 'json' : 'csv';
+    const blob =
+      mode === 'csv2json'
+        ? new Blob([output.value], { type: 'application/json;charset=utf-8' })
+        : new Blob([`\uFEFF${output.value}`], { type: 'text/csv;charset=utf-8' });
+    outputUrl = URL.createObjectURL(blob);
+    download.href = outputUrl;
+    download.download = convertFileName(sourceName, target);
+    download.textContent = `결과 내려받기 (${formatBytes(blob.size)})`;
+    download.hidden = false;
+  };
+  output.addEventListener('input', () => {
+    if (download && !download.hidden) prepareDownload();
+  });
 
   const convert = async () => {
     const text = source.value.trim();
@@ -186,19 +207,7 @@ export function initCsvJson(): void {
         }
       }
 
-      const target = mode === 'csv2json' ? 'json' : 'csv';
-      const blob =
-        mode === 'csv2json'
-          ? new Blob([output.value], { type: 'application/json;charset=utf-8' })
-          : new Blob([`\uFEFF${output.value}`], { type: 'text/csv;charset=utf-8' });
-
-      if (download) {
-        outputUrl = URL.createObjectURL(blob);
-        download.href = outputUrl;
-        download.download = convertFileName(sourceName, target);
-        download.textContent = `결과 내려받기 (${formatBytes(blob.size)})`;
-        download.hidden = false;
-      }
+      prepareDownload();
       if (copyButton) copyButton.disabled = output.value === '';
       status.textContent = `완료 · ${formatBytes(new TextEncoder().encode(output.value).length)}`;
     } catch (cause) {

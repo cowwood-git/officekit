@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { onPageLeave } from '@/lib/page-leave';
@@ -56,6 +57,7 @@ export function initPdfProtect(): void {
     if (result) result.hidden = true;
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult, [show]);
 
   const select = (next: File) => {
     showError('');
