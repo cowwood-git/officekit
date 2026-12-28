@@ -1,6 +1,7 @@
 import {
   decodePDFRawStream,
   PDFArray,
+  PDFDict,
   PDFDocument,
   PDFName,
   PDFRawStream,
@@ -96,6 +97,20 @@ describe('copyOnlyPages', () => {
     expect(text).toContain('SECRETVALUE');
     expect(text).not.toContain(hex('PUBLICBODY'));
     expect(source.getPage(0).node.lookup(PDFName.of('Annots'))).toBeInstanceOf(PDFArray);
+  });
+});
+
+describe('copyOnlyPages의 링크', () => {
+  it('함께 옮긴 쪽끼리는 링크가 새 쪽으로 이어지고 표식은 남지 않는다', async () => {
+    const output = await PDFDocument.create();
+    output.addPage([100, 100]);
+    for (const page of await copyOnlyPages(output, await linkedPdf(), [0, 1])) output.addPage(page);
+    const bytes = await output.save();
+    const saved = await PDFDocument.load(bytes);
+    const link = saved.getPage(2).node.lookup(PDFName.of('Annots'), PDFArray).lookup(0, PDFDict);
+    const destination = link.lookup(PDFName.of('Dest'), PDFArray);
+    expect(destination.get(0)).toBe(saved.getPage(1).ref);
+    expect(await rawText(bytes)).not.toContain('OfficekitPageIndex');
   });
 });
 

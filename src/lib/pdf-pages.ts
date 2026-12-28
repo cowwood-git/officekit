@@ -37,15 +37,17 @@ function normalized(box: PageArea): PageArea {
  * pdf-lib의 copyPages는 쪽이 가리키는 것을 모두 따라가 복사한다. 목차 링크나 입력 양식이
  * 빼기로 한 쪽을 가리키면 그 쪽의 원본 글까지 결과 파일에 숨어 들어간다.
  * 그래서 복사하는 동안만 나머지 쪽과 그 쪽의 주석·입력란을 비워 두고, 끝나면 되돌린다.
+ * 함께 옮긴 쪽끼리의 링크는 새 문서의 쪽으로 다시 이어 준다(그냥 두면 눌러도 움직이지 않는다).
  */
 export async function copyOnlyPages(
   output: PDFDocument,
   source: PDFDocument,
   indices: number[],
 ): Promise<PDFPage[]> {
-  const { PDFArray, PDFDict, PDFName } = await import('pdf-lib');
+  const { PDFArray, PDFDict, PDFName, PDFNumber } = await import('pdf-lib');
   const keep = new Set(indices);
   const pages = source.getPages();
+  const marker = PDFName.of('OfficekitPageIndex');
 
   const annotationsOf = (page: PDFPage): PDFDict[] => {
     const list = page.node.lookup(PDFName.of('Annots'));
@@ -83,8 +85,31 @@ export async function copyOnlyPages(
       saved.push([dict, entries]);
       for (const [key] of entries) if (key !== PDFName.of('Type')) dict.delete(key);
     }
-    return await output.copyPages(source, indices);
+    pages.forEach((page, index) => {
+      page.node.set(marker, PDFNumber.of(index));
+    });
+    const copied = await output.copyPages(source, indices);
+    const targets = new Map(indices.map((index, order) => [index, copied[order]]));
+    for (const page of copied) {
+      for (const item of annotationsOf(page)) {
+        const action = item.lookup(PDFName.of('A'));
+        const destination =
+          action instanceof PDFDict
+            ? action.lookup(PDFName.of('D'))
+            : item.lookup(PDFName.of('Dest'));
+        if (!(destination instanceof PDFArray) || destination.size() === 0) continue;
+        const stub = destination.lookup(0);
+        const index = stub instanceof PDFDict ? stub.lookup(marker) : undefined;
+        const target = index instanceof PDFNumber ? targets.get(index.asNumber()) : undefined;
+        if (target) destination.set(0, target.ref);
+      }
+    }
+    for (const [, object] of output.context.enumerateIndirectObjects()) {
+      if (object instanceof PDFDict) object.delete(marker);
+    }
+    return copied;
   } finally {
+    for (const page of pages) page.node.delete(marker);
     for (const [dict, entries] of saved) for (const [key, value] of entries) dict.set(key, value);
   }
 }

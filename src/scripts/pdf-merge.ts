@@ -2,6 +2,7 @@ import { doWork } from '@/lib/do-work';
 import { todayStamp } from '@/lib/file-rename';
 import { formatBytes, moveBy, validatePdfSelection } from '@/lib/files';
 import { createSteps } from '@/lib/steps';
+import { copyOnlyPages } from '../lib/pdf-pages';
 
 interface Item {
   id: string;
@@ -211,7 +212,7 @@ export function initPdfMerge(): void {
 
           for (const item of items) {
             const source = await PDFDocument.load(await item.file.arrayBuffer());
-            const pages = await merged.copyPages(source, source.getPageIndices());
+            const pages = await copyOnlyPages(merged, source, source.getPageIndices());
             for (const page of pages) merged.addPage(page);
           }
 
