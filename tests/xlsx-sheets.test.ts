@@ -197,6 +197,41 @@ describe('mergeWorkbooks', () => {
     expect(rows).toEqual([['이름'], ['가'], ['이름'], ['나']]);
   });
 
+  it('이어 붙여도 날짜와 앞자리 0이 보이던 그대로다', () => {
+    const make = () => {
+      const book = makeWorkbook({
+        시트1: [
+          ['날짜', '번호'],
+          [0, 0],
+        ],
+      });
+      const sheet = book.Sheets.시트1 as XLSX.WorkSheet;
+      sheet.A2 = { t: 'n', v: 46385, z: 'yyyy-mm-dd' };
+      sheet.B2 = { t: 'n', v: 12, z: '0000' };
+      return XLSX.read(XLSX.write(book, { type: 'array', bookType: 'xlsx' }), {
+        type: 'array',
+        cellNF: true,
+      });
+    };
+    const merged = mergeWorkbooks(
+      XLSX,
+      [
+        { fileName: 'a.xlsx', workbook: make() },
+        { fileName: 'b.xlsx', workbook: make() },
+      ],
+      'append',
+    );
+    const saved = XLSX.read(XLSX.write(merged, { type: 'array', bookType: 'xlsx' }), {
+      type: 'array',
+    });
+    const rows = XLSX.utils.sheet_to_json(saved.Sheets.합친표 ?? {}, { header: 1, raw: false });
+    expect(rows).toEqual([
+      ['날짜', '번호'],
+      ['2026-12-29', '0012'],
+      ['2026-12-29', '0012'],
+    ]);
+  });
+
   it('합칠 파일이나 데이터가 없으면 오류', () => {
     expect(() => mergeWorkbooks(XLSX, [], 'copy')).toThrow();
     const empty = makeWorkbook({ 빈시트: [] });

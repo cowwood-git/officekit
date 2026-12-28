@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import * as XLSX from 'xlsx';
 import {
   columnLabel,
   formatCellValue,
   isNumericCell,
   paginate,
   sheetFileName,
+  sheetForJson,
 } from '../src/lib/sheet';
 
 describe('columnLabel', () => {
@@ -66,5 +68,20 @@ describe('sheetFileName', () => {
   it('원본·시트 이름으로 파일명을 만든다', () => {
     expect(sheetFileName('report.xlsx', '매출 요약', 'csv')).toBe('report-매출 요약.csv');
     expect(sheetFileName('a/b.xlsx', 'Sheet1', '.json')).toBe('a_b-Sheet1.json');
+  });
+});
+
+describe('sheetForJson', () => {
+  it('날짜는 하루 밀리지 않고, 앞자리 0과 긴 번호를 지킨다', () => {
+    const sheet = XLSX.read(
+      '날짜,전화,계좌,금액\n2026-12-29,01012345678,1234567890123456789,"1,234"',
+      {
+        type: 'string',
+        cellDates: true,
+      },
+    ).Sheets.Sheet1 as XLSX.WorkSheet;
+    expect(XLSX.utils.sheet_to_json(sheetForJson(sheet))).toEqual([
+      { 날짜: '2026-12-29', 전화: '01012345678', 계좌: '1234567890123456789', 금액: 1234 },
+    ]);
   });
 });

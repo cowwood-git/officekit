@@ -13,6 +13,8 @@ import { sheetFileName } from './sheet';
 
 type XlsxModule = typeof import('xlsx');
 type WorkBook = import('xlsx').WorkBook;
+type WorkSheet = import('xlsx').WorkSheet;
+type CellObject = import('xlsx').CellObject;
 
 export type SplitFormat = 'csv' | 'xlsx';
 export type MergeMode = 'copy' | 'append';
@@ -153,28 +155,44 @@ export function mergeWorkbooks(
     return out;
   }
 
-  const rows: unknown[][] = [];
-  let rowCount = 0;
+  // 값만 옮기면 날짜가 46385 같은 숫자로, 앞자리 0이 있는 번호가 보통 숫자로 바뀐다. 표시 형식까지 칸째 옮긴다.
+  const merged: WorkSheet = {};
+  let outRow = 0;
+  let width = 0;
+  let tables = 0;
   for (const entry of entries) {
     const first = entry.workbook.SheetNames[0];
-    if (!first) continue;
-    const sheet = entry.workbook.Sheets[first];
-    if (!sheet) continue;
-    const data = xlsx.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      raw: true,
-      defval: '',
-      blankrows: false,
-    });
-    if (data.length === 0) continue;
-    const start = rowCount > 0 && headerOnce ? 1 : 0;
-    for (const row of data.slice(start)) {
-      rows.push(Array.isArray(row) ? row : []);
+    const sheet = first ? entry.workbook.Sheets[first] : undefined;
+    const ref = sheet?.['!ref'];
+    if (!sheet || !ref) continue;
+    const { s: from, e: to } = xlsx.utils.decode_range(ref);
+    let skipHeader = tables > 0 && headerOnce;
+    let used = false;
+    for (let r = from.r; r <= to.r; r += 1) {
+      const cells: [number, CellObject][] = [];
+      for (let c = from.c; c <= to.c; c += 1) {
+        const cell = sheet[xlsx.utils.encode_cell({ r, c })] as CellObject | undefined;
+        if (cell && cell.v !== undefined && cell.v !== '') cells.push([c - from.c, cell]);
+      }
+      if (cells.length === 0) continue;
+      used = true;
+      if (skipHeader) {
+        skipHeader = false;
+        continue;
+      }
+      for (const [c, cell] of cells) {
+        const copy: CellObject = { t: cell.t, v: cell.v };
+        if (cell.z !== undefined) copy.z = cell.z;
+        merged[xlsx.utils.encode_cell({ r: outRow, c })] = copy;
+        width = Math.max(width, c + 1);
+      }
+      outRow += 1;
     }
-    rowCount += 1;
+    if (used) tables += 1;
   }
-  if (rows.length === 0) throw new Error('이어 붙일 데이터가 없습니다.');
-  xlsx.utils.book_append_sheet(out, xlsx.utils.aoa_to_sheet(rows), '합친표');
+  if (outRow === 0) throw new Error('이어 붙일 데이터가 없습니다.');
+  merged['!ref'] = xlsx.utils.encode_range({ r: 0, c: 0 }, { r: outRow - 1, c: width - 1 });
+  xlsx.utils.book_append_sheet(out, merged, '합친표');
   return out;
 }
 

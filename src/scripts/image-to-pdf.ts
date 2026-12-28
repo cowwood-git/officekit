@@ -1,4 +1,5 @@
 import { doWork } from '@/lib/do-work';
+import { todayStamp } from '@/lib/file-rename';
 import { fitWithin, formatBytes, moveBy, safeFileName, validateImageSelection } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { fitRect, type PageMode, pageSizeFor } from '@/lib/image-pdf';
@@ -246,7 +247,7 @@ export function initImageToPdf(): void {
       resultUrl = URL.createObjectURL(blob);
 
       if (download) {
-        const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+        const today = todayStamp();
         download.href = resultUrl;
         download.download = `${safeFileName('images')}-${today}.pdf`;
         download.textContent = `PDF 내려받기 (${formatBytes(blob.size)})`;

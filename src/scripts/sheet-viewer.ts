@@ -1,6 +1,13 @@
 import type { CellObject, Range, WorkBook, WorkSheet } from 'xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
-import { columnLabel, formatCellValue, isNumericCell, paginate, sheetFileName } from '@/lib/sheet';
+import {
+  columnLabel,
+  formatCellValue,
+  isNumericCell,
+  paginate,
+  sheetFileName,
+  sheetForJson,
+} from '@/lib/sheet';
 
 type Encoding = 'auto' | 'utf-8' | 'euc-kr';
 
@@ -332,7 +339,7 @@ export function initSheetViewer(): void {
         const csv = XLSX.utils.sheet_to_csv(state.sheet);
         blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
       } else {
-        const json = XLSX.utils.sheet_to_json(state.sheet, { defval: '' });
+        const json = XLSX.utils.sheet_to_json(sheetForJson(state.sheet), { defval: '' });
         blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
       }
 

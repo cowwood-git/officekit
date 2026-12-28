@@ -1,4 +1,5 @@
 import { doWork } from '@/lib/do-work';
+import { todayStamp } from '@/lib/file-rename';
 import { formatBytes, moveBy, validatePdfSelection } from '@/lib/files';
 import { createSteps } from '@/lib/steps';
 
@@ -219,7 +220,7 @@ export function initPdfMerge(): void {
           resultUrl = URL.createObjectURL(blob);
 
           if (download) {
-            const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+            const today = todayStamp();
             download.href = resultUrl;
             download.download = `merged-${today}.pdf`;
             download.textContent = `합친 PDF 내려받기 (${formatBytes(blob.size)})`;
