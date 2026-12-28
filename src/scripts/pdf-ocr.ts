@@ -326,7 +326,16 @@ export function initPdfOcr(): void {
     status.textContent = '현재 페이지가 끝나면 중지합니다…';
   });
 
-  textArea.addEventListener('input', syncChars);
+  textArea.addEventListener('input', () => {
+    syncChars();
+    // 잘못 읽은 글자를 고친 뒤 내려받으면 고친 글이 담겨야 한다.
+    if (!download || download.hidden) return;
+    const blob = new Blob([textForDownload(textArea.value)], { type: 'text/plain;charset=utf-8' });
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    resultUrl = URL.createObjectURL(blob);
+    download.href = resultUrl;
+    download.textContent = `텍스트 내려받기 (${formatBytes(blob.size)})`;
+  });
 
   copyButton?.addEventListener('click', async () => {
     try {

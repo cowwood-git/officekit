@@ -159,3 +159,27 @@ describe('diffSummary', () => {
     ).toBe('두 텍스트가 같습니다.');
   });
 });
+
+describe('많이 고친 문서', () => {
+  it('천 줄 가운데 400줄을 고쳐도 같은 줄을 찾아낸다', () => {
+    const before = Array.from({ length: 1000 }, (_, i) => `줄 ${i}`);
+    const after = before.map((line, i) => (i % 5 < 2 ? `${line} 고침` : line));
+    const { stats } = diffLines(before.join('\n'), after.join('\n'));
+    expect(stats).toMatchObject({ changed: 400, unchanged: 600, added: 0, removed: 0 });
+  });
+
+  it('무작위로 고친 글도 두 원문을 그대로 되살린다', () => {
+    let seed = 7;
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % n;
+    };
+    for (let round = 0; round < 60; round += 1) {
+      const a = Array.from({ length: random(30) }, () => `w${random(6)}`);
+      const b = Array.from({ length: random(30) }, () => `w${random(6)}`);
+      const { rows } = diffLines(a.join('\n'), b.join('\n'));
+      expect(rows.filter((r) => r.type !== 'add').map((r) => r.oldText)).toEqual(a);
+      expect(rows.filter((r) => r.type !== 'remove').map((r) => r.newText)).toEqual(b);
+    }
+  });
+});

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fixture } from './fixtures';
+import { captureDownload, fixture } from './fixtures';
 
 test.describe('OCR (느린 테스트) @slow', () => {
   test('이미지 OCR: 영어 텍스트 추출', async ({ page }) => {
@@ -12,6 +12,11 @@ test.describe('OCR (느린 테스트) @slow', () => {
     await expect(page.locator('#ocr-result')).toBeVisible({ timeout: 180_000 });
     await expect(page.locator('#ocr-text')).toHaveValue(/OFFICEKIT/);
     await expect(page.locator('#ocr-confidence')).not.toHaveText('-');
+
+    // 고친 글이 내려받은 파일에 담긴다.
+    await page.fill('#ocr-text', '고친 글');
+    const { buffer } = await captureDownload(page, () => page.click('#ocr-download'));
+    expect(buffer.toString('utf8')).toBe('\uFEFF고친 글');
   });
 
   test('PDF OCR: 스캔 1페이지', async ({ page }) => {
@@ -25,5 +30,10 @@ test.describe('OCR (느린 테스트) @slow', () => {
     await page.click('#po-run');
     await expect(page.locator('#po-result')).toBeVisible({ timeout: 180_000 });
     await expect(page.locator('#po-text')).toHaveValue(/OFFICEKIT|SCANNED/);
+
+    // 고친 글이 내려받은 파일에 담긴다.
+    await page.fill('#po-text', '고친 글');
+    const { buffer } = await captureDownload(page, () => page.click('#po-download'));
+    expect(buffer.toString('utf8')).toBe('\uFEFF고친 글');
   });
 });

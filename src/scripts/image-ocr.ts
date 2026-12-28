@@ -145,6 +145,14 @@ export function initImageOcr(): void {
     }
   };
 
+  const setDownload = (text: string) => {
+    if (!download) return;
+    const blob = new Blob([textForDownload(text)], { type: 'text/plain;charset=utf-8' });
+    if (download.href.startsWith('blob:')) URL.revokeObjectURL(download.href);
+    download.href = URL.createObjectURL(blob);
+    download.textContent = `텍스트 내려받기 (${formatBytes(blob.size)})`;
+  };
+
   const run = async () => {
     if (!current) return;
     showError('');
@@ -171,12 +179,9 @@ export function initImageOcr(): void {
       }
 
       if (download) {
-        const blob = new Blob([textForDownload(text)], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        download.href = url;
         download.download = ocrFileName(current.file.name);
-        download.textContent = `텍스트 내려받기 (${formatBytes(blob.size)})`;
-        download.hidden = false;
+        download.hidden = text === '';
+        if (text) setDownload(text);
       }
 
       result.hidden = false;
@@ -221,7 +226,11 @@ export function initImageOcr(): void {
 
   runButton.addEventListener('click', () => void run());
 
-  textArea.addEventListener('input', syncCounts);
+  textArea.addEventListener('input', () => {
+    syncCounts();
+    // 잘못 읽은 글자를 고친 뒤 내려받으면 고친 글이 담겨야 한다.
+    if (download && !download.hidden) setDownload(textArea.value);
+  });
 
   copyButton?.addEventListener('click', async () => {
     try {

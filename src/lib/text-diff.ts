@@ -47,7 +47,7 @@ interface RawOp {
 }
 
 /** Myers 추적 메모리를 제한한다. 이보다 많이 달라지면 전체 삭제·추가로 대체한다. */
-const MAX_EDIT_DISTANCE = 500;
+const MAX_EDIT_DISTANCE = 3000;
 const MAX_LINES = 20_000;
 
 /** CRLF를 LF로 맞추고 마지막 빈 줄 하나는 줄 수에서 뺀다. */
@@ -80,7 +80,8 @@ function myers(a: string[], b: string[]): RawOp[] {
 
   for (let d = 0; d <= max; d += 1) {
     if (d > MAX_EDIT_DISTANCE) break;
-    trace.push(v.slice());
+    // d번째에 쓰이는 칸은 가운데 2d+3개뿐이다. 그만큼만 남겨 많이 고친 문서도 비교한다.
+    trace.push(v.slice(offset - d - 1, offset + d + 2));
     for (let k = -d; k <= d; k += 2) {
       const index = offset + k;
       let x: number;
@@ -96,7 +97,7 @@ function myers(a: string[], b: string[]): RawOp[] {
       }
       v[index] = x;
       if (x >= n && y >= m) {
-        return backtrack(trace, a, b, d, offset);
+        return backtrack(trace, a, b, d);
       }
     }
   }
@@ -107,13 +108,7 @@ function myers(a: string[], b: string[]): RawOp[] {
   ];
 }
 
-function backtrack(
-  trace: Int32Array[],
-  a: string[],
-  b: string[],
-  distance: number,
-  offset: number,
-): RawOp[] {
+function backtrack(trace: Int32Array[], a: string[], b: string[], distance: number): RawOp[] {
   const ops: RawOp[] = [];
   let x = a.length;
   let y = b.length;
@@ -122,10 +117,11 @@ function backtrack(
     const v = trace[d];
     if (!v) break;
     const k = x - y;
-    const index = offset + k;
+    const middle = d + 1;
+    const index = middle + k;
     const goDown = k === -d || (k !== d && (v[index - 1] ?? 0) < (v[index + 1] ?? 0));
     const prevK = goDown ? k + 1 : k - 1;
-    const prevX = v[offset + prevK] ?? 0;
+    const prevX = v[middle + prevK] ?? 0;
     const prevY = prevX - prevK;
 
     while (x > prevX && y > prevY) {
