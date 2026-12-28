@@ -25,6 +25,9 @@ describe('case conversions', () => {
     expect(kebabCase('hello world test')).toBe('hello-world-test');
     expect(constantCase('hello world test')).toBe('HELLO_WORLD_TEST');
     expect(camelCase('  한글  테스트 ')).toBe('한글테스트');
+    expect(snakeCase('userName')).toBe('user_name');
+    expect(kebabCase('parseHTTPRequest')).toBe('parse-http-request');
+    expect(camelCase('USER_NAME')).toBe('userName');
   });
 });
 

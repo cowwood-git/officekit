@@ -22,7 +22,10 @@ export function parsePageRanges(raw: string, pageCount: number): ParseResult {
 
   const tokens = raw
     .trim()
-    .split(/[,\s]+/)
+    // «1 - 3»처럼 띄어 쓴 범위와 한글 자판의 쉼표도 받는다.
+    .replace(/\s*[-–—~∼〜～]\s*/g, '-')
+    .replace(/[쪽페이지]+/g, '')
+    .split(/[,，、\s]+/)
     .filter((token) => token.length > 0);
 
   if (tokens.length === 0) {

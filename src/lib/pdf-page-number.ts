@@ -26,12 +26,15 @@ export function pageNumberLabel(
   start = 1,
 ): string {
   const safePage = Math.max(1, Math.trunc(page));
-  const number = Math.max(0, Math.trunc(start)) + safePage - 1;
+  const first = Math.max(0, Math.trunc(start));
+  const number = first + safePage - 1;
+  // 시작 번호를 바꾸면 끝 번호도 함께 밀린다(«7 / 5»처럼 넘지 않게).
+  const last = first + total - 1;
   switch (format) {
     case 'fraction':
-      return `${number} / ${total}`;
+      return `${number} / ${last}`;
     case 'page-of':
-      return `Page ${number} of ${total}`;
+      return `Page ${number} of ${last}`;
     case 'dash':
       return `- ${number} -`;
     default:

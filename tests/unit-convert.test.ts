@@ -67,6 +67,7 @@ describe('formatUnitValue', () => {
     expect(formatUnitValue(1000)).toBe('1,000');
     expect(formatUnitValue(3.305785)).toBe('3.3058');
     expect(formatUnitValue(0.0000001)).toContain('e-7');
+    expect(formatUnitValue(1024 ** 4)).toBe('1,099,511,627,776');
     expect(formatUnitValue(Number.NaN)).toBe('-');
   });
 });

@@ -133,7 +133,7 @@ export function convertAll(
 export function formatUnitValue(value: number): string {
   if (!Number.isFinite(value)) return '-';
   const absolute = Math.abs(value);
-  if (absolute !== 0 && (absolute >= 1e12 || absolute < 1e-6)) {
+  if (absolute !== 0 && (absolute >= 1e15 || absolute < 1e-6)) {
     return value.toExponential(4);
   }
   const digits = absolute >= 100 ? 2 : absolute >= 1 ? 4 : 6;

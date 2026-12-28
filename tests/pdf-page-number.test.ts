@@ -21,6 +21,8 @@ describe('pageNumberLabel', () => {
   it('시작 번호를 반영한다', () => {
     expect(pageNumberLabel(2, 5, 'number', 10)).toBe('11');
     expect(pageNumberLabel(1, 5, 'number', 0)).toBe('0');
+    expect(pageNumberLabel(2, 5, 'fraction', 0)).toBe('1 / 4');
+    expect(pageNumberLabel(5, 5, 'page-of', 10)).toBe('Page 14 of 14');
   });
 });
 

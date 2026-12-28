@@ -30,10 +30,15 @@ export const TEXT_OPERATIONS: Array<{ value: TextOperation; label: string; group
 ];
 
 function words(text: string): string[] {
-  return text
-    .trim()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
+  return (
+    text
+      .trim()
+      // userName·HTTPServer 처럼 붙여 쓴 이름도 낱말로 나눈다.
+      .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')
+      .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean)
+  );
 }
 
 function capitalize(word: string): string {
@@ -89,7 +94,8 @@ export function encodeBase64(text: string): string {
 
 /** Base64를 UTF-8 문자열로 디코딩한다. 잘못된 입력은 예외를 던진다. */
 export function decodeBase64(value: string): string {
-  const normalized = value.replace(/\s+/g, '');
+  // 웹 주소용(base64url)은 +/ 대신 -_ 를 쓰고 끝의 = 을 뺀다.
+  const normalized = value.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
   const binary = atob(normalized);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index += 1) {

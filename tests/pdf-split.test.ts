@@ -35,6 +35,8 @@ describe('parsePageRanges', () => {
   });
 
   it('빈 입력을 거부한다', () => {
+    expect(parsePageRanges('1 - 3, 5', 10).pages).toEqual([1, 2, 3, 5]);
+    expect(parsePageRanges('2쪽、 4 ～ 5쪽', 10).pages).toEqual([2, 4, 5]);
     expect(parsePageRanges('  ', 5).errors.length).toBeGreaterThan(0);
   });
 

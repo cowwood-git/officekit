@@ -79,7 +79,7 @@ const jsonLd = [
             <div class="field">
               <label for="pn-start">시작 번호</label>
               <input id="pn-start" type="number" min="0" max="9999" step="1" value="1" />
-              <span class="hint">표지처럼 번호를 빼고 싶은 페이지가 있으면 시작 번호를 조정하세요.</span>
+              <span class="hint">PDF 첫 쪽의 번호입니다. 표지를 빼고 둘째 쪽을 1로 하려면 범위 2-, 시작 번호 0으로 두세요.</span>
             </div>
 
             <div class="field">
@@ -149,7 +149,7 @@ const jsonLd = [
         <tbody>
           <tr><td>일반 보고서</td><td>아래 가운데 · <code>1</code> · 11pt</td></tr>
           <tr><td>계약서·제출본</td><td>아래 오른쪽 · <code>1 / 5</code></td></tr>
-          <tr><td>표지 제외</td><td>범위 <code>2-</code> · 시작 번호 1</td></tr>
+          <tr><td>표지 제외</td><td>범위 <code>2-</code> · 시작 번호 0 (둘째 쪽이 1)</td></tr>
           <tr><td>장 표시</td><td>위 오른쪽 · <code>Page 1 of 5</code></td></tr>
         </tbody>
       </table>
