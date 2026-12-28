@@ -95,11 +95,14 @@ export async function dragRowAbove(
   await target.evaluate((element) =>
     element.scrollIntoView({ block: 'center', behavior: 'instant' }),
   );
-  const from = await row.locator('[data-drag-handle]').boundingBox();
+  // 미리 잰 좌표로 누르면 그사이 화면이 바뀌거나 가려질 때 손잡이를 놓친다(CI 실패) —
+  // 손잡이에 올라가(스크롤·안정·가림 없음 대기) 누른 뒤 그 자리에서 잰 좌표로 끈다.
+  const handle = row.locator('[data-drag-handle]');
+  await handle.hover();
+  await page.mouse.down();
+  const from = await handle.boundingBox();
   const to = await target.boundingBox();
   if (!from || !to) throw new Error('row box');
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 8 });
   await page.mouse.up();
 }
