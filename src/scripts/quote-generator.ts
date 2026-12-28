@@ -119,6 +119,8 @@ export function initQuoteGenerator(): void {
   const addButton = byId<HTMLButtonElement>('q-add-item');
   const itemCount = byId<HTMLElement>('q-item-count');
   const vatSelect = byId<HTMLSelectElement>('q-vat');
+  const noVat = byId<HTMLInputElement>('q-no-vat');
+  const noVatHint = byId<HTMLElement>('q-no-vat-hint');
   const noteInput = byId<HTMLTextAreaElement>('q-note');
   const saveCompany = byId<HTMLInputElement>('q-save-company');
   const generate = byId<HTMLButtonElement>('q-generate');
@@ -188,18 +190,17 @@ export function initQuoteGenerator(): void {
     supplier: readParty('q-supplier'),
     buyer: readParty('q-buyer'),
     items: readItems(),
-    vatMode:
-      vatSelect?.value === 'included'
-        ? 'included'
-        : vatSelect?.value === 'none'
-          ? 'none'
-          : 'excluded',
+    vatMode: noVat?.checked ? 'none' : vatSelect?.value === 'included' ? 'included' : 'excluded',
     note: noteInput?.value.trim() ?? '',
   });
 
   const updateTotals = () => {
     const form = readForm();
     const totals = computeTotals(form.items, form.vatMode);
+    // 부가세 표시 안 함 — 부가세 선택·공급가액·부가세 줄을 감추고 합계만 남긴다.
+    const hideVat = form.vatMode === 'none';
+    for (const el of document.querySelectorAll<HTMLElement>('[data-vat-only]')) el.hidden = hideVat;
+    if (noVatHint) noVatHint.hidden = !hideVat;
     if (supply) supply.textContent = formatWon(totals.supply);
     if (vatAmount) vatAmount.textContent = formatWon(totals.vat);
     if (total) total.textContent = formatWon(totals.total);
@@ -439,6 +440,7 @@ export function initQuoteGenerator(): void {
     if (!numberTouched) setDefaultNumber();
   });
   vatSelect?.addEventListener('change', updateTotals);
+  noVat?.addEventListener('change', updateTotals);
   addButton?.addEventListener('click', () => addItemRow(true));
   generate.addEventListener('click', () => void run());
   reset?.addEventListener('click', resetForm);

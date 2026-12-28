@@ -28,6 +28,8 @@ const partyLines = (party: Party, role = '대표'): string[] =>
   ].filter(Boolean);
 
 function buildSpec(form: QuoteForm, totals: QuoteTotals): DocumentSpec {
+  // 부가세 없음은 «부가세» 개념 자체를 문서에서 뺀다 — 부가세 표시 줄·공급가액·부가세 금액 없이 합계만.
+  const noVat = form.vatMode === 'none';
   const typeLabel = quoteTypeLabel(form.type);
   const items = form.items.filter((item) => item.name.trim());
   const rows = items.map((item, index) => [
@@ -58,7 +60,7 @@ function buildSpec(form: QuoteForm, totals: QuoteTotals): DocumentSpec {
           label: '유효기간',
           value: form.validUntil ? formatDate(form.validUntil) : '',
         },
-        { label: '부가세', value: vatModeLabel(form.vatMode) },
+        ...(noVat ? [] : [{ label: '부가세', value: vatModeLabel(form.vatMode) }]),
       ],
     },
     { kind: 'section', title: '품목' },
@@ -76,11 +78,13 @@ function buildSpec(form: QuoteForm, totals: QuoteTotals): DocumentSpec {
     },
     {
       kind: 'totals',
-      rows: [
-        { label: '공급가액', value: formatWon(totals.supply) },
-        { label: vatModeLabel(form.vatMode), value: formatWon(totals.vat) },
-        { label: '합계', value: formatWon(totals.total), strong: true },
-      ],
+      rows: noVat
+        ? [{ label: '합계', value: formatWon(totals.total), strong: true }]
+        : [
+            { label: '공급가액', value: formatWon(totals.supply) },
+            { label: vatModeLabel(form.vatMode), value: formatWon(totals.vat) },
+            { label: '합계', value: formatWon(totals.total), strong: true },
+          ],
     },
   ];
 

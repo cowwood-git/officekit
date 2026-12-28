@@ -93,6 +93,39 @@ test.describe('견적서·거래명세서', () => {
     expect(pages[0] ?? '').toContain('495,000');
   });
 
+  test('부가세 표시 안 함 — 화면과 PDF에 부가세가 나오지 않는다', async ({ page }) => {
+    await page.goto('/tools/quote-generator/');
+    await fillParties(page);
+    const row = page.locator('#q-items-body [data-item-row]').first();
+    await row.locator('[data-field="name"]').fill('강의료');
+    await row.locator('[data-field="quantity"]').fill('2');
+    await row.locator('[data-field="unitPrice"]').fill('300000');
+    await expect(page.locator('#q-total')).toHaveText('660,000원');
+
+    await page.check('#q-no-vat');
+    await expect(page.locator('#q-total')).toHaveText('600,000원');
+    await expect(page.locator('#q-vat')).toBeHidden();
+    await expect(page.locator('#q-supply')).toBeHidden();
+    await expect(page.locator('#q-vat-amount')).toBeHidden();
+    await expect(page.locator('#q-no-vat-hint')).toBeVisible();
+
+    await page.click('#q-generate');
+    await expect(page.locator('#q-result')).toBeVisible({ timeout: 60_000 });
+    const { buffer } = await captureDownload(page, () => page.click('#q-download'));
+    const pages = await extractPdfText(buffer);
+    const text = pages[0] ?? '';
+    expect(text).toContain('강의료');
+    expect(text).toContain('600,000');
+    expect(text).not.toContain('부가세');
+    expect(text).not.toContain('공급가액');
+    expect(text).not.toContain('660,000');
+
+    // 다시 끄면 부가세 별도로 돌아온다.
+    await page.uncheck('#q-no-vat');
+    await expect(page.locator('#q-vat')).toBeVisible();
+    await expect(page.locator('#q-total')).toHaveText('660,000원');
+  });
+
   test('부가세 포함 금액을 역산한다', async ({ page }) => {
     await page.goto('/tools/quote-generator/');
     await fillParties(page);
