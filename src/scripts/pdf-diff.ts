@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   comparePdfPages,
   MAX_COMPARE_PAGES,
@@ -407,7 +408,7 @@ export function initPdfDiff(): void {
     oldInput.focus();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void oldPdf?.task.destroy().catch(() => undefined);
     void newPdf?.task.destroy().catch(() => undefined);
     revoke();

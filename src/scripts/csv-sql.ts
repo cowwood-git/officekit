@@ -1,6 +1,7 @@
 import { buildSql, type SqlDialect, sqlFileName } from '@/lib/csv-sql';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { createRunGate } from '@/lib/run-gate';
 import { readTableFile } from '@/lib/table-file';
 
@@ -176,5 +177,5 @@ export function initCsvSql(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

@@ -11,6 +11,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { blurPixels } from '@/lib/pixel-filter';
 import { blurRadius, centeredRegion, exportScaleFor, mosaicBlock } from '@/lib/redact';
 import { heicAsReadable } from './heic-file';
@@ -732,7 +733,7 @@ export function initImageMosaic(): void {
 
   window.addEventListener('resize', layout);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     state = null;
     clearResult();

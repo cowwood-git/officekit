@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 // 브라우저가 HEIC를 못 읽을 때(Chrome·Edge·Firefox) libheif 워커로 풀어 ImageBitmap 으로 돌려준다.
 import type { HeicDecodeResponse } from './heic-decode.worker';
 
@@ -8,7 +9,7 @@ export async function decodeHeicToBitmap(file: Blob): Promise<ImageBitmap> {
   });
   const stop = () => worker.terminate();
   // 한 장 풀고 바로 끝내는 짧은 작업이지만, 도중에 페이지를 떠나면 워커를 바로 정리한다.
-  window.addEventListener('pagehide', stop, { once: true });
+  const forget = onPageLeave(stop);
   try {
     const result = await new Promise<HeicDecodeResponse>((resolve, reject) => {
       worker.addEventListener('message', (event: MessageEvent<HeicDecodeResponse>) =>
@@ -25,6 +26,6 @@ export async function decodeHeicToBitmap(file: Blob): Promise<ImageBitmap> {
     return createImageBitmap(new ImageData(result.pixels, result.width, result.height));
   } finally {
     stop();
-    window.removeEventListener('pagehide', stop);
+    forget();
   }
 }

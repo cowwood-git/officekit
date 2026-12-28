@@ -1,6 +1,7 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHangulFile, isHwpFile } from '@/lib/hwpx';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { ensureRhwp, loadRhwpModule, type RhwpModule } from '@/lib/rhwp';
 import { userMessage } from '@/lib/user-message';
 
@@ -245,6 +246,6 @@ export function initHwpxViewer(): void {
     input.focus();
   });
 
-  window.addEventListener('pagehide', clearDocument);
+  onPageLeave(clearDocument);
   updatePager();
 }

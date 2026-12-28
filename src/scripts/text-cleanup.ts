@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import {
   type CleanupOptions,
   cleanText,
@@ -118,7 +119,7 @@ export function initTextCleanup(): void {
   });
 
   run();
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
   });
 }

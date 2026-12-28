@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, safeFileName } from '@/lib/files';
 import { isHeic, jpegNameFor, validateHeicSelection } from '@/lib/heic';
+import { onPageLeave } from '@/lib/page-leave';
 import { decodeHeicToBitmap } from './heic-decoder';
 import { loadJSZip } from './kit';
 
@@ -361,7 +362,7 @@ export function initHeicToJpg(): void {
 
   render();
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const item of items) {
       if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
     }

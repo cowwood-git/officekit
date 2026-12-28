@@ -9,6 +9,7 @@ import {
 } from '@/lib/color-palette';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { bindDrop, byId, copyText, errorSetter } from './kit';
 
@@ -113,7 +114,7 @@ export function initImageColors(): void {
   bindDrop(input, drop, (files) => void select(files[0] as File));
 
   // 큰 이미지의 픽셀 버퍼를 탭을 떠날 때 바로 놓아 준다.
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     canvas.width = 0;
     canvas.height = 0;
     palette = [];

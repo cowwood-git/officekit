@@ -9,6 +9,7 @@ import {
   mergeTables,
   mergeToCsv,
 } from '@/lib/merge-tables';
+import { onPageLeave } from '@/lib/page-leave';
 import { tableSheet } from '@/lib/sheet';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
@@ -271,7 +272,7 @@ export function initMergeTables(): void {
   run.addEventListener('click', () => void runMerge());
   reset.addEventListener('click', resetAll);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     files = [];
   });

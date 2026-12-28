@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 export interface PdfFont {
   readonly family: string;
   readonly file: string;
@@ -10,7 +11,7 @@ const revokeAll = (): void => {
   objectUrls.clear();
 };
 if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', revokeAll, { once: true });
+  onPageLeave(revokeAll);
 }
 
 /**

@@ -13,6 +13,7 @@ import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
 import { fitLabelText, labelRects, labelsPerPage, presetById } from '@/lib/label-print';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop, loadJSZip } from './kit';
@@ -757,7 +758,7 @@ export function initBarcodeGenerator(): void {
   modeSingle.addEventListener('change', () => setMode(false));
   modeBatch.addEventListener('change', () => setMode(true));
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearDownload();
     previewToken += 1;
     rows = [];

@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   type CompressMethod,
   clampDpi,
@@ -471,7 +472,7 @@ export function initPdfCompress(): void {
     setProgress(0);
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     stopWorker();
     void dispose();
     clearResult();

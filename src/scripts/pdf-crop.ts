@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { cropBoxFor, cropFileName, croppedDisplaySize, mmToPt, ptToMm } from '@/lib/pdf-crop';
 import { normalizeRotation } from '@/lib/pdf-watermark';
 import { visibleArea } from '../lib/pdf-pages';
@@ -343,5 +344,5 @@ export function initPdfCrop(): void {
   });
 
   window.addEventListener('resize', schedulePreview);
-  window.addEventListener('pagehide', () => void dispose());
+  onPageLeave(dispose);
 }

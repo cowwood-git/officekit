@@ -6,6 +6,7 @@ import {
   MAX_HASH_BYTES,
 } from '@/lib/file-hash';
 import { formatBytes } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 
 function byId<T extends HTMLElement>(id: string): T | null {
@@ -224,7 +225,7 @@ export function initFileHash(): void {
   copy.addEventListener('click', () => void copyHash());
   compare.addEventListener('input', updateMatch);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     currentFile = null;
     currentHash = '';
   });

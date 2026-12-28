@@ -4,6 +4,7 @@ import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { splitRects } from '@/lib/image-split';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { loadJSZip } from './kit';
 
@@ -261,7 +262,7 @@ export function initImageSplit(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     if (resultUrl) URL.revokeObjectURL(resultUrl);
   });

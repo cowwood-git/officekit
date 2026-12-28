@@ -10,6 +10,7 @@ import {
 } from '@/lib/csv-encoding';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 
 interface State {
   name: string;
@@ -183,5 +184,5 @@ export function initCsvEncoding(): void {
   sourceSelect.addEventListener('change', () => void render());
   targetSelect.addEventListener('change', () => void render());
   clear?.addEventListener('click', () => reset());
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

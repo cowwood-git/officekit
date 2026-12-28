@@ -10,6 +10,8 @@ import {
   coverCrop,
 } from '@/lib/image-collage';
 import { roundedRectPath } from '@/lib/image-frame';
+import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -257,7 +259,7 @@ export function initImageCollage(): void {
       qualityValue.textContent = `${Math.round(Number(quality?.value ?? 0.92) * 100)}%`;
   };
 
-  const acceptFiles = async (files: File[]) => {
+  const acceptFiles = latestFile(async (files: File[]) => {
     showError('');
     clearResult();
     if (files.length > MAX_IMAGES) {
@@ -300,7 +302,7 @@ export function initImageCollage(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of [
     modeSelect,
@@ -405,7 +407,7 @@ export function initImageCollage(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const entry of entries) entry.bitmap.close();
     if (resultUrl) URL.revokeObjectURL(resultUrl);
   });

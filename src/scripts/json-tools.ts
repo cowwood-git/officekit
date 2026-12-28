@@ -7,6 +7,7 @@ import {
   minifyJson,
   validateJson,
 } from '@/lib/json-tools';
+import { onPageLeave } from '@/lib/page-leave';
 
 type Operation = 'format' | 'minify' | 'validate' | 'diff';
 
@@ -176,5 +177,5 @@ export function initJsonTools(): void {
   });
 
   run();
-  window.addEventListener('pagehide', clearDownload);
+  onPageLeave(clearDownload);
 }

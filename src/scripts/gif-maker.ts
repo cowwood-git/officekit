@@ -10,6 +10,7 @@ import {
   gifFileName,
   gifSize,
 } from '@/lib/gif';
+import { onPageLeave } from '@/lib/page-leave';
 import type { GifEncodeRequest, GifEncodeResponse } from './gif-encode.worker';
 import { heicAsReadable } from './heic-file';
 
@@ -238,6 +239,10 @@ export function initGifMaker(): void {
         showError(`${file.name}을(를) 읽을 수 없어 뺐습니다.`);
       }
     }
+    if (images.length === 0) {
+      status.textContent = '';
+      return;
+    }
     setMode('images');
     drop.hidden = true;
     panel.hidden = false;
@@ -429,7 +434,7 @@ export function initGifMaker(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     gifWorker?.terminate();
     gifWorker = null;
     clearResult();

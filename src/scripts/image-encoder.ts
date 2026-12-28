@@ -1,5 +1,6 @@
 // 캔버스 → 파일. 고급 코덱(워커)으로 먼저 저장하고, 실패하면 브라우저 기본 인코더로 저장한다.
 import { type EncodeMime, smaller } from '@/lib/image-encode';
+import { onPageLeave } from '@/lib/page-leave';
 import type { EncodeRequest, EncodeResponse } from './image-encode.worker';
 
 let worker: Worker | null = null;
@@ -100,7 +101,7 @@ export async function canvasToBlob(
 
 // 페이지를 떠나면 워커와 코덱 메모리를 놓아준다(다시 오면 필요할 때 새로 띄운다).
 if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     worker?.terminate();
     worker = null;
     for (const job of pending.values()) job.reject(new Error('페이지를 떠났습니다.'));

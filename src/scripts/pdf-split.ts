@@ -2,6 +2,7 @@ import type { PDFDocument as PDFDocumentType } from 'pdf-lib';
 import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { chunkPages, formatPageList, parsePageRanges } from '@/lib/pdf-split';
 import { runWithProgress } from '@/lib/work-progress';
 import { copyOnlyPages } from '../lib/pdf-pages';
@@ -301,7 +302,7 @@ export function initPdfSplit(): void {
     if (rangeInput) rangeInput.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     current = null;
     clearResult();
   });

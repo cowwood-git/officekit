@@ -6,6 +6,7 @@ import {
 } from '@/lib/company-profile';
 import type { DocFonts } from '@/lib/doc/fonts';
 import { formatBytes } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   addDays,
   computeTotals,
@@ -449,5 +450,5 @@ export function initQuoteGenerator(): void {
   loadPreset();
   addItemRow();
   updateTotals();
-  window.addEventListener('pagehide', clearResult);
+  onPageLeave(clearResult);
 }

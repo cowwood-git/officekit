@@ -1,5 +1,6 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 import {
   type CalendarEvent,
@@ -300,5 +301,5 @@ export function initVcfIcsViewer(): void {
     input.value = '';
     input.focus();
   });
-  window.addEventListener('pagehide', clear);
+  onPageLeave(clear);
 }

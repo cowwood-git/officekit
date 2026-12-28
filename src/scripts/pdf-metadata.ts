@@ -2,6 +2,7 @@ import type { PDFDocument } from 'pdf-lib';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   applyMetadata,
   cleanMetadata,
@@ -248,7 +249,7 @@ export function initPdfMetadata(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
   });
 }

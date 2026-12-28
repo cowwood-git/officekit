@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { imageOutputName, type OutputMime } from '@/lib/image-convert';
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 import { encodeCanvas } from './image-encoder';
 import { loadJSZip } from './kit';
@@ -383,7 +384,7 @@ export function initImageCompress(): void {
   syncFormat();
   render();
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const item of items) URL.revokeObjectURL(item.previewUrl);
     items.length = 0;
     clearResult();

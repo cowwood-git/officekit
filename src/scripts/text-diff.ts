@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import { type DiffResult, diffFileName, diffLines, diffSummary, toDiffText } from '@/lib/text-diff';
 import { userMessage } from '@/lib/user-message';
 import { renderDiffRows } from './diff-view';
@@ -202,5 +203,5 @@ export function initTextDiff(): void {
     });
   }
 
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

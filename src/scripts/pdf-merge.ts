@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { todayStamp } from '@/lib/file-rename';
 import { formatBytes, moveBy, validatePdfSelection } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import { createSteps } from '@/lib/steps';
 import { copyOnlyPages } from '../lib/pdf-pages';
 
@@ -254,7 +255,7 @@ export function initPdfMerge(): void {
     render();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     items.length = 0;
     clearResult();
   });

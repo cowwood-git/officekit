@@ -13,6 +13,7 @@ import {
 } from '@/lib/id-photo';
 import { setDpi } from '@/lib/image-dpi';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { removeBackgroundInWorker, toModelInput } from './remove-bg-client';
 
@@ -355,7 +356,7 @@ export function initIdPhoto(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     closePhotos();
     clearResult();
   });

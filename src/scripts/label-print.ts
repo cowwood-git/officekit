@@ -15,6 +15,7 @@ import {
   rowsFromTable,
 } from '@/lib/label-print';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
@@ -495,7 +496,7 @@ export function initLabelPrint(): void {
   generate.addEventListener('click', () => void generatePdf());
   reset.addEventListener('click', resetAll);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = null;
   });

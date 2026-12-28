@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { planPages } from '@/lib/pdf-image';
 import {
   anchorFor,
@@ -360,7 +361,7 @@ export function initPdfPageNumber(): void {
   });
 
   window.addEventListener('resize', schedulePreview);
-  window.addEventListener('pagehide', () => void dispose());
+  onPageLeave(dispose);
 
   if (sizeValue) sizeValue.textContent = `${sizeRange.value}pt`;
   if (marginValue) marginValue.textContent = `${marginRange.value}pt`;

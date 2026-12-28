@@ -8,6 +8,7 @@ import {
   setDpi,
   sniffDpiFormat,
 } from '@/lib/image-dpi';
+import { onPageLeave } from '@/lib/page-leave';
 import { bindDrop, byId, errorSetter, zipBlob } from './kit';
 
 /** 이미지 DPI 변경 — 픽셀은 그대로 두고 인쇄 해상도 정보만 바꾼다. */
@@ -146,7 +147,7 @@ export function initImageDpi(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     items = [];
     rows.replaceChildren();

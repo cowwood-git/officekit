@@ -3,6 +3,7 @@ import { todayStamp } from '@/lib/file-rename';
 import { fitWithin, formatBytes, moveBy, safeFileName, validateImageSelection } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { fitRect, type PageMode, pageSizeFor } from '@/lib/image-pdf';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 
 interface Item {
@@ -328,7 +329,7 @@ export function initImageToPdf(): void {
 
   render();
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const item of items) URL.revokeObjectURL(item.previewUrl);
     items.length = 0;
     clearResult();

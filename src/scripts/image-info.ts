@@ -3,6 +3,7 @@ import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { exifFacts, exifMapUrl } from '@/lib/image-info';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -277,7 +278,7 @@ export function initImageInfo(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     if (state?.previewUrl) URL.revokeObjectURL(state.previewUrl);
     if (state?.resultUrl) URL.revokeObjectURL(state.resultUrl);

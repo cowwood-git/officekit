@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   boxFromPoints,
   type RedactionRect,
@@ -447,5 +448,5 @@ export function initPdfRedact(): void {
   });
 
   window.addEventListener('resize', () => void drawOverlay());
-  window.addEventListener('pagehide', () => void dispose());
+  onPageLeave(dispose);
 }

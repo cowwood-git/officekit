@@ -15,6 +15,7 @@ import {
   warpQuad,
 } from '@/lib/doc-scan';
 import { formatBytes } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { bindDrop, byId, canvasBlob, errorSetter, zipBlob } from './kit';
 
@@ -589,5 +590,5 @@ export function initDocScanner(): void {
     if (files.length) void add(files);
   });
 
-  window.addEventListener('pagehide', reset);
+  onPageLeave(reset);
 }

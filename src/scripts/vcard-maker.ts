@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 import { serializeVCardFile, type VCardInput, vCardFileName } from '@/lib/vcf-ics';
 
@@ -177,7 +178,7 @@ export function initVCardMaker(): void {
     }
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
   });

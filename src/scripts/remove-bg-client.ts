@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 // 배경 지우기 워커를 부르는 공용 코드 — 누끼 따기·증명사진 도구가 같이 쓴다.
 import { fitSide } from '@/lib/remove-bg';
 import type { RemoveBgMessage } from './remove-bg.worker';
@@ -64,4 +65,4 @@ export function removeBackgroundInWorker(
   });
 }
 
-if (typeof window !== 'undefined') window.addEventListener('pagehide', stopRemoveBg);
+if (typeof window !== 'undefined') onPageLeave(stopRemoveBg);

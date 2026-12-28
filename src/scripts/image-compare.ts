@@ -1,5 +1,6 @@
 import { formatBytes } from '@/lib/files';
 import { compareSize, diffPixels, formatRatio, thresholdFor } from '@/lib/image-diff';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { bindDrop, byId, canvasBlob, errorSetter } from './kit';
 
@@ -162,7 +163,7 @@ export function initImageCompare(): void {
     window.setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const slot of slots) slot?.bitmap.close();
     slots[0] = null;
     slots[1] = null;

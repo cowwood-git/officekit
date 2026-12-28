@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   checkNewPassword,
   hasRestriction,
@@ -174,7 +175,7 @@ export function initPdfProtect(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     file = null;
   });

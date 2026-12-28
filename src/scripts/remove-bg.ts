@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { type BgOutput, cutoutName, downloadMb, isHexColor } from '@/lib/remove-bg';
 import { clearBgModel, ensureServiceWorkerControl, hasBgModel } from '@/lib/storage-admin';
 import { heicAsReadable } from './heic-file';
@@ -269,7 +270,7 @@ export function initRemoveBg(): void {
     })();
   });
 
-  window.addEventListener('pagehide', reset);
+  onPageLeave(reset);
   void syncModelState();
   syncFormat();
   syncSizeNote();

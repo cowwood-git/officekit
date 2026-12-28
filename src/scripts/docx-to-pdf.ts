@@ -1,6 +1,7 @@
 import { isWordFile } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   A4_POINTS,
   elementToJpeg,
@@ -230,7 +231,7 @@ export function initDocxToPdf(): void {
     input.value = '';
     input.focus();
   });
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     clearHost();
   });

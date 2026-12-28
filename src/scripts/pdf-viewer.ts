@@ -2,6 +2,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { clampPage, fitWidthZoom, nextZoom } from '@/lib/pdf-viewer';
 
 /**
@@ -251,7 +252,7 @@ export function initPdfViewer(): void {
     event.preventDefault();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void close();
   });
 }

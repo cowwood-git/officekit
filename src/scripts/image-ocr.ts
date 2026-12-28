@@ -10,6 +10,7 @@ import {
   preprocessSize,
   textForDownload,
 } from '@/lib/ocr';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { disposeOcr, ocrStatusLabel, recognizeCanvas } from './ocr-client';
 
@@ -259,7 +260,7 @@ export function initImageOcr(): void {
     syncCounts();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     current?.bitmap.close();
     if (current?.previewUrl) URL.revokeObjectURL(current.previewUrl);
     current = null;

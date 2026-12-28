@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 import { type IcsEventInput, icsFileName, serializeIcsFile } from '@/lib/vcf-ics';
 
@@ -199,7 +200,7 @@ export function initIcsMaker(): void {
   generate.addEventListener('click', generateFile);
   reset.addEventListener('click', resetForm);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
   });

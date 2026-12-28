@@ -17,6 +17,7 @@ import {
 import { trimEmptyEdges } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 
@@ -699,5 +700,5 @@ export function initCsvChart(): void {
       attributeFilter: ['data-theme'],
     });
   }
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

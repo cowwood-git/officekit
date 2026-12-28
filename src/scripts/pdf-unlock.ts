@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { isEncryptedPdfError, unlockErrorMessage, unlockedFileName } from '@/lib/pdf-password';
 
 /**
@@ -163,7 +164,7 @@ export function initPdfUnlock(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     file = null;
     bytes = null;

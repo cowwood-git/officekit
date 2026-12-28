@@ -12,6 +12,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
 import { parseJson } from '@/lib/json-numbers';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { runLabel } from '@/lib/run-gate';
 import { userMessage } from '@/lib/user-message';
 
@@ -308,5 +309,5 @@ export function initCsvJson(): void {
   if (copyButton) copyButton.disabled = true;
   setMode('csv2json');
 
-  window.addEventListener('pagehide', clearOutput);
+  onPageLeave(clearOutput);
 }

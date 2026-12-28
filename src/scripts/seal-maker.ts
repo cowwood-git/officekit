@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import {
   clampRotation,
   fitSealFontSize,
@@ -379,7 +380,7 @@ export function initSealMaker(): void {
     if (fontLoaded) render();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
     drawing = null;

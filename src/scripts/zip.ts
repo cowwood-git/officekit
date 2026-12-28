@@ -1,6 +1,7 @@
 import type JSZip from 'jszip';
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { decodeDelimited } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import {
@@ -519,7 +520,7 @@ export function initZipTool(): void {
   modeOpen.addEventListener('change', () => setMode('open'));
   modeCreate.addEventListener('change', () => setMode('create'));
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearPreview();
     clearResult();
     zip = null;

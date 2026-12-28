@@ -15,6 +15,7 @@ import {
 } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { createRunGate } from '@/lib/run-gate';
 import { readableCells, SHEET_READ, tableSheet } from '@/lib/sheet';
 import { decodeDelimited } from '@/lib/table-file';
@@ -402,5 +403,5 @@ export function initCsvXlsx(): void {
     input.focus();
   });
 
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

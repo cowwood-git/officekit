@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 import {
   buildAlphabet,
   clampPasswordLength,
@@ -199,7 +200,7 @@ export function initPasswordGenerator(): void {
   syncVisibility();
   syncOutputs();
   render();
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     lastValue = '';
   });
 }

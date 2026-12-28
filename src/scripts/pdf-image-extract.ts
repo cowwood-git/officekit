@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { planPages } from '@/lib/pdf-image';
 import {
   extractedImageName,
@@ -368,7 +369,7 @@ export function initPdfImageExtract(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void dispose();
     clearResults();
   });

@@ -1,6 +1,7 @@
 import type { CellObject, Range, WorkBook, WorkSheet } from 'xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   columnLabel,
   formatCellValue,
@@ -422,7 +423,7 @@ export function initSheetViewer(): void {
 
   if (warning) warning.hidden = true;
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearUrls();
     state = null;
   });

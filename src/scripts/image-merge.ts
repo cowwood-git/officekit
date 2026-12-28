@@ -3,6 +3,8 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { type MergeMode, mergeLayout } from '@/lib/image-merge';
+import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -146,7 +148,7 @@ export function initImageMerge(): void {
     });
   };
 
-  const acceptFiles = async (files: File[]) => {
+  const acceptFiles = latestFile(async (files: File[]) => {
     showError('');
     clearResult();
     if (files.length === 0) return;
@@ -186,7 +188,7 @@ export function initImageMerge(): void {
       showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
-  };
+  });
 
   for (const control of [modeSelect, gapRange, formatSelect, backgroundInput]) {
     control?.addEventListener('input', () => {
@@ -201,6 +203,7 @@ export function initImageMerge(): void {
   }
 
   qualityRange?.addEventListener('input', () => {
+    clearResult();
     if (qualityValue) qualityValue.textContent = `${Math.round(Number(qualityRange.value) * 100)}%`;
   });
 
@@ -307,7 +310,7 @@ export function initImageMerge(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const entry of entries) entry.bitmap.close();
     if (resultUrl) URL.revokeObjectURL(resultUrl);
   });

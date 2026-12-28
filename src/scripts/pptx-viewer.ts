@@ -1,6 +1,7 @@
 import type { PptxViewer as PptxViewerType, SlideHandle } from '@aiden0z/pptx-renderer';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 
 type WebPptPresentation = import('@web-ppt/core').Presentation;
@@ -332,5 +333,5 @@ export function initPptxViewer(): void {
     input.focus();
   });
 
-  window.addEventListener('pagehide', destroy);
+  onPageLeave(destroy);
 }

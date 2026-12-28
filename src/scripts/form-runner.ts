@@ -1,3 +1,4 @@
+import { onPageLeave } from '@/lib/page-leave';
 /**
  * 양식 실행기 — 입력값 → 레이아웃 → SVG 미리보기/PDF.
  *
@@ -1800,7 +1801,7 @@ export function initForm(template: FormTemplate): void {
     if (event.key === 'Escape') closeSaveMenu();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (resultUrl) {
       URL.revokeObjectURL(resultUrl);
       resultUrl = null;

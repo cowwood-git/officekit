@@ -11,6 +11,7 @@ import {
   zipName,
 } from '@/lib/file-rename';
 import { formatBytes } from '@/lib/files';
+import { onPageLeave } from '@/lib/page-leave';
 import { bindDrop, byId, errorSetter, zipBlob } from './kit';
 
 /** 파일 이름 일괄 변경 — 브라우저는 내 PC 파일 이름을 직접 못 바꾸므로 새 이름으로 ZIP 에 담아 준다. */
@@ -317,7 +318,7 @@ export function initFileRename(): void {
   apply.addEventListener('click', () => void doWork(apply, run));
   reset?.addEventListener('click', resetForm);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     files = [];
     rows.replaceChildren();

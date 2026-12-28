@@ -1,4 +1,6 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { readableCells, SHEET_READ } from '@/lib/sheet';
 import {
   type MergeEntry,
@@ -236,7 +238,7 @@ export function initXlsxSheets(): void {
     renderMergeFiles();
   };
 
-  const acceptFiles = async (fileList: File[]) => {
+  const acceptFiles = latestFile(async (fileList: File[]) => {
     resetAll();
     if (fileList.length === 0) return;
     if (fileList.length > 20) {
@@ -282,7 +284,7 @@ export function initXlsxSheets(): void {
     if (status) {
       status.textContent = `${entries.length}개 파일을 불러왔습니다.`;
     }
-  };
+  });
 
   const runSplit = async () => {
     const current = selectedSplitFile();
@@ -429,7 +431,7 @@ export function initXlsxSheets(): void {
   splitRun.addEventListener('click', () => void runSplit());
   mergeRun.addEventListener('click', () => void runMerge());
   reset?.addEventListener('click', () => resetAll());
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     revokeSplit();
     revokeMerge();
   });

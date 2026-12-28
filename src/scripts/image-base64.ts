@@ -10,6 +10,7 @@ import {
 } from '@/lib/base64-image';
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { bindDrop, byId, copyText, errorSetter } from './kit';
 
 /** 이미지 Base64 — 이미지 → data URI·HTML·CSS 코드, 붙여 넣은 Base64 → 이미지 파일. */
@@ -116,7 +117,7 @@ export function initImageBase64(): void {
   copy?.addEventListener('click', () => void copyText(copy, output.value));
   decode.addEventListener('click', runDecode);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (decodedUrl) URL.revokeObjectURL(decodedUrl);
     decodedUrl = null;
   });

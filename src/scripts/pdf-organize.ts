@@ -4,6 +4,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { normalizeRotation, organizeFileName, rotateBy } from '@/lib/pdf-organize';
 import { applyQuickAction, type QuickMode } from '@/lib/pdf-quick';
 import { userMessage } from '@/lib/user-message';
@@ -407,7 +408,7 @@ export function initPdfOrganize(): void {
     setProgress(0);
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void dispose();
   });
 }

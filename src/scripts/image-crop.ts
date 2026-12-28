@@ -12,6 +12,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -477,7 +478,7 @@ export function initImageCrop(): void {
 
   window.addEventListener('resize', layout);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (state?.previewUrl) URL.revokeObjectURL(state.previewUrl);
     state?.bitmap.close();
     state = null;

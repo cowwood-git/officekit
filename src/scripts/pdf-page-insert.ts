@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { buildPagePlan, insertFileName, type PagePlan, segmentLabel } from '@/lib/pdf-page-insert';
 import { userMessage } from '@/lib/user-message';
 import { copyOnlyPages } from '../lib/pdf-pages';
@@ -322,5 +323,5 @@ export function initPdfPageInsert(): void {
     baseInput.focus();
   });
 
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

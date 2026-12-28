@@ -1,5 +1,6 @@
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   isValidQrErrorLevel,
   isValidQrSize,
@@ -372,7 +373,7 @@ export function initQrBatch(): void {
     input.addEventListener('change', schedulePreview);
   }
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearResult();
     previewToken += 1;
   });

@@ -4,6 +4,7 @@ import { rotateCanvas } from '@/lib/canvas-rotate';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   clampSignatureRect,
   DEFAULT_SIGNATURE_RECT,
@@ -596,7 +597,7 @@ export function initPdfSign(): void {
   });
 
   window.addEventListener('resize', schedulePreview);
-  window.addEventListener('pagehide', () => void dispose());
+  onPageLeave(dispose);
 
   if (sizeValue) sizeValue.textContent = `${sizeRange.value}%`;
   if (opacityValue) opacityValue.textContent = `${opacityRange.value}%`;

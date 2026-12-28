@@ -9,6 +9,7 @@ import {
   roundedRectPath,
 } from '@/lib/image-frame';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
 
@@ -335,7 +336,7 @@ export function initImageFrame(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     if (state?.resultUrl) URL.revokeObjectURL(state.resultUrl);
   });

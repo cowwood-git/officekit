@@ -4,6 +4,7 @@ import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
 import { normalizeOcrText, type OcrLanguage, ocrCharCount, textForDownload } from '@/lib/ocr';
+import { onPageLeave } from '@/lib/page-leave';
 import { planPages } from '@/lib/pdf-image';
 import {
   averageConfidence,
@@ -361,7 +362,7 @@ export function initPdfOcr(): void {
     syncChars();
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void dispose();
     void disposeOcr();
     clearResult();

@@ -1,6 +1,7 @@
 import type { PptxViewer as PptxViewerType } from '@aiden0z/pptx-renderer';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   elementToJpeg,
   imagesToPdf,
@@ -326,5 +327,5 @@ export function initPptxToPdf(): void {
     input.value = '';
     input.focus();
   });
-  window.addEventListener('pagehide', clearDocument);
+  onPageLeave(clearDocument);
 }

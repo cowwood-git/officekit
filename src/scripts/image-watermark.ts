@@ -3,6 +3,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { outputScaleFor } from '@/lib/watermark';
 import { drawWatermark, type WatermarkLayout } from '@/lib/watermark-canvas';
 import { heicAsReadable } from './heic-file';
@@ -330,7 +331,7 @@ export function initImageWatermark(): void {
   if (opacityValue) opacityValue.textContent = `${opacityRange.value}%`;
   window.addEventListener('resize', layout);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     state = null;
     clearResult();

@@ -1,6 +1,7 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHangulFile } from '@/lib/hwpx';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   A4_POINTS,
   imagesToPdf,
@@ -229,5 +230,5 @@ export function initHwpxToPdf(): void {
     input.value = '';
     input.focus();
   });
-  window.addEventListener('pagehide', clearDocument);
+  onPageLeave(clearDocument);
 }

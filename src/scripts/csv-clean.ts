@@ -8,6 +8,7 @@ import {
 } from '@/lib/csv-clean';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { createRunGate } from '@/lib/run-gate';
 import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
@@ -321,5 +322,5 @@ export function initCsvClean(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', revoke);
+  onPageLeave(revoke);
 }

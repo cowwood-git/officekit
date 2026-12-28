@@ -1,6 +1,7 @@
 import { charCount, docxTextFileName, isDoc, isWordFile, wordCount } from '@/lib/docx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { printPages } from '@/lib/print-pages';
 import { overflowMessage, pageHeight, pageWidth, renderWordPages } from '@/lib/word-doc';
 
@@ -244,7 +245,7 @@ export function initDocxViewer(): void {
     showError('');
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     clearDownload();
     state = null;
     docPages = [];

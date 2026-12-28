@@ -10,6 +10,7 @@ import {
   isDefaultFilters,
 } from '@/lib/image-filter';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { filterPixels } from '@/lib/pixel-filter';
 import { heicAsReadable } from './heic-file';
 import { canvasToBlob } from './image-encoder';
@@ -326,7 +327,7 @@ export function initImageFilter(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     state?.bitmap.close();
     if (state?.resultUrl) URL.revokeObjectURL(state.resultUrl);
   });

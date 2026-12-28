@@ -4,6 +4,7 @@ import { rotateCanvas } from '@/lib/canvas-rotate';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import {
   anchorX,
   applyTemplate,
@@ -473,7 +474,7 @@ export function initPdfHeaderFooter(): void {
   });
 
   window.addEventListener('resize', schedulePreview);
-  window.addEventListener('pagehide', () => void dispose());
+  onPageLeave(dispose);
 
   updateLabels();
 }

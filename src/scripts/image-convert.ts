@@ -16,6 +16,7 @@ import {
   resizeError,
   resizeTarget,
 } from '@/lib/image-resize';
+import { onPageLeave } from '@/lib/page-leave';
 import { userMessage } from '@/lib/user-message';
 import { heicAsReadable } from './heic-file';
 import { encodeCanvas } from './image-encoder';
@@ -481,7 +482,7 @@ export function initImageConvert(): void {
   syncOptions();
   render();
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     for (const item of items) URL.revokeObjectURL(item.previewUrl);
     items.length = 0;
     clearResult();

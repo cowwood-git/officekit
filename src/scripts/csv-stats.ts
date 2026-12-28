@@ -9,6 +9,7 @@ import {
 } from '@/lib/csv-stats';
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop, byId } from './kit';
@@ -330,7 +331,7 @@ export function initCsvStats(): void {
   run.addEventListener('click', analyze);
   reset.addEventListener('click', resetAll);
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = null;
     sheets = [];

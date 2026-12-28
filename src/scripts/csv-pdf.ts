@@ -10,6 +10,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
+import { onPageLeave } from '@/lib/page-leave';
 import { readTableFile } from '@/lib/table-file';
 
 interface State {
@@ -337,7 +338,7 @@ export function initCsvPdf(): void {
     input.value = '';
   });
 
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     if (state?.resultUrl) URL.revokeObjectURL(state.resultUrl);
   });
 
