@@ -306,7 +306,11 @@ for (const t of tools) {
         let verdict = 'ok';
         let note = '';
         if (!after.reacted) verdict = 'no-reaction';
-        else if (after.alerts.length > before.alerts.length) {
+        else if (
+          after.alerts.length > before.alerts.length &&
+          // 읽지 못한 그림을 알릴 뿐 파일은 연다 — 결과물까지 끝까지 확인한다.
+          !after.alerts.every((alert) => /점선 상자로 자리만 표시/.test(alert))
+        ) {
           verdict = MAY_REJECT.has(fname) ? 'ok' : 'rejected';
           note = `${MAY_REJECT.has(fname) ? '거절 허용 — ' : ''}${after.alerts.join(' / ').slice(0, 200)}`;
         } else {
