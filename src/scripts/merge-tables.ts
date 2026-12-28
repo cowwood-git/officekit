@@ -9,6 +9,7 @@ import {
   mergeTables,
   mergeToCsv,
 } from '@/lib/merge-tables';
+import { tableSheet } from '@/lib/sheet';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop, byId } from './kit';
@@ -223,7 +224,7 @@ export function initMergeTables(): void {
 
       const XLSX = await import('xlsx');
       const workbook = XLSX.utils.book_new();
-      const worksheet = XLSX.utils.aoa_to_sheet([merged.headers, ...merged.rows]);
+      const worksheet = tableSheet(XLSX, [merged.headers, ...merged.rows]);
       XLSX.utils.book_append_sheet(workbook, worksheet, '합친표');
       const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
       xlsxUrl = URL.createObjectURL(

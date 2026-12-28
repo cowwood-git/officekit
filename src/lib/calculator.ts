@@ -60,7 +60,11 @@ const SYMBOLS: Record<string, string> = {
 function normalize(input: string): string {
   let out = '';
   for (const ch of input) out += SYMBOLS[ch] ?? ch;
-  return out.replace(/\s+/g, '').toLowerCase();
+  // 1,234,567 처럼 붙여 넣은 천 단위 쉼표는 뺀다.
+  return out
+    .replace(/\s+/g, '')
+    .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+    .toLowerCase();
 }
 
 export function tokenize(input: string): Token[] {
@@ -71,7 +75,9 @@ export function tokenize(input: string): Token[] {
     const ch = s.charAt(i);
     if (/[0-9.]/.test(ch)) {
       const match = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
-      if (!match) throw new CalcError('숫자 형식이 올바르지 않습니다.');
+      // 1.2.3 을 1.2 × .3 으로 계산하지 않는다.
+      if (!match || tokens.at(-1)?.kind === 'num')
+        throw new CalcError('숫자 형식이 올바르지 않습니다.');
       tokens.push({ kind: 'num', value: Number(match[0]) });
       i += match[0].length;
       continue;

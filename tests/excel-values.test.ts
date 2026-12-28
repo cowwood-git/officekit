@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { coerceScalar, uniqueHeaders } from '../src/lib/csv-json';
 import { BLANK_LABEL, pivotTable } from '../src/lib/csv-pivot';
 import { parseNumber } from '../src/lib/csv-stats';
+import { tableSheet } from '../src/lib/sheet';
 import { readTableFile } from '../src/lib/table-file';
 
 function workbook(): File {
@@ -61,5 +62,24 @@ describe('피벗', () => {
     expect(result.rowLabels).toContain(BLANK_LABEL);
     expect(result.rows.at(-1)).toEqual(['합계', '700', '700']);
     expect(parseNumber('1,200원')).toBe(1200);
+  });
+});
+
+describe('tableSheet', () => {
+  it('숫자만 있는 열은 모양을 지킨 숫자로, 코드·긴 번호·섞인 열은 글자로 넣는다', () => {
+    const rows = [
+      ['금액', '단가', '코드', '바코드', '섞임', '수량'],
+      ['1,200', '1.50', '001', '8801234567890', '10', '3'],
+      ['-3,400', '12.00', '102', '8801234567891', '없음', ''],
+    ];
+    const bytes = XLSX.write(
+      { SheetNames: ['a'], Sheets: { a: tableSheet(XLSX, rows) } },
+      { bookType: 'xlsx', type: 'array' },
+    );
+    const sheet = XLSX.read(bytes, { type: 'array' }).Sheets.a as XLSX.WorkSheet;
+    const types = ['A3', 'B2', 'C2', 'D2', 'E2', 'F2'].map((key) => sheet[key].t);
+    expect(types).toEqual(['n', 'n', 's', 's', 's', 'n']);
+    expect(sheet.A3.v).toBe(-3400);
+    expect(XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' })).toEqual(rows);
   });
 });

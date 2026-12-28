@@ -15,7 +15,7 @@ import {
 } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { createRunGate } from '@/lib/run-gate';
-import { readableCells, SHEET_READ } from '@/lib/sheet';
+import { readableCells, SHEET_READ, tableSheet } from '@/lib/sheet';
 import { decodeDelimited } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 
@@ -313,7 +313,7 @@ export function initCsvXlsx(): void {
         const rows = state.rows;
         if (rows.length === 0) throw new Error('내보낼 데이터가 없습니다.');
         const workbook = xlsx.utils.book_new();
-        const sheet = xlsx.utils.aoa_to_sheet(rows);
+        const sheet = tableSheet(xlsx, rows);
         xlsx.utils.book_append_sheet(
           workbook,
           sheet,

@@ -107,3 +107,14 @@ describe('formatResult', () => {
     expect(resultToInput(0.1 + 0.2)).toBe('0.3');
   });
 });
+
+describe('숫자 모양', () => {
+  it('소수점이 두 개면 곱하지 않고 알려 준다', () => {
+    expect(() => evaluate('1.2.3')).toThrow('숫자 형식');
+    expect(evaluate('(1+2)3')).toBe(9);
+  });
+  it('붙여 넣은 천 단위 쉼표를 읽는다', () => {
+    expect(evaluate('1,234,567+1')).toBe(1234568);
+    expect(() => evaluate('1,2+3')).toThrow();
+  });
+});

@@ -96,6 +96,48 @@ export function sheetForJson(sheet: WorkSheet): WorkSheet {
   return out;
 }
 
+const PLAIN_NUMBER = /^-?(?:(?:0|[1-9]\d{0,10})|[1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{1,10}))?$/;
+
+/** 글자 그대로의 모양으로 엑셀 숫자 칸을 만든다. 숫자로 바꾸면 달라지는 값이면 null. */
+function numberCell(text: string): CellObject | null {
+  const match = PLAIN_NUMBER.exec(text);
+  if (!match || text.replace(/\D/g, '').length > 15) return null;
+  const value = Number(text.replace(/,/g, ''));
+  if (value === 0 && text.startsWith('-')) return null;
+  const whole = text.includes(',') ? '#,##0' : '0';
+  const decimals = match[1] ? `.${'0'.repeat(match[1].length)}` : '';
+  const cell: CellObject = { t: 'n', v: value };
+  if (whole !== '0' || decimals) cell.z = whole + decimals;
+  return cell;
+}
+
+/**
+ * 글자로 된 표를 엑셀 시트로 만든다. 글자로만 넣으면 엑셀에서 합계(SUM)가 0이 되므로,
+ * 값이 전부 숫자인 열만 숫자 칸으로 넣는다. 001 같은 코드나 12자리 이상 번호, 글자가 하나라도
+ * 섞인 열은 통째로 글자로 둔다. 보이는 모양(1,200 · 1.50)은 그대로다.
+ */
+export function tableSheet(
+  xlsx: typeof import('xlsx'),
+  rows: readonly (readonly string[])[],
+): WorkSheet {
+  const [header = [], ...body] = rows;
+  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+  const numeric = Array.from({ length: width }, (_, column) => {
+    let found = false;
+    for (const row of body) {
+      const text = row[column] ?? '';
+      if (text === '') continue;
+      if (!numberCell(text)) return false;
+      found = true;
+    }
+    return found;
+  });
+  return xlsx.utils.aoa_to_sheet([
+    [...header],
+    ...body.map((row) => row.map((text, column) => (numeric[column] && numberCell(text)) || text)),
+  ]);
+}
+
 export function formatCellValue(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';

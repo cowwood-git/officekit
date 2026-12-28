@@ -8,6 +8,7 @@ import {
 } from '@/lib/csv-clean';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { createRunGate } from '@/lib/run-gate';
+import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
 
 interface State {
@@ -212,7 +213,7 @@ export function initCsvClean(): void {
       try {
         const XLSX = await import('xlsx');
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(cleaned.rows), '정리');
+        XLSX.utils.book_append_sheet(workbook, tableSheet(XLSX, cleaned.rows), '정리');
         const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
         if (state !== loaded) return;
         if (loaded.xlsxUrl) URL.revokeObjectURL(loaded.xlsxUrl);

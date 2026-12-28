@@ -1,6 +1,7 @@
 import { type JoinType, joinFileName, joinTables, joinToCsv } from '@/lib/csv-join';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { createRunGate } from '@/lib/run-gate';
+import { tableSheet } from '@/lib/sheet';
 import { readTableFile } from '@/lib/table-file';
 
 interface Side {
@@ -144,7 +145,7 @@ export function initCsvJoin(): void {
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(
           workbook,
-          XLSX.utils.aoa_to_sheet([result.headers, ...result.rows]),
+          tableSheet(XLSX, [result.headers, ...result.rows]),
           '조인',
         );
         const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
