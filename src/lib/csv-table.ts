@@ -56,7 +56,7 @@ export function toMarkdownTable(rows: string[][], options: TableOptions): string
   if (rows.length === 0) return '';
   const header = options.header ? (rows[0] ?? []) : (rows[0] ?? []).map(() => '');
   const body = options.header ? rows.slice(1) : rows;
-  const columns = Math.max(header.length, ...body.map((row) => row.length));
+  const columns = body.reduce((max, row) => Math.max(max, row.length), header.length);
   const pad = (row: string[]) =>
     Array.from({ length: columns }, (_, index) => escapeMarkdown(row[index] ?? ''));
 

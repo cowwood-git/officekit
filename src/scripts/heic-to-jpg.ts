@@ -2,6 +2,7 @@ import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, safeFileName } from '@/lib/files';
 import { isHeic, jpegNameFor, validateHeicSelection } from '@/lib/heic';
 import { decodeHeicToBitmap } from './heic-decoder';
+import { loadJSZip } from './kit';
 
 type ItemState = 'ready' | 'working' | 'done' | 'error';
 
@@ -284,7 +285,7 @@ export function initHeicToJpg(): void {
         finalBlob = only.blob;
         finalName = only.name;
       } else {
-        const JSZip = (await import('jszip')).default;
+        const JSZip = await loadJSZip();
         const zip = new JSZip();
         for (const output of outputs) zip.file(output.name, output.blob);
         finalBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });

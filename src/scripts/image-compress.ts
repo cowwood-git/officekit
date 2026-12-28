@@ -3,6 +3,7 @@ import { fitWithin, formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { imageOutputName, type OutputMime } from '@/lib/image-convert';
 import { userMessage } from '@/lib/user-message';
 import { encodeCanvas } from './image-encoder';
+import { loadJSZip } from './kit';
 
 type FormatChoice = 'auto' | 'jpeg' | 'webp' | 'png';
 type ItemStatus = 'ready' | 'working' | 'done' | 'error';
@@ -270,7 +271,7 @@ export function initImageCompress(): void {
         blob = only.output;
         name = imageOutputName(only.file.name, only.outputMime, usedNames);
       } else {
-        const JSZip = (await import('jszip')).default;
+        const JSZip = await loadJSZip();
         const zip = new JSZip();
         for (const item of outputs) {
           zip.file(imageOutputName(item.file.name, item.outputMime, usedNames), item.output);

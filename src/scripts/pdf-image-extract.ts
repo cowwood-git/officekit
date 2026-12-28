@@ -10,6 +10,7 @@ import {
   isTinyImage,
   type RawImage,
 } from '@/lib/pdf-image-extract';
+import { loadJSZip } from './kit';
 
 interface Loaded {
   file: File;
@@ -279,7 +280,7 @@ export function initPdfImageExtract(): void {
   const buildZip = async () => {
     if (extracted.length === 0) return;
     if (zipUrl) URL.revokeObjectURL(zipUrl);
-    const JSZip = (await import('jszip')).default;
+    const JSZip = await loadJSZip();
     const zip = new JSZip();
     for (const item of extracted) zip.file(item.name, item.blob);
     const blob = await zip.generateAsync({ type: 'blob' });

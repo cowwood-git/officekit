@@ -12,6 +12,7 @@ import {
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
+import { loadJSZip } from './kit';
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -284,7 +285,7 @@ export function initQrBatch(): void {
 
     try {
       const QRCode = (await import('qrcode')).default;
-      const JSZip = (await import('jszip')).default;
+      const JSZip = await loadJSZip();
       const zip = new JSZip();
       const qrSize = isValidQrSize(Number(size.value)) ? Number(size.value) : 512;
       const level = isValidQrErrorLevel(ecc.value) ? ecc.value : 'M';

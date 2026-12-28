@@ -57,6 +57,26 @@ test.describe('ZIP 열기·만들기', () => {
     expect(outputNames).toEqual(['folder/note.md', 'hello.txt']);
   });
 
+  test('메모장으로 저장한 한글(CP949) 글이 깨지지 않고, 꺼낸 파일의 날짜가 그대로다', async ({
+    page,
+  }) => {
+    const source = new JSZip();
+    const date = new Date(Date.UTC(2024, 4, 6, 7, 8, 10));
+    // «한글»을 CP949로 적은 값
+    source.file('memo.txt', Buffer.from([0xc7, 0xd1, 0xb1, 0xdb]), { date });
+    await page.goto('/tools/zip/');
+    await page.setInputFiles('#zip-open-input', {
+      name: 'cp949.zip',
+      mimeType: 'application/zip',
+      buffer: await source.generateAsync({ type: 'nodebuffer' }),
+    });
+    await page.locator('.zip-entry-preview').click();
+    await expect(page.locator('#zip-preview-body pre')).toHaveText('한글');
+    const { buffer } = await captureDownload(page, () => page.click('#zip-extract'));
+    const entry = (await JSZip.loadAsync(buffer)).file('memo.txt');
+    expect(entry?.date.toISOString()).toBe(date.toISOString());
+  });
+
   test('다른 ZIP을 누르면 처음 상태로 돌아간다', async ({ page }) => {
     const source = new JSZip();
     source.file('a.txt', 'a');

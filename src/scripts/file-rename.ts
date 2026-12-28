@@ -18,6 +18,11 @@ const MAX_FILES = 500;
 const MAX_BYTES = 500 * 1024 * 1024;
 type Mode = 'replace' | 'affix' | 'number' | 'template';
 
+function startNumber(value: string | undefined): number {
+  const number = Number(value);
+  return value?.trim() && Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 1;
+}
+
 export function initFileRename(): void {
   const input = byId<HTMLInputElement>('fr-input');
   const drop = byId<HTMLElement>('fr-drop');
@@ -113,7 +118,7 @@ export function initFileRename(): void {
       template: templateValue,
       find: findValue,
       replace: replaceValue,
-      start: Number(start?.value) || 1,
+      start: startNumber(start?.value),
       digits: Number(digits?.value ?? 2),
       textCase: (textCase?.value as RenameRule['textCase']) ?? 'keep',
       date: today,
@@ -200,7 +205,11 @@ export function initFileRename(): void {
     let blob: Blob;
     try {
       blob = await zipBlob(
-        list.map((file, index) => ({ name: names[index] ?? file.name, data: file })),
+        list.map((file, index) => ({
+          name: names[index] ?? file.name,
+          data: file,
+          modified: file.lastModified,
+        })),
       );
     } catch (cause) {
       console.error(cause);

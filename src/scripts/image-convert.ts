@@ -19,6 +19,7 @@ import {
 import { userMessage } from '@/lib/user-message';
 import { heicAsReadable } from './heic-file';
 import { encodeCanvas } from './image-encoder';
+import { loadJSZip } from './kit';
 
 type ItemStatus = 'ready' | 'working' | 'done' | 'error';
 
@@ -379,7 +380,7 @@ export function initImageConvert(): void {
         blob = only.output;
         name = imageOutputName(only.file.name, only.mime, usedNames);
       } else {
-        const JSZip = (await import('jszip')).default;
+        const JSZip = await loadJSZip();
         const zip = new JSZip();
         for (const item of outputs) {
           zip.file(imageOutputName(item.file.name, item.mime, usedNames), item.output);

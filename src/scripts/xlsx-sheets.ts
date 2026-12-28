@@ -12,6 +12,7 @@ import {
   splitZipName,
   workbookBytes,
 } from '@/lib/xlsx-sheets';
+import { loadJSZip } from './kit';
 
 type XlsxModule = typeof import('xlsx');
 type WorkBook = import('xlsx').WorkBook;
@@ -316,7 +317,7 @@ export function initXlsxSheets(): void {
         blob = new Blob([files[0].bytes as BlobPart], { type: files[0].mime });
         downloadName = files[0].name;
       } else {
-        const JSZip = (await import('jszip')).default;
+        const JSZip = await loadJSZip();
         const zip = new JSZip();
         for (const file of files) zip.file(file.name, file.bytes);
         blob = await zip.generateAsync({ type: 'blob' });

@@ -68,3 +68,17 @@ describe('CSV serialization', () => {
     expect(joinFileName('명단.csv')).toBe('명단-joined.csv');
   });
 });
+
+describe('칸 수가 모자란 줄', () => {
+  it('오른쪽 표의 값이 옆 칸으로 밀리지 않는다', () => {
+    const result = joinTables(
+      [
+        ['사번', '이름', '부서'],
+        ['1', '김오피스'],
+      ],
+      right,
+      options,
+    );
+    expect(result.rows[0]).toEqual(['1', '김오피스', '', 'a@officekit.kr', '010-1111-1111']);
+  });
+});

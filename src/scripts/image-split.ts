@@ -4,6 +4,7 @@ import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { splitRects } from '@/lib/image-split';
 import { heicAsReadable } from './heic-file';
+import { loadJSZip } from './kit';
 
 const MAX_TILES = 25;
 
@@ -177,7 +178,7 @@ export function initImageSplit(): void {
         status.textContent = '조각을 만드는 중…';
 
         try {
-          const JSZip = (await import('jszip')).default;
+          const JSZip = await loadJSZip();
           const zip = new JSZip();
           const base = safeFileName(state.file.name.replace(/\.[^.]+$/, '')) || 'image';
 

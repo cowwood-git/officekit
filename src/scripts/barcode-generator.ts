@@ -14,7 +14,7 @@ import { formatBytes } from '@/lib/files';
 import { fitLabelText, labelRects, labelsPerPage, presetById } from '@/lib/label-print';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
-import { bindDrop } from './kit';
+import { bindDrop, loadJSZip } from './kit';
 
 const MM_TO_PT = 72 / 25.4;
 const MAX_BATCH_BYTES = 5 * 1024 * 1024;
@@ -530,7 +530,7 @@ export function initBarcodeGenerator(): void {
     showError('');
     setStatus('바코드 PNG를 만드는 중…');
     try {
-      const JSZip = (await import('jszip')).default;
+      const JSZip = await loadJSZip();
       const zip = new JSZip();
       const used = new Set<string>();
       for (const [index, entry] of valid.entries()) {

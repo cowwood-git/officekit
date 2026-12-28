@@ -1,5 +1,6 @@
 import type JSZip from 'jszip';
 import { formatBytes } from '@/lib/files';
+import { decodeDelimited } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import {
   decodeZipFileName,
@@ -16,7 +17,7 @@ import {
   zipEntryKind,
   zipExtractFileName,
 } from '@/lib/zip';
-import { bindDrop, byId } from './kit';
+import { bindDrop, byId, loadJSZip, zipDate } from './kit';
 
 interface ZipEntry {
   name: string;
@@ -206,7 +207,7 @@ export function initZipTool(): void {
     showError('');
     setStatus('ZIP을 읽는 중…');
     try {
-      const JSZip = (await import('jszip')).default;
+      const JSZip = await loadJSZip();
       const loaded = await JSZip.loadAsync(await file.arrayBuffer(), {
         decodeFileName: (bytes) => decodeZipFileName(bytes as Uint8Array),
       });
@@ -272,7 +273,7 @@ export function initZipTool(): void {
         }
         const bytes = await object.async('uint8array');
         const pre = document.createElement('pre');
-        pre.textContent = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        pre.textContent = decodeDelimited(bytes);
         previewBody.append(pre);
         return;
       }
@@ -312,7 +313,7 @@ export function initZipTool(): void {
     showError('');
     setStatus('선택한 파일을 ZIP으로 만드는 중…');
     try {
-      const JSZip = (await import('jszip')).default;
+      const JSZip = await loadJSZip();
       const out = new JSZip();
       const used = new Set<string>();
       let processed = 0;
@@ -321,7 +322,7 @@ export function initZipTool(): void {
         if (!object) continue;
         const bytes = await object.async('uint8array');
         const safe = uniqueZipPath(sanitizeZipPath(name), used);
-        out.file(safe, bytes);
+        out.file(safe, bytes, { date: object.date });
         processed += 1;
         setStatus(`${processed} / ${names.length}개 파일을 담는 중…`);
       }
@@ -435,12 +436,12 @@ export function initZipTool(): void {
     showError('');
     setStatus('ZIP을 만드는 중…');
     try {
-      const JSZip = (await import('jszip')).default;
+      const JSZip = await loadJSZip();
       const out = new JSZip();
       const used = new Set<string>();
       for (const item of createFiles) {
         const safe = uniqueZipPath(sanitizeZipPath(item.path), used);
-        out.file(safe, item.file);
+        out.file(safe, item.file, { date: zipDate(item.file.lastModified) });
       }
       const blob = await out.generateAsync(
         {

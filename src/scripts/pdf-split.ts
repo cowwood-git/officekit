@@ -4,6 +4,7 @@ import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
 import { chunkPages, formatPageList, parsePageRanges } from '@/lib/pdf-split';
 import { runWithProgress } from '@/lib/work-progress';
 import { copyOnlyPages } from '../lib/pdf-pages';
+import { loadJSZip } from './kit';
 
 type Mode = 'range' | 'chunks' | 'each';
 
@@ -148,7 +149,7 @@ export function initPdfSplit(): void {
   };
 
   const makeZip = async (source: PDFDocumentType, chunks: number[][]): Promise<Blob> => {
-    const JSZip = (await import('jszip')).default;
+    const JSZip = await loadJSZip();
     const zip = new JSZip();
     const pad = Math.max(2, String(chunks.length).length);
 

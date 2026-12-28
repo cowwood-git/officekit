@@ -3,6 +3,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
 import { pageFileName, planPages } from '@/lib/pdf-image';
+import { loadJSZip } from './kit';
 
 interface Loaded {
   file: File;
@@ -181,7 +182,7 @@ export function initPdfToJpg(): void {
         finalBlob = only.blob;
         finalName = `${base}-${only.name}`;
       } else {
-        const JSZip = (await import('jszip')).default;
+        const JSZip = await loadJSZip();
         const zip = new JSZip();
         for (const output of outputs) zip.file(output.name, output.blob);
         finalBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });

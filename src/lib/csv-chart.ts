@@ -106,7 +106,7 @@ export function columnProfiles(rows: string[][]): ColumnProfile[] {
   if (rows.length === 0) return [];
   const header = rows[0] ?? [];
   const data = rows.slice(1);
-  const width = Math.max(header.length, ...data.map((row) => row.length), 0);
+  const width = data.reduce((max, row) => Math.max(max, row.length), header.length);
 
   const profiles: ColumnProfile[] = [];
   for (let index = 0; index < width; index += 1) {
@@ -260,8 +260,8 @@ export function niceScale(values: number[], tickCount = 5): ChartScale {
   const finite = values.filter((value) => Number.isFinite(value));
   if (finite.length === 0) return { min: 0, max: 1, step: 1, ticks: [0, 1] };
 
-  const min = Math.min(0, ...finite);
-  let max = Math.max(0, ...finite);
+  const min = finite.reduce((low, value) => Math.min(low, value), 0);
+  let max = finite.reduce((high, value) => Math.max(high, value), 0);
   if (min === max) max = min + 1;
 
   const range = niceNumber(max - min, false);

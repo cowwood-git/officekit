@@ -55,10 +55,30 @@ export function errorSetter(element: HTMLElement): (message: string) => void {
   };
 }
 
-export async function zipBlob(files: { name: string; data: Blob | Uint8Array }[]): Promise<Blob> {
+/**
+ * ZIP에 적을 파일 시각. JSZip은 UTC 숫자를 그대로 적는데 윈도·맥은 현지 시각으로 읽어서,
+ * 그냥 넘기면 한국에서는 9시간 이르게 보인다.
+ */
+export function zipDate(time: number = Date.now()): Date {
+  const date = new Date(time);
+  return new Date(time - date.getTimezoneOffset() * 60_000);
+}
+
+/** ZIP을 만들거나 여는 도구는 이 함수로 JSZip을 부른다. 새로 담는 파일의 시각이 현지 시각이 된다. */
+export async function loadJSZip() {
   const JSZip = (await import('jszip')).default;
+  (JSZip as unknown as { defaults: { date: Date | null } }).defaults.date = zipDate();
+  return JSZip;
+}
+
+export async function zipBlob(
+  files: { name: string; data: Blob | Uint8Array; modified?: number }[],
+): Promise<Blob> {
+  const JSZip = await loadJSZip();
   const zip = new JSZip();
-  for (const file of files) zip.file(file.name, file.data);
+  for (const file of files) {
+    zip.file(file.name, file.data, file.modified ? { date: zipDate(file.modified) } : {});
+  }
   return zip.generateAsync({ type: 'blob', compression: 'STORE' });
 }
 

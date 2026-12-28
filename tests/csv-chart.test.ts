@@ -192,3 +192,11 @@ describe('format', () => {
     expect(chartTypeLabel('pie')).toBe('파이');
   });
 });
+
+describe('줄이 아주 많은 표', () => {
+  it('20만 줄도 멈추지 않는다', () => {
+    const rows = [['이름', '값'], ...Array.from({ length: 200_000 }, () => ['가', '1'])];
+    expect(columnProfiles(rows)[1]?.numeric).toBe(200_000);
+    expect(niceScale(rows.map((_, index) => index)).max).toBe(200_000);
+  });
+});

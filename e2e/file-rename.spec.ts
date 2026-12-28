@@ -64,4 +64,28 @@ test.describe('파일 이름 일괄 변경', () => {
     await expect(page.locator('#fr-drop')).toBeVisible();
     await expect(page.locator('#fr-find')).toHaveValue('');
   });
+
+  test.describe('한국 시간', () => {
+    test.use({ timezoneId: 'Asia/Seoul' });
+
+    test('순번은 0부터도 시작하고, 원래 파일 날짜가 ZIP에 남는다', async ({ page }) => {
+      await page.goto('/tools/file-rename/');
+      // 2026-03-02 09:30 (한국)
+      await page.locator('#fr-input').evaluate((element) => {
+        const time = new Date(2026, 2, 2, 9, 30, 0).getTime();
+        const data = new DataTransfer();
+        data.items.add(new File(['a'], '사진.jpg', { type: 'image/jpeg', lastModified: time }));
+        (element as HTMLInputElement).files = data.files;
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await page.locator('.fr-mode', { hasText: '순번 붙이기' }).click();
+      await page.locator('#fr-start').fill('0');
+      await expect(page.locator('#fr-example-after')).toHaveText('사진_00.jpg');
+      await page.click('#fr-apply');
+      const { buffer } = await captureDownload(page, () => page.click('#fr-download'));
+      const entry = (await JSZip.loadAsync(buffer)).file('사진_00.jpg');
+      // ZIP은 시간대 없이 적는다. JSZip은 적힌 숫자를 UTC로 읽어 준다.
+      expect(entry?.date.toISOString()).toBe('2026-03-02T09:30:00.000Z');
+    });
+  });
 });
