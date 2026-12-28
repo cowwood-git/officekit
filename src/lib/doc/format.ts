@@ -48,16 +48,20 @@ export function countDaysInclusive(from: string, to: string): number {
   return Math.max(diff, 0);
 }
 
-/** 두 날짜 사이의 기간을 년·개월로 표기한다. 2020-03-02 ~ 2026-11-15 → 6년 8개월 */
+/**
+ * 두 날짜 사이의 기간을 년·개월로 표기한다. 2020-03-02 ~ 2026-11-15 → 6년 8개월
+ * 마지막 날까지 일한 것으로 센다: 1월 1일 ~ 12월 31일은 11개월이 아니라 1년(민법 제160조).
+ */
 export function formatTenure(from: string, to: string): string {
   const start = parseIsoDate(from);
   const end = parseIsoDate(to);
   if (!start || !end || end.getTime() < start.getTime()) return '';
 
+  const after = new Date(end.getTime() + 86_400_000);
   let months =
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-    (end.getUTCMonth() - start.getUTCMonth());
-  if (end.getUTCDate() < start.getUTCDate()) months -= 1;
+    (after.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (after.getUTCMonth() - start.getUTCMonth());
+  if (after.getUTCDate() < start.getUTCDate()) months -= 1;
 
   if (months <= 0) return '1개월 미만';
   const years = Math.floor(months / 12);
@@ -70,7 +74,7 @@ export function formatTenure(from: string, to: string): string {
 
 const DIGITS = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'] as const;
 const SMALL_UNITS = ['', '십', '백', '천'] as const;
-const BIG_UNITS = ['', '만', '억', '조'] as const;
+const BIG_UNITS = ['', '만', '억', '조', '경'] as const;
 
 function fourDigits(value: number): string {
   const digits = String(value).padStart(4, '0');

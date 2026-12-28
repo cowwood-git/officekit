@@ -6,7 +6,8 @@ const toMinutes = (value: string): number | null => {
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
-  if (hours > 23 || minutes > 59) return null;
+  // 자정까지 일한 날은 24:00으로 적는다(다음 날 몫은 따로 신청).
+  if (hours > 24 || minutes > 59 || (hours === 24 && minutes > 0)) return null;
   return hours * 60 + minutes;
 };
 
@@ -120,7 +121,7 @@ export const overtimeRequest: FormTemplate = {
       placeholder: '20:30',
       maxLength: 5,
       required: true,
-      help: '자정을 넘는 근무는 회사 규정에 맞춰 나누어 신청하세요.',
+      help: '자정을 넘는 근무는 24:00까지와 다음 날 몫으로 나누어 신청하세요.',
     },
     {
       id: 'breakMinutes',
