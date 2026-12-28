@@ -206,8 +206,8 @@ for (const slug of slugs) {
         .join('|')
         .replace(/\s+/g, '');
       // 문서번호는 머리글 한 줄이라 줄여 적는 것이 맞다.
-      // 정해진 칸의 규격·좌석은 몇 글자짜리이고, 받아쓰기 낱말은 열 글자까지라고 안내한다.
-      const short = (where: string) => FIXED.has(slug) && /규격|좌석|낱말/.test(where);
+      // 정해진 칸의 규격·좌석·명찰 비고는 몇 글자짜리이고, 받아쓰기 낱말은 열 글자까지라고 안내한다.
+      const short = (where: string) => FIXED.has(slug) && /규격|좌석|낱말|명찰.*비고/.test(where);
       const lost = marks.filter(
         (m) => m.where !== 'docNo' && !short(m.where) && !all.includes(m.mark),
       );

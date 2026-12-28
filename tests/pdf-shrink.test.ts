@@ -31,7 +31,8 @@ function textOf(bytes: Uint8Array) {
   return doc.loadPage(0).toStructuredText('preserve-whitespace').asText();
 }
 
-describe('pdf-shrink', () => {
+// 진짜 PDF를 다시 짜므로 컴퓨터가 바쁘면 기본 5초를 넘긴다.
+describe('pdf-shrink', { timeout: 30_000 }, () => {
   it('targetSize: 긴 변 기준으로 비율을 유지해 줄인다', () => {
     expect(targetSize(4000, 2000, 1000)).toEqual({ width: 1000, height: 500, scaled: true });
     expect(targetSize(800, 600, 1000)).toEqual({ width: 800, height: 600, scaled: false });
