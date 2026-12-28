@@ -36,6 +36,25 @@ test.describe('이미지 도구', () => {
     expect((await sharp(webp.buffer).metadata()).format).toBe('webp');
   });
 
+  test('이미지 압축: 이미 작은 사진은 더 키우지 않고 원본 그대로 담는다', async ({ page }) => {
+    const small = await sharp(fixture('big.jpg'))
+      .resize(800)
+      .jpeg({ quality: 30, mozjpeg: true })
+      .toBuffer();
+    await page.goto('/tools/image-compress/');
+    await page.setInputFiles('#image-input', {
+      name: 'small.jpg',
+      mimeType: 'image/jpeg',
+      buffer: small,
+    });
+    await page.click('#image-convert');
+    await expect(page.locator('#image-note')).toContainText('원본을 그대로 담았습니다', {
+      timeout: 30_000,
+    });
+    const { buffer } = await captureDownload(page, () => page.click('#image-download'));
+    expect(buffer.equals(small)).toBe(true);
+  });
+
   test('이미지 자르기: 지정 크기로 출력', async ({ page }) => {
     await page.goto('/tools/image-crop/');
     await page.setInputFiles('#crop-input', fixture('big.jpg'));
