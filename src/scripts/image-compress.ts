@@ -14,6 +14,8 @@ interface Item {
   status: ItemStatus;
   output?: Blob;
   outputMime?: OutputMime;
+  /** 다시 압축하면 오히려 커져 원본을 그대로 담았다. */
+  kept?: boolean;
   message?: string;
 }
 
@@ -124,7 +126,7 @@ export function initImageCompress(): void {
       if (item.status === 'working') meta.textContent = '압축 중…';
       else if (item.status === 'done' && item.output) {
         const saved = Math.round(((item.file.size - item.output.size) / item.file.size) * 100);
-        meta.textContent = `${formatBytes(item.file.size)} → ${formatBytes(item.output.size)} (${saved > 0 ? `${saved}% 절감` : '증가'})`;
+        meta.textContent = `${formatBytes(item.file.size)} → ${formatBytes(item.output.size)} (${item.kept ? '이미 작아 원본 그대로' : saved > 0 ? `${saved}% 절감` : '증가'})`;
       } else if (item.status === 'error') meta.textContent = item.message ?? '압축 실패';
       else meta.textContent = `${formatBytes(item.file.size)} · ${item.file.type || '이미지'}`;
       info.append(name, meta);
@@ -218,10 +220,14 @@ export function initImageCompress(): void {
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = 'high';
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const { width: bitmapWidth, height: bitmapHeight } = bitmap;
         bitmap.close();
 
         const blob = await encodeCanvas(canvas, mime, qualityNumber);
-        item.output = blob;
+        // 크기·형식을 바꾸지 않았는데 더 커졌으면 압축할 까닭이 없다.
+        const resized = canvas.width !== bitmapWidth || canvas.height !== bitmapHeight;
+        item.kept = !resized && mime === item.file.type && blob.size >= item.file.size;
+        item.output = item.kept ? item.file : blob;
         item.outputMime = mime;
         item.status = 'done';
       } catch (cause) {
@@ -276,7 +282,7 @@ export function initImageCompress(): void {
       resultUrl = URL.createObjectURL(blob);
       if (outOriginal) outOriginal.textContent = formatBytes(originalBytes);
       if (outCompressed) outCompressed.textContent = formatBytes(compressedBytes);
-      if (outSaved) outSaved.textContent = saved > 0 ? `${saved}%` : '증가';
+      if (outSaved) outSaved.textContent = saved >= 0 ? `${saved}%` : '증가';
       if (outCount) outCount.textContent = `${outputs.length}장`;
       if (download) {
         download.href = resultUrl;
@@ -285,11 +291,18 @@ export function initImageCompress(): void {
         download.hidden = false;
       }
       if (resultNote) {
-        resultNote.hidden = saved > 0;
-        resultNote.textContent =
-          saved > 0
-            ? ''
-            : '일부 이미지는 이미 최적화되어 용량이 늘었습니다. 파일별 결과를 확인하고 원본을 사용하세요.';
+        const kept = outputs.filter((item) => item.kept).length;
+        const notes: string[] = [];
+        if (kept > 0) {
+          notes.push(
+            `${kept}장은 이미 작게 저장된 사진이라 원본을 그대로 담았습니다(촬영 정보도 남아 있습니다). 더 줄이려면 화질이나 최대 크기를 낮추세요.`,
+          );
+        }
+        if (saved < 0) {
+          notes.push('형식을 바꾸면서 용량이 늘었습니다. 파일별 결과를 확인하세요.');
+        }
+        resultNote.hidden = notes.length === 0;
+        resultNote.textContent = notes.join(' ');
       }
 
       result.hidden = false;

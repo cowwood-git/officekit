@@ -13,7 +13,8 @@ describe('pdf-viewer', () => {
 
   it('폭 맞춤 배율은 범위 안', () => {
     expect(fitWidthZoom(632, 600)).toBe(1);
-    expect(fitWidthZoom(100, 600)).toBe(MIN_ZOOM);
+    expect(fitWidthZoom(100, 600)).toBeCloseTo(68 / 600);
+    expect(fitWidthZoom(40, 6000)).toBe(0.1);
     expect(fitWidthZoom(0, 600)).toBe(1);
   });
 

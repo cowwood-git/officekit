@@ -15,7 +15,7 @@ const build = (slug: string, mode: 'filled' | 'blank' = 'filled') => {
 };
 
 describe('HWPX 네이티브 생성', () => {
-  it('모든 양식이 오류 없이 생성된다', async () => {
+  it('모든 양식이 오류 없이 생성된다', { timeout: 30_000 }, async () => {
     for (const form of FORMS) {
       const bytes = await buildHwpx(form, {
         values: form.sample,

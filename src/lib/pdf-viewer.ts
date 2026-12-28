@@ -13,7 +13,8 @@ export function nextZoom(current: number, direction: 1 | -1): number {
 export function fitWidthZoom(containerWidth: number, pageWidth: number, padding = 32): number {
   if (!(containerWidth > 0 && pageWidth > 0)) return 1;
   const zoom = (containerWidth - padding) / pageWidth;
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+  // 폭 맞춤은 단추 배율의 하한보다 작아도 된다 — 넓은 도면 쪽이 폰 화면을 넘지 않게.
+  return Math.min(MAX_ZOOM, Math.max(0.1, zoom));
 }
 
 /** 입력한 쪽 번호를 1~전체 범위로. 숫자가 아니면 null. */
