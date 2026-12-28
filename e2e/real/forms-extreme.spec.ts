@@ -228,6 +228,16 @@ for (const slug of slugs) {
         if (hit.length) problems.push(`${i + 1}쪽 겹침 ${hit.length}: ${hit[0]}`);
       }
     }
+    const wide = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= width + 1) return '';
+      const el = [...document.querySelectorAll('main *')].find((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.right > width + 1;
+      });
+      return `${document.documentElement.scrollWidth - width}px ${el?.tagName}.${el?.className}`;
+    });
+    if (wide) problems.push(`화면이 옆으로 넘침 ${wide}`);
     if (errors.length) problems.push(`스크립트 오류: ${errors[0]}`);
     mkdirSync('test-results', { recursive: true });
     appendFileSync(
