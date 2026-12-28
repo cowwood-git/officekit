@@ -10,6 +10,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
+import { blurPixels } from '@/lib/pixel-filter';
 import { blurRadius, centeredRegion, exportScaleFor, mosaicBlock } from '@/lib/redact';
 import { heicAsReadable } from './heic-file';
 
@@ -79,48 +80,54 @@ function applyEffect(
     return;
   }
 
-  if (mode === 'mosaic') {
-    const block = mosaicBlock(strength, scale);
-    const columns = Math.max(1, Math.round(width / block));
-    const rows = Math.max(1, Math.round(height / block));
-
-    tempCanvas.width = columns;
-    tempCanvas.height = rows;
-    const temp = tempCanvas.getContext('2d');
-    if (!temp) return;
-    temp.imageSmoothingEnabled = true;
-    temp.imageSmoothingQuality = 'high';
-    temp.drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, columns, rows);
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.beginPath();
-    ctx.rect(x, y, width, height);
-    ctx.clip();
-    ctx.drawImage(tempCanvas, 0, 0, columns, rows, x, y, width, height);
-    ctx.restore();
-    return;
+  // 가린 그림을 원본 위에 겹치면, 투명한 부분이 있는 사진에서는 원본이 비쳐 보인다.
+  // 가릴 자리를 먼저 완전히 지우고 가린 그림만 놓는다.
+  const left = Math.floor(x);
+  const top = Math.floor(y);
+  const right = Math.min(ctx.canvas.width, Math.ceil(x + width));
+  const bottom = Math.min(ctx.canvas.height, Math.ceil(y + height));
+  const area = { width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+  const blurred = mode === 'blur';
+  const block = mosaicBlock(strength, scale);
+  tempCanvas.width = blurred ? area.width : Math.max(1, Math.round(width / block));
+  tempCanvas.height = blurred ? area.height : Math.max(1, Math.round(height / block));
+  const temp = tempCanvas.getContext('2d', { willReadFrequently: true });
+  if (!temp) throw new Error('캔버스를 사용할 수 없습니다.');
+  temp.imageSmoothingEnabled = true;
+  temp.imageSmoothingQuality = 'high';
+  temp.drawImage(
+    source,
+    left / scale,
+    top / scale,
+    area.width / scale,
+    area.height / scale,
+    0,
+    0,
+    tempCanvas.width,
+    tempCanvas.height,
+  );
+  if (blurred) {
+    // ctx.filter는 사파리에서 조용히 무시되므로 쓰지 않는다.
+    const pixels = temp.getImageData(0, 0, area.width, area.height);
+    blurPixels(pixels.data, area.width, area.height, blurRadius(strength, scale));
+    temp.putImageData(pixels, 0, 0);
   }
 
-  // blur
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, width, height);
-  ctx.clip();
-  ctx.filter = `blur(${blurRadius(strength, scale)}px)`;
+  ctx.clearRect(left, top, area.width, area.height);
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
-    source,
+    tempCanvas,
     0,
     0,
-    source.width,
-    source.height,
-    0,
-    0,
-    source.width * scale,
-    source.height * scale,
+    tempCanvas.width,
+    tempCanvas.height,
+    left,
+    top,
+    area.width,
+    area.height,
   );
   ctx.restore();
-  ctx.filter = 'none';
 }
 
 export function initImageMosaic(): void {
@@ -660,6 +667,12 @@ export function initImageMosaic(): void {
           }
 
           const mime = format?.value ?? 'image/jpeg';
+          if (mime === 'image/jpeg') {
+            // JPG에는 투명이 없다. 바탕을 깔지 않으면 투명한 곳이 검게 저장된다.
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+          }
           const blob = await canvasToBlob(
             output,
             mime,

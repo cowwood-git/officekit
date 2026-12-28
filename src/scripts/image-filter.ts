@@ -9,6 +9,7 @@ import {
   filterCss,
   isDefaultFilters,
 } from '@/lib/image-filter';
+import { filterPixels } from '@/lib/pixel-filter';
 import { heicAsReadable } from './heic-file';
 
 interface State {
@@ -35,6 +36,33 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number)
       quality,
     );
   });
+}
+
+/** 필터를 걸어 캔버스를 채운다. ctx.filter가 없는 브라우저(사파리)에서는 픽셀을 직접 바꾼다. */
+function drawFiltered(
+  context: CanvasRenderingContext2D,
+  bitmap: ImageBitmap,
+  filters: FilterValues,
+  scale: number,
+): void {
+  const { width, height } = context.canvas;
+  if ('filter' in context) {
+    context.filter = filterCss(filters, scale);
+    context.drawImage(bitmap, 0, 0, width, height);
+    context.filter = 'none';
+    return;
+  }
+  const target = context as CanvasRenderingContext2D;
+  const layer = document.createElement('canvas');
+  layer.width = width;
+  layer.height = height;
+  const layerContext = layer.getContext('2d', { willReadFrequently: true });
+  if (!layerContext) throw new Error('캔버스를 사용할 수 없습니다.');
+  layerContext.drawImage(bitmap, 0, 0, width, height);
+  const pixels = layerContext.getImageData(0, 0, width, height);
+  filterPixels(pixels.data, width, height, filters, scale);
+  layerContext.putImageData(pixels, 0, 0);
+  target.drawImage(layer, 0, 0);
 }
 
 export function initImageFilter(): void {
@@ -146,9 +174,7 @@ export function initImageFilter(): void {
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    context.filter = filterCss(values(), state.previewScale);
-    context.drawImage(state.bitmap, 0, 0, canvas.width, canvas.height);
-    context.filter = 'none';
+    drawFiltered(context, state.bitmap, values(), state.previewScale);
     applyButton.disabled = false;
   };
 
@@ -246,9 +272,7 @@ export function initImageFilter(): void {
             context.fillStyle = '#ffffff';
             context.fillRect(0, 0, output.width, output.height);
           }
-          context.filter = filterCss(filters);
-          context.drawImage(state.bitmap, 0, 0);
-          context.filter = 'none';
+          drawFiltered(context, state.bitmap, filters, 1);
 
           const blob = await canvasToBlob(
             output,
