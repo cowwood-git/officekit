@@ -101,6 +101,7 @@ const para = (ctx: BuildContext, paraPr: number, runs: string, pageBreak = false
 
 const fieldValue = (ctx: BuildContext, field?: string, literal?: string): string => {
   if (ctx.mode === 'blank') return '';
+  if (field === 'docNo' && isDocNoHidden(ctx.values)) return '';
   const value = field ? (ctx.values[field] ?? '').trim() : (literal ?? '').trim();
   if (!value || !field) return value;
   const meta = ctx.template.fields.find((item) => item.id === field);

@@ -343,6 +343,8 @@ function ensureSpace(ctx: LayoutContext, height: number): void {
 /** 필드 값. 빈 양식 모드에서는 사용자가 쓴 값을 지우고, 날짜 필드는 문서 표기로 바꾼다. */
 function fieldValue(ctx: LayoutContext, field: string | undefined, literal?: string): string {
   if (ctx.mode === 'blank') return '';
+  // 전표처럼 번호가 칸 안에 있는 양식에서도 «문서번호 표시»를 끄면 비운다.
+  if (field === 'docNo' && isDocNoHidden(ctx.values)) return '';
   const value = field ? (ctx.values[field] ?? '').trim() : (literal ?? '').trim();
   if (!value || !field) return value;
   const meta = ctx.template.fields.find((item) => item.id === field);

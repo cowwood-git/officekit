@@ -1,4 +1,4 @@
-import { formatKoreanNumber } from '@/lib/doc/format';
+import { formatKoreanNumber, isDocNoHidden } from '@/lib/doc/format';
 import type {
   FormBlock,
   FormField,
@@ -178,6 +178,7 @@ const gridRows = (
       : `20${(values.date ?? '').slice(2, 4)}   년   ${month}   월   ${day}   일`;
   const buyer = mode === 'blank' ? '' : (values.buyerCompany ?? '');
   const amountKorean = mode === 'blank' ? '' : (values.amountKorean ?? '');
+  const docNo = mode === 'blank' || isDocNoHidden(values) ? '' : (values.docNo ?? '').trim();
 
   const itemRows: GridRow[] = Array.from({ length: 10 }, (_, index) => {
     const item = list[index];
@@ -219,7 +220,7 @@ const gridRows = (
         cell(dateText, 55, { size: 7 }),
         cell('등록번호', 15, { size: 6 }),
         cell('', 50, { field: 'supplierBiz', size: 7.5 }),
-        cell('', 62, {}),
+        cell(docNo ? `문서번호 ${docNo}` : '', 62, { size: 7 }),
       ],
     },
     {
