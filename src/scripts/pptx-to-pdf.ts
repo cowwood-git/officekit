@@ -8,6 +8,7 @@ import {
   type RasterPage,
   svgToJpeg,
 } from '@/lib/pdf-export';
+import { userMessage } from '@/lib/user-message';
 
 interface LoadedPptx {
   kind: 'pptx';
@@ -189,9 +190,10 @@ export function initPptxToPdf(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '발표 자료를 읽지 못했습니다. PowerPoint에서 다시 저장한 뒤 시도하세요.',
+        userMessage(
+          cause,
+          '발표 자료를 읽지 못했습니다. PowerPoint에서 다시 저장한 뒤 시도하세요.',
+        ),
       );
     }
   };
@@ -285,9 +287,7 @@ export function initPptxToPdf(): void {
     } catch (cause) {
       console.error(cause);
       showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 만들지 못했습니다. 발표 자료가 너무 크면 나눠서 시도하세요.',
+        userMessage(cause, 'PDF를 만들지 못했습니다. 발표 자료가 너무 크면 나눠서 시도하세요.'),
       );
       status.textContent = '';
     } finally {

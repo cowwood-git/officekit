@@ -6,6 +6,7 @@ import {
   MAX_HASH_BYTES,
 } from '@/lib/file-hash';
 import { formatBytes } from '@/lib/files';
+import { userMessage } from '@/lib/user-message';
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -138,11 +139,7 @@ export function initFileHash(): void {
       delete match.dataset.state;
     } catch (cause) {
       setStatus('');
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : '해시를 계산하지 못했습니다. 파일을 다시 선택하세요.',
-      );
+      showError(userMessage(cause, '해시를 계산하지 못했습니다. 파일을 다시 선택하세요.'));
     } finally {
       running = false;
       run.disabled = !currentFile;

@@ -9,6 +9,7 @@ import {
   type PasswordOptions,
   strengthOf,
 } from '@/lib/password';
+import { userMessage } from '@/lib/user-message';
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -141,7 +142,7 @@ export function initPasswordGenerator(): void {
       output.textContent = '—';
       output.classList.add('is-empty');
       copy.disabled = true;
-      showError(cause instanceof Error ? cause.message : '비밀번호를 만들지 못했습니다.');
+      showError(userMessage(cause, '비밀번호를 만들지 못했습니다.'));
     }
   };
 

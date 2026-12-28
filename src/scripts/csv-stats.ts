@@ -9,6 +9,7 @@ import {
 } from '@/lib/csv-stats';
 import { formatBytes } from '@/lib/files';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 import { bindDrop, byId } from './kit';
 
 const numberFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
@@ -261,7 +262,7 @@ export function initCsvStats(): void {
       result.focus();
       setStatus('통계 분석이 끝났습니다.');
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '통계를 계산하지 못했습니다.');
+      showError(userMessage(cause, '통계를 계산하지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;
@@ -297,7 +298,7 @@ export function initCsvStats(): void {
       updateFileInfo();
       setStatus('파일을 읽었습니다. 통계 분석을 눌러 주세요.');
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '파일을 읽지 못했습니다.');
+      showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
       sheets = [];
       fileName = '';

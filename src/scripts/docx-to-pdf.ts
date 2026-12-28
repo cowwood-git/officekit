@@ -9,6 +9,7 @@ import {
   pxToPoints,
 } from '@/lib/pdf-export';
 import { printPages } from '@/lib/print-pages';
+import { userMessage } from '@/lib/user-message';
 import { overflowMessage, pageHeight, pageWidth, renderWordPages } from '@/lib/word-doc';
 
 let resultUrl: string | null = null;
@@ -115,9 +116,10 @@ export function initDocxToPdf(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '문서를 읽지 못했습니다. 암호가 걸렸거나 손상된 DOC·DOCX인지 확인하세요.',
+        userMessage(
+          cause,
+          '문서를 읽지 못했습니다. 암호가 걸렸거나 손상된 DOC·DOCX인지 확인하세요.',
+        ),
       );
     }
   };
@@ -179,11 +181,7 @@ export function initDocxToPdf(): void {
       status.textContent = `${pages.length}쪽 PDF를 만들었습니다. 아래에서 내려받으세요.`;
     } catch (cause) {
       console.error(cause);
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 만들지 못했습니다. 문서가 너무 크면 나눠서 시도하세요.',
-      );
+      showError(userMessage(cause, 'PDF를 만들지 못했습니다. 문서가 너무 크면 나눠서 시도하세요.'));
       status.textContent = '';
     } finally {
       running = false;

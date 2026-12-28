@@ -22,6 +22,7 @@ import {
 } from '@/lib/quote';
 import { buildQuotePdf } from '@/lib/quote-pdf';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
+import { userMessage } from '@/lib/user-message';
 
 const MAX_ITEMS = 30;
 
@@ -392,11 +393,7 @@ export function initQuoteGenerator(): void {
       status.textContent = 'PDF가 준비됐습니다. 아래에서 내려받으세요.';
     } catch (cause) {
       console.error(cause);
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.',
-      );
+      showError(userMessage(cause, 'PDF를 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.'));
       status.textContent = '';
     } finally {
       running = false;

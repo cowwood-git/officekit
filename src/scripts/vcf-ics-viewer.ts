@@ -1,4 +1,5 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { userMessage } from '@/lib/user-message';
 import {
   type CalendarEvent,
   type Contact,
@@ -266,11 +267,7 @@ export function initVcfIcsViewer(): void {
       console.error(cause);
       clear();
       status.textContent = '';
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : '파일을 읽지 못했습니다. VCF·ICS 형식인지 확인하세요.',
-      );
+      showError(userMessage(cause, '파일을 읽지 못했습니다. VCF·ICS 형식인지 확인하세요.'));
     }
   };
 

@@ -1,5 +1,6 @@
 import type JSZip from 'jszip';
 import { formatBytes } from '@/lib/files';
+import { userMessage } from '@/lib/user-message';
 import {
   decodeZipFileName,
   imageMimeFor,
@@ -245,7 +246,7 @@ export function initZipTool(): void {
       showError(
         /encrypt/i.test(message)
           ? '암호가 걸린 ZIP은 열 수 없습니다. 암호를 푼 뒤 사용하세요.'
-          : message || 'ZIP을 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.',
+          : userMessage(cause, 'ZIP을 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.'),
       );
       setStatus('');
       zip = null;
@@ -328,7 +329,7 @@ export function initZipTool(): void {
       saveBlob(blob, zipExtractFileName(originalZipName));
       setStatus(`${processed}개 파일을 ZIP으로 내려받았습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'ZIP을 만들지 못했습니다.');
+      showError(userMessage(cause, 'ZIP을 만들지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;
@@ -455,7 +456,7 @@ export function initZipTool(): void {
       saveBlob(blob, zipName);
       setStatus(`${createFiles.length}개 파일을 ${zipName}으로 만들었습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'ZIP을 만들지 못했습니다.');
+      showError(userMessage(cause, 'ZIP을 만들지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;

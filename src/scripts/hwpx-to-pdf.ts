@@ -10,6 +10,7 @@ import {
 } from '@/lib/pdf-export';
 import { printPages } from '@/lib/print-pages';
 import { ensureRhwp, loadRhwpModule, type RhwpModule } from '@/lib/rhwp';
+import { userMessage } from '@/lib/user-message';
 
 type HwpDoc = InstanceType<RhwpModule['HwpDocument']>;
 
@@ -122,9 +123,7 @@ export function initHwpxToPdf(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '한글 문서를 읽지 못했습니다. 한글에서 다시 저장한 뒤 시도하세요.',
+        userMessage(cause, '한글 문서를 읽지 못했습니다. 한글에서 다시 저장한 뒤 시도하세요.'),
       );
     }
   };
@@ -176,11 +175,7 @@ export function initHwpxToPdf(): void {
       status.textContent = `${current.pageCount}쪽 PDF를 만들었습니다. 아래에서 내려받으세요.`;
     } catch (cause) {
       console.error(cause);
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 만들지 못했습니다. 문서가 너무 크면 나눠서 시도하세요.',
-      );
+      showError(userMessage(cause, 'PDF를 만들지 못했습니다. 문서가 너무 크면 나눠서 시도하세요.'));
       status.textContent = '';
     } finally {
       running = false;

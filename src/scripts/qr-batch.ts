@@ -11,6 +11,7 @@ import {
 } from '@/lib/qr-batch';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -246,7 +247,7 @@ export function initQrBatch(): void {
       importNote.textContent = `${items.length}개 항목을 불러왔습니다. 첫 열은 내용, 둘째 열은 파일 이름으로 읽습니다.`;
       setStatus(`${items.length}개 항목을 불러왔습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '파일을 읽지 못했습니다.');
+      showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
     } finally {
       fileInput.value = '';
@@ -323,7 +324,7 @@ export function initQrBatch(): void {
       }
     } catch (cause) {
       setStatus('');
-      showError(cause instanceof Error ? cause.message : 'QR ZIP을 만들지 못했습니다.');
+      showError(userMessage(cause, 'QR ZIP을 만들지 못했습니다.'));
     } finally {
       running = false;
       generate.disabled = false;

@@ -16,6 +16,7 @@ import {
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { createRunGate } from '@/lib/run-gate';
 import { decodeDelimited } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 
 interface State {
   file: File;
@@ -264,9 +265,10 @@ export function initCsvXlsx(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '파일을 읽지 못했습니다. 다른 프로그램에서 열려 있지 않은지 확인하세요.',
+        userMessage(
+          cause,
+          '파일을 읽지 못했습니다. 다른 프로그램에서 열려 있지 않은지 확인하세요.',
+        ),
       );
     }
   };
@@ -291,7 +293,7 @@ export function initCsvXlsx(): void {
       gate.ready('인코딩을 바꿨습니다. [XLSX로 변환]을 누르세요.');
     } catch (cause) {
       console.error(cause);
-      showError(cause instanceof Error ? cause.message : '인코딩을 바꿔 읽지 못했습니다.');
+      showError(userMessage(cause, '인코딩을 바꿔 읽지 못했습니다.'));
     }
   };
 
@@ -352,7 +354,7 @@ export function initCsvXlsx(): void {
       return true;
     } catch (cause) {
       console.error(cause);
-      showError(cause instanceof Error ? cause.message : '변환하지 못했습니다. 다시 시도하세요.');
+      showError(userMessage(cause, '변환하지 못했습니다. 다시 시도하세요.'));
       return false;
     }
   };

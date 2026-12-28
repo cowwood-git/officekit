@@ -1,3 +1,4 @@
+import { userMessage } from '@/lib/user-message';
 import { type IcsEventInput, icsFileName, serializeIcsFile } from '@/lib/vcf-ics';
 
 function byId<T extends HTMLElement>(id: string): T | null {
@@ -172,7 +173,7 @@ export function initIcsMaker(): void {
       showError('');
       setStatus(`${link.download} 파일을 만들었습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'ICS 파일을 만들지 못했습니다.');
+      showError(userMessage(cause, 'ICS 파일을 만들지 못했습니다.'));
     }
   };
 

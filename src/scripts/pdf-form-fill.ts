@@ -11,6 +11,7 @@ import {
   needsUnicodeFont,
   normalizeFieldValue,
 } from '@/lib/pdf-form';
+import { userMessage } from '@/lib/user-message';
 
 interface Loaded {
   file: File;
@@ -486,7 +487,7 @@ export function initPdfFormFill(): void {
             else field.clear();
           }
         } catch (cause) {
-          problems.push(`${value.name}: ${cause instanceof Error ? cause.message : '오류'}`);
+          problems.push(`${value.name}: ${userMessage(cause, '오류')}`);
         }
       }
 

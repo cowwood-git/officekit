@@ -13,6 +13,7 @@ import {
 } from '@/lib/pdf-diff';
 import { pageText } from '@/lib/pdf-text';
 import { toDiffText } from '@/lib/text-diff';
+import { userMessage } from '@/lib/user-message';
 import { renderDiffRows } from './diff-view';
 import { handOff } from './file-flow';
 
@@ -171,9 +172,7 @@ export function initPdfDiff(): void {
       if (side === 'old') oldPdf = null;
       else newPdf = null;
       showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 열지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.',
+        userMessage(cause, 'PDF를 열지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.'),
       );
       status.textContent = '';
       updateReady();
@@ -352,7 +351,7 @@ export function initPdfDiff(): void {
         : '두 PDF의 페이지 텍스트가 같습니다.';
     } catch (cause) {
       console.error(cause);
-      showError(cause instanceof Error ? cause.message : 'PDF 텍스트를 비교하지 못했습니다.');
+      showError(userMessage(cause, 'PDF 텍스트를 비교하지 못했습니다.'));
       status.textContent = '';
     } finally {
       busy = false;

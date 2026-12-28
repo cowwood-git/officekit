@@ -319,7 +319,7 @@ export function initPdfCompress(): void {
         const message = cause instanceof Error && /암호/.test(cause.message) ? cause.message : '';
         showError(
           message ||
-            '압축 중 문제가 발생했습니다. 해상도를 낮추거나 페이지 수를 줄여 다시 시도하세요.',
+            '압축하지 못했습니다. 암호가 걸린 PDF인지 확인하고, 아니면 해상도를 낮추거나 쪽을 나눠 다시 시도하세요.',
         );
       }
       status.textContent = cancelled ? '중지되었습니다. 압축 파일을 만들지 않았습니다.' : '';

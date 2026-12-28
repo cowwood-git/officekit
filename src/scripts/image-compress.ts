@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { imageOutputName, type OutputMime } from '@/lib/image-convert';
+import { userMessage } from '@/lib/user-message';
 import { encodeCanvas } from './image-encoder';
 
 type FormatChoice = 'auto' | 'jpeg' | 'webp' | 'png';
@@ -226,7 +227,7 @@ export function initImageCompress(): void {
       } catch (cause) {
         console.error(cause);
         item.status = 'error';
-        item.message = cause instanceof Error ? cause.message : '압축 실패';
+        item.message = userMessage(cause, '압축 실패');
         failures.push(item.file.name);
       }
       render();

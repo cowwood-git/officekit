@@ -13,6 +13,7 @@ import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
 import { labelRects, labelsPerPage, presetById } from '@/lib/label-print';
 import { readTableFile } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 import { bindDrop } from './kit';
 
 const MM_TO_PT = 72 / 25.4;
@@ -320,7 +321,7 @@ export function initBarcodeGenerator(): void {
       );
       setStatus('PNG 파일을 만들었습니다.');
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'PNG를 만들지 못했습니다.');
+      showError(userMessage(cause, 'PNG를 만들지 못했습니다.'));
     }
   };
 
@@ -475,7 +476,7 @@ export function initBarcodeGenerator(): void {
           : `${rows.length}개 항목을 불러왔습니다. 머리글 없이 읽었습니다.`,
       );
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '파일을 읽지 못했습니다.');
+      showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
     } finally {
       batchFile.value = '';
@@ -552,7 +553,7 @@ export function initBarcodeGenerator(): void {
       saveBlob(blob, barcodeZipFileName());
       setStatus(`${valid.length}개 바코드를 ZIP으로 만들었습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'ZIP을 만들지 못했습니다.');
+      showError(userMessage(cause, 'ZIP을 만들지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;
@@ -665,7 +666,7 @@ export function initBarcodeGenerator(): void {
       saveBlob(new Blob([buffer], { type: 'application/pdf' }), barcodeLabelFileName());
       setStatus(`${valid.length}개 바코드를 라벨 PDF로 만들었습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '라벨 PDF를 만들지 못했습니다.');
+      showError(userMessage(cause, '라벨 PDF를 만들지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;

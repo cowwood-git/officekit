@@ -16,6 +16,7 @@ import {
   resizeError,
   resizeTarget,
 } from '@/lib/image-resize';
+import { userMessage } from '@/lib/user-message';
 import { heicAsReadable } from './heic-file';
 import { encodeCanvas } from './image-encoder';
 
@@ -346,7 +347,7 @@ export function initImageConvert(): void {
       } catch (cause) {
         console.error(cause);
         item.status = 'error';
-        item.message = cause instanceof Error ? cause.message : '변환 실패';
+        item.message = userMessage(cause, '변환 실패');
         failures.push(item.file.name);
       }
       render();

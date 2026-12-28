@@ -1,4 +1,5 @@
 import { type DiffResult, diffFileName, diffLines, diffSummary, toDiffText } from '@/lib/text-diff';
+import { userMessage } from '@/lib/user-message';
 import { renderDiffRows } from './diff-view';
 
 let downloadUrl: string | null = null;
@@ -138,7 +139,7 @@ export function initTextDiff(): void {
       console.error(cause);
       last = null;
       result.hidden = true;
-      showError(cause instanceof Error ? cause.message : '텍스트를 비교하지 못했습니다.');
+      showError(userMessage(cause, '텍스트를 비교하지 못했습니다.'));
       status.textContent = '';
     } finally {
       runButton.disabled = false;

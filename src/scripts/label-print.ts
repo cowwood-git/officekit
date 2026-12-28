@@ -15,6 +15,7 @@ import {
 } from '@/lib/label-print';
 import { dragHandleHtml, enableRowReorder } from '@/lib/row-reorder';
 import { readTableFile } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 
 const MM_TO_PT = 72 / 25.4;
 const MAX_CSV_BYTES = 5 * 1024 * 1024;
@@ -297,7 +298,7 @@ export function initLabelPrint(): void {
         : `머리글 없이 읽었습니다. 이름·주소·연락처 순서로 인식했습니다. ${parsed.rows.length}개 라벨.`;
       setStatus(`${parsed.rows.length}개 라벨을 불러왔습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '파일을 읽지 못했습니다.');
+      showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
     } finally {
       fileInput.value = '';
@@ -497,7 +498,7 @@ export function initLabelPrint(): void {
       setStatus(`${rows.length}개 라벨을 ${pages.length}페이지 PDF로 만들었습니다.`);
     } catch (cause) {
       setStatus('');
-      showError(cause instanceof Error ? cause.message : 'PDF를 만들지 못했습니다.');
+      showError(userMessage(cause, 'PDF를 만들지 못했습니다.'));
     } finally {
       running = false;
       generate.disabled = false;

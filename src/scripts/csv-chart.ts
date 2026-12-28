@@ -17,6 +17,7 @@ import {
 import { trimEmptyEdges } from '@/lib/csv-xlsx';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { readTableFile } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 
 interface State {
   file: File;
@@ -635,7 +636,7 @@ export function initCsvChart(): void {
       state = null;
       panel.hidden = true;
       status.textContent = '';
-      showError(cause instanceof Error ? cause.message : '표를 읽지 못했습니다.');
+      showError(userMessage(cause, '표를 읽지 못했습니다.'));
     }
   };
 

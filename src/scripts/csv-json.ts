@@ -9,6 +9,7 @@ import {
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
 import { runLabel } from '@/lib/run-gate';
+import { userMessage } from '@/lib/user-message';
 
 type Mode = 'csv2json' | 'json2csv';
 type Encoding = 'auto' | 'utf-8' | 'euc-kr';
@@ -207,7 +208,7 @@ export function initCsvJson(): void {
     } catch (cause) {
       console.error(cause);
       output.value = '';
-      showError(cause instanceof Error ? cause.message : '변환에 실패했습니다.');
+      showError(userMessage(cause, '변환에 실패했습니다.'));
       status.textContent = '';
     } finally {
       convertButton.disabled = false;

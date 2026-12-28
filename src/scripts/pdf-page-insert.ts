@@ -1,6 +1,7 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { buildPagePlan, insertFileName, type PagePlan, segmentLabel } from '@/lib/pdf-page-insert';
+import { userMessage } from '@/lib/user-message';
 
 interface LoadedPdf {
   file: File;
@@ -194,9 +195,7 @@ export function initPdfPageInsert(): void {
       if (target === 'base') base = null;
       else source = null;
       showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 열지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.',
+        userMessage(cause, 'PDF를 열지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.'),
       );
       status.textContent = '';
     }

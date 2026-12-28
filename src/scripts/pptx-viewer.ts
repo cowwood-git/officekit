@@ -1,5 +1,6 @@
 import type { PptxViewer as PptxViewerType, SlideHandle } from '@aiden0z/pptx-renderer';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { userMessage } from '@/lib/user-message';
 
 type WebPptPresentation = import('@web-ppt/core').Presentation;
 
@@ -179,9 +180,10 @@ export function initPptxViewer(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '구형 PPT를 읽지 못했습니다. PowerPoint에서 .pptx로 저장한 뒤 시도하세요.',
+        userMessage(
+          cause,
+          '구형 PPT를 읽지 못했습니다. PowerPoint에서 .pptx로 저장한 뒤 시도하세요.',
+        ),
       );
     }
   };
@@ -241,9 +243,7 @@ export function initPptxViewer(): void {
       panel.hidden = true;
       status.textContent = '';
       showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PPTX를 읽지 못했습니다. PowerPoint에서 다시 저장한 뒤 시도하세요.',
+        userMessage(cause, 'PPTX를 읽지 못했습니다. PowerPoint에서 다시 저장한 뒤 시도하세요.'),
       );
     }
   };

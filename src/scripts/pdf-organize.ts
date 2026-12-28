@@ -5,6 +5,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { normalizeRotation, organizeFileName, rotateBy } from '@/lib/pdf-organize';
 import { applyQuickAction, type QuickMode } from '@/lib/pdf-quick';
+import { userMessage } from '@/lib/user-message';
 
 interface PageItem {
   id: string;
@@ -223,9 +224,7 @@ export function initPdfOrganize(): void {
       current = null;
       panel.hidden = true;
       showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 열 수 없습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.',
+        userMessage(cause, 'PDF를 열 수 없습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.'),
       );
       setProgress(0);
     } finally {
@@ -275,7 +274,7 @@ export function initPdfOrganize(): void {
       result.focus({ preventScroll: false });
     } catch (cause) {
       console.error(cause);
-      showError('PDF를 만드는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+      showError('PDF를 만들지 못했습니다. 암호가 걸린 PDF인지 확인하세요.');
       setProgress(0);
     } finally {
       busy = false;

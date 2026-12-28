@@ -1,3 +1,4 @@
+import { userMessage } from '@/lib/user-message';
 import { serializeVCardFile, type VCardInput, vCardFileName } from '@/lib/vcf-ics';
 
 function byId<T extends HTMLElement>(id: string): T | null {
@@ -161,7 +162,7 @@ export function initVCardMaker(): void {
       showError('');
       setStatus(`${all.length}명의 연락처를 ${vCardFileName()} 파일로 저장했습니다.`);
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : 'VCF 파일을 만들지 못했습니다.');
+      showError(userMessage(cause, 'VCF 파일을 만들지 못했습니다.'));
     }
   };
 

@@ -28,6 +28,7 @@ import type {
 import { formatBytes, safeFileName } from '@/lib/files';
 import { mergePastedRows, parseClipboardTable } from '@/lib/form-paste';
 import type { HwpFormat } from '@/lib/hwp-export';
+import { userMessage } from '@/lib/user-message';
 
 const REGULAR_FONT_URL = '/fonts/NanumGothic-OfficeKit.ttf';
 const BOLD_FONT_URL = '/fonts/NanumGothic-Bold-OfficeKit.ttf';
@@ -1053,8 +1054,7 @@ export function initForm(template: FormTemplate): void {
       ui.stage.innerHTML = '';
       const message = document.createElement('p');
       message.className = 'preview-error';
-      message.textContent =
-        cause instanceof Error ? cause.message : '미리보기를 만들지 못했습니다.';
+      message.textContent = userMessage(cause, '미리보기를 만들지 못했습니다.');
       ui.stage.append(message);
     }
   };
@@ -1389,7 +1389,7 @@ export function initForm(template: FormTemplate): void {
       schedulePreview(0);
       setCompanyStatus('로고를 선택했습니다. 저장을 눌러 주세요.');
     } catch (cause) {
-      setCompanyStatus(cause instanceof Error ? cause.message : '로고를 읽지 못했습니다.');
+      setCompanyStatus(userMessage(cause, '로고를 읽지 못했습니다.'));
     } finally {
       logoInput.value = '';
     }
@@ -1404,7 +1404,7 @@ export function initForm(template: FormTemplate): void {
       schedulePreview(0);
       setCompanyStatus('도장을 선택했습니다. 저장을 눌러 주세요.');
     } catch (cause) {
-      setCompanyStatus(cause instanceof Error ? cause.message : '도장을 읽지 못했습니다.');
+      setCompanyStatus(userMessage(cause, '도장을 읽지 못했습니다.'));
     } finally {
       sealInput.value = '';
     }
@@ -1695,11 +1695,7 @@ export function initForm(template: FormTemplate): void {
       saveBytes(bytes, `${prepared.name}.pdf`, 'application/pdf');
       setStatus(`${formatBytes(bytes.byteLength)} PDF를 내려받았습니다.`);
     } catch (cause) {
-      showError(
-        cause instanceof Error
-          ? cause.message
-          : 'PDF를 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.',
-      );
+      showError(userMessage(cause, 'PDF를 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.'));
       setStatus('');
     } finally {
       setBusy(false);
@@ -1748,9 +1744,7 @@ export function initForm(template: FormTemplate): void {
       );
     } catch (cause) {
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '한글 파일을 만들지 못했습니다. PDF를 다시 만든 뒤 시도하세요.',
+        userMessage(cause, '한글 파일을 만들지 못했습니다. PDF를 다시 만든 뒤 시도하세요.'),
       );
       setStatus('');
     } finally {
@@ -1773,9 +1767,7 @@ export function initForm(template: FormTemplate): void {
       setStatus(`${formatBytes(bytes.byteLength)} 엑셀 파일을 내려받았습니다.`);
     } catch (cause) {
       showError(
-        cause instanceof Error
-          ? cause.message
-          : '엑셀 파일을 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.',
+        userMessage(cause, '엑셀 파일을 만들지 못했습니다. 입력값을 확인한 뒤 다시 시도하세요.'),
       );
       setStatus('');
     } finally {

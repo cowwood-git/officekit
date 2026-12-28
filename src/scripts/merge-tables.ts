@@ -10,6 +10,7 @@ import {
   mergeToCsv,
 } from '@/lib/merge-tables';
 import { readWorkbookSheets, type SheetData } from '@/lib/table-file';
+import { userMessage } from '@/lib/user-message';
 import { bindDrop, byId } from './kit';
 
 interface MergeFile {
@@ -146,7 +147,7 @@ export function initMergeTables(): void {
         const sheets = await readWorkbookSheets(file);
         next.push({ file, sheets, sheetIndex: 0 });
       } catch (cause) {
-        showError(cause instanceof Error ? cause.message : `${file.name} 파일을 읽지 못했습니다.`);
+        showError(userMessage(cause, `${file.name} 파일을 읽지 못했습니다.`));
       }
     }
     files = next;
@@ -238,7 +239,7 @@ export function initMergeTables(): void {
       result.focus();
       setStatus('표를 합쳤습니다. CSV 또는 XLSX로 내려받으세요.');
     } catch (cause) {
-      showError(cause instanceof Error ? cause.message : '표를 합치지 못했습니다.');
+      showError(userMessage(cause, '표를 합치지 못했습니다.'));
       setStatus('');
     } finally {
       running = false;
