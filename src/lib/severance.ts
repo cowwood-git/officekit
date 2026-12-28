@@ -64,7 +64,8 @@ export function calculateSeverance(input: SeveranceInput): SeveranceResult | nul
 
   const serviceDays = diffCalendarDays(hire, retireDate);
   const eligible = retireDate.getTime() >= anniversary(hire, 12).getTime();
-  const severance = eligible ? Math.floor(dailyWage * 30 * (serviceDays / 365)) : 0;
+  // 2,019,999.999… 같은 부동소수 오차로 1원을 잃지 않게 아주 작은 값을 더해 버린다.
+  const severance = eligible ? Math.floor((dailyWage * 30 * serviceDays) / 365 + 1e-6) : 0;
 
   return {
     retireDate,

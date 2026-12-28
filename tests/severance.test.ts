@@ -84,4 +84,15 @@ describe('calculateSeverance', () => {
       calculateSeverance({ hire: d('2026-05-01'), lastDay: d('2026-04-30'), wages3m: 1 }),
     ).toBeNull();
   });
+
+  it('나누어떨어지는 금액에서 1원을 잃지 않는다', () => {
+    const result = calculateSeverance({
+      hire: d('2025-03-01'),
+      lastDay: d('2026-02-28'),
+      wages3m: 6_060_000,
+    });
+    expect(result?.serviceDays).toBe(365);
+    expect(result?.periodDays).toBe(90);
+    expect(result?.severance).toBe(2_020_000);
+  });
 });
