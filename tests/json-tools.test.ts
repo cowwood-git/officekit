@@ -68,3 +68,23 @@ describe('diffJson', () => {
     expect(diffText([{ path: 'a', type: 'changed', before: '1', after: '2' }])).toBe('~ a: 1 → 2');
   });
 });
+
+describe('숫자를 적힌 그대로 지킨다', () => {
+  const text = '{"id":12345678901234567890,"price":1.50,"note":"1.50 \\" 12345678901234567890"}';
+  it('긴 번호와 소수 표기를 바꾸지 않는다', () => {
+    expect(minifyJson(text).text).toBe(text);
+    expect(formatJson(text, { indent: 0, sortKeys: true }).text).toContain('12345678901234567890');
+  });
+  it('끝자리만 다른 긴 번호도 차이로 찾고, 1.0과 1은 같게 본다', () => {
+    const result = diffJson(
+      '{"a":12345678901234567890,"b":1.0}',
+      '{"a":12345678901234567891,"b":1}',
+    );
+    expect(result.entries).toEqual([
+      { path: 'a', type: 'changed', before: '12345678901234567890', after: '12345678901234567891' },
+    ]);
+  });
+  it('메모장이 붙인 BOM이 있어도 읽는다', () => {
+    expect(validateJson('\uFEFF{"a":1}').ok).toBe(true);
+  });
+});

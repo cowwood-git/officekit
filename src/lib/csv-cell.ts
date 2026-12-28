@@ -12,17 +12,21 @@ export function isFormulaLike(value: string): boolean {
   return FORMULA_START.test(value);
 }
 
-export function csvCell(value: string, options: { quoteAll?: boolean } = {}): string {
+export function csvCell(
+  value: string,
+  options: { quoteAll?: boolean; delimiter?: string } = {},
+): string {
   const safe = isFormulaLike(value) ? `'${value}` : value;
-  if (options.quoteAll || /[",\r\n]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  if (options.quoteAll || /["\r\n]/.test(safe) || safe.includes(options.delimiter ?? ','))
+    return `"${safe.replace(/"/g, '""')}"`;
   return safe;
 }
 
 export function rowsToCsv(
   rows: readonly (readonly string[])[],
-  options: { eol?: '\n' | '\r\n'; quoteAll?: boolean } = {},
+  options: { eol?: '\n' | '\r\n'; quoteAll?: boolean; delimiter?: string } = {},
 ): string {
   return rows
-    .map((row) => row.map((value) => csvCell(value, options)).join(','))
+    .map((row) => row.map((value) => csvCell(value, options)).join(options.delimiter ?? ','))
     .join(options.eol ?? '\n');
 }

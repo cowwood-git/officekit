@@ -1,3 +1,4 @@
+import { uniqueZipPath } from '@/lib/zip';
 /** 새 도구(2026-11)가 같이 쓰는 작은 도우미: 파일 넣기 연결, 복사, 내려받기. */
 export function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -76,8 +77,14 @@ export async function zipBlob(
 ): Promise<Blob> {
   const JSZip = await loadJSZip();
   const zip = new JSZip();
+  const used = new Set<string>();
   for (const file of files) {
-    zip.file(file.name, file.data, file.modified ? { date: zipDate(file.modified) } : {});
+    // 다른 폴더에서 온 같은 이름의 파일이 서로 덮어쓰지 않게 한다.
+    zip.file(
+      uniqueZipPath(file.name, used),
+      file.data,
+      file.modified ? { date: zipDate(file.modified) } : {},
+    );
   }
   return zip.generateAsync({ type: 'blob', compression: 'STORE' });
 }

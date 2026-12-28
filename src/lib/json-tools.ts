@@ -1,3 +1,5 @@
+import { parseJson, sameNumber, stringifyJson } from './json-numbers';
+
 export interface JsonResult {
   ok: boolean;
   text: string;
@@ -7,11 +9,19 @@ export interface JsonResult {
   bytes: number;
 }
 
+export const MAX_DIFF_ENTRIES = 300;
+
 function byteLength(text: string): number {
   return new TextEncoder().encode(text).length;
 }
 
-export function validateJson(text: string): JsonResult {
+/** 메모장이 파일 맨 앞에 붙이는 표식(BOM). 그대로 두면 멀쩡한 JSON이 오류로 나온다. */
+function stripBom(text: string): string {
+  return text.replace(/^\uFEFF/, '');
+}
+
+export function validateJson(source: string): JsonResult {
+  const text = stripBom(source);
   if (text.trim() === '') {
     return { ok: false, text: '', error: 'JSON을 입력하세요.', bytes: 0 };
   }
@@ -62,10 +72,10 @@ export function formatJson(text: string, options: FormatOptions): JsonResult {
   const checked = validateJson(text);
   if (!checked.ok) return checked;
   try {
-    const parsed = JSON.parse(text);
+    const parsed = parseJson(checked.text);
     const value = options.sortKeys ? sortValue(parsed) : parsed;
     const indent = Math.min(8, Math.max(0, Math.trunc(options.indent)));
-    const output = JSON.stringify(value, null, indent === 0 ? undefined : indent);
+    const output = stringifyJson(value, indent === 0 ? undefined : indent);
     return { ok: true, text: output, bytes: byteLength(output) };
   } catch (cause) {
     return {
@@ -80,7 +90,7 @@ export function formatJson(text: string, options: FormatOptions): JsonResult {
 export function minifyJson(text: string): JsonResult {
   const checked = validateJson(text);
   if (!checked.ok) return checked;
-  const output = JSON.stringify(JSON.parse(text));
+  const output = stringifyJson(parseJson(checked.text));
   return { ok: true, text: output, bytes: byteLength(output) };
 }
 
@@ -92,14 +102,13 @@ export interface JsonDiffEntry {
 }
 
 function preview(value: unknown): string {
-  const text = JSON.stringify(value);
-  if (text === undefined) return String(value);
+  const text = stringifyJson(value);
   return text.length > 80 ? `${text.slice(0, 77)}...` : text;
 }
 
 function walk(before: unknown, after: unknown, path: string, out: JsonDiffEntry[]): void {
-  if (out.length >= 300) return;
-  if (before === after) return;
+  if (out.length >= MAX_DIFF_ENTRIES) return;
+  if (before === after || sameNumber(before, after)) return;
   const bothObjects =
     before !== null &&
     after !== null &&
@@ -161,7 +170,7 @@ export function diffJson(
   const second = validateJson(afterText);
   if (!second.ok) return { ok: false, entries: [], error: `두 번째 JSON: ${second.error}` };
   const entries: JsonDiffEntry[] = [];
-  walk(JSON.parse(beforeText), JSON.parse(afterText), '', entries);
+  walk(parseJson(first.text), parseJson(second.text), '', entries);
   return { ok: true, entries };
 }
 

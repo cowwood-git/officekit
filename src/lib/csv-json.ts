@@ -1,3 +1,5 @@
+import { rawNumber, stringifyJson } from './json-numbers';
+
 export type Delimiter = ',' | ';' | '\t';
 
 /** 첫 줄에서 가장 많이 쓰인 구분자를 고른다. */
@@ -54,7 +56,7 @@ export function flattenJson(
   }
 
   if (Array.isArray(value)) {
-    if (prefix) output[prefix] = JSON.stringify(value);
+    if (prefix) output[prefix] = stringifyJson(value);
     return output;
   }
 
@@ -100,6 +102,13 @@ export function normalizeJsonRows(value: unknown, flatten = true): JsonRowResult
   }
 
   return { rows: objects, headers };
+}
+
+/** JSON 값을 CSV 칸에 적을 글자로. 숫자는 적힌 그대로 둔다(1735430000123이 1.7E+12가 되지 않게). */
+export function jsonCell(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') return stringifyJson(value);
+  return rawNumber(value) ?? String(value);
 }
 
 export function convertFileName(original: string | null, target: 'json' | 'csv'): string {

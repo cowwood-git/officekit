@@ -1,13 +1,16 @@
+import { rowsToCsv } from '@/lib/csv-cell';
 import {
   coerceScalar,
   convertFileName,
   type Delimiter,
   detectDelimiter,
+  jsonCell,
   normalizeJsonRows,
   uniqueHeaders,
 } from '@/lib/csv-json';
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
+import { parseJson } from '@/lib/json-numbers';
 import { runLabel } from '@/lib/run-gate';
 import { userMessage } from '@/lib/user-message';
 
@@ -159,7 +162,7 @@ export function initCsvJson(): void {
       } else {
         let parsed: unknown;
         try {
-          parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
+          parsed = parseJson(text.replace(/^\uFEFF/, ''));
         } catch (cause) {
           throw new Error(
             `JSON 문법 오류: ${cause instanceof Error ? cause.message : '형식을 확인하세요.'}`,
@@ -169,21 +172,12 @@ export function initCsvJson(): void {
         const { rows, headers } = normalizeJsonRows(parsed, flattenInput?.checked ?? true);
         if (headers.length === 0) throw new Error('변환할 키가 없습니다.');
 
-        const normalized = rows.map((row) =>
-          Object.fromEntries(
-            headers.map((header) => {
-              const value = row[header];
-              if (value === null || value === undefined) return [header, ''];
-              if (typeof value === 'object') return [header, JSON.stringify(value)];
-              return [header, value];
-            }),
-          ),
-        );
-
-        const sheet = XLSX.utils.json_to_sheet(normalized, { header: headers });
         const chosen = selectedDelimiter();
         const fs = chosen === 'auto' ? ',' : chosen;
-        output.value = XLSX.utils.sheet_to_csv(sheet, { FS: fs, RS: '\n' });
+        output.value = rowsToCsv(
+          [headers, ...rows.map((row) => headers.map((header) => jsonCell(row[header])))],
+          { delimiter: fs },
+        );
 
         if (meta) {
           meta.textContent = `${rows.length}행 · ${headers.length}열 · 구분자 "${fs === '\t' ? '탭' : fs}"`;

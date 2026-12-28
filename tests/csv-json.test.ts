@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { rowsToCsv } from '../src/lib/csv-cell';
 import {
   coerceScalar,
   convertFileName,
   detectDelimiter,
   flattenJson,
+  jsonCell,
   normalizeJsonRows,
   uniqueHeaders,
 } from '../src/lib/csv-json';
+import { parseJson } from '../src/lib/json-numbers';
 
 describe('detectDelimiter', () => {
   it('쉼표·세미콜론·탭을 구분한다', () => {
@@ -80,5 +83,17 @@ describe('convertFileName', () => {
   it('확장자를 바꾼다', () => {
     expect(convertFileName('data.csv', 'json')).toBe('data.json');
     expect(convertFileName(null, 'csv')).toBe('converted.csv');
+  });
+});
+
+describe('JSON → CSV 값', () => {
+  it('13자리 시각과 긴 번호가 지수로 바뀌지 않는다', () => {
+    const { rows, headers } = normalizeJsonRows(
+      parseJson('[{"t":1735430000123,"n":12345678901234567890,"b":true,"s":"a;b"}]'),
+    );
+    const cells = rows.map((row) => headers.map((header) => jsonCell(row[header])));
+    expect(rowsToCsv([headers, ...cells], { delimiter: ';' })).toBe(
+      't;n;b;s\n1735430000123;12345678901234567890;true;"a;b"',
+    );
   });
 });

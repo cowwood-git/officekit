@@ -3,6 +3,7 @@ import {
   diffText,
   formatJson,
   type JsonResult,
+  MAX_DIFF_ENTRIES,
   minifyJson,
   validateJson,
 } from '@/lib/json-tools';
@@ -98,7 +99,9 @@ export function initJsonTools(): void {
       status.textContent =
         result.entries.length === 0
           ? '두 JSON이 같습니다.'
-          : `${result.entries.length}개 차이를 찾았습니다.`;
+          : result.entries.length >= MAX_DIFF_ENTRIES
+            ? `차이가 많아 앞 ${MAX_DIFF_ENTRIES}개만 보여 줍니다.`
+            : `${result.entries.length}개 차이를 찾았습니다.`;
       if (stats) stats.textContent = `${result.entries.length}개 차이`;
       clearDownload();
       outputUrl = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
