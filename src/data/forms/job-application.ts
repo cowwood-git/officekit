@@ -328,9 +328,9 @@ export const jobApplication: FormTemplate = {
       kind: 'table',
       columns: [
         { label: '기간', width: 40 },
-        { label: '회사', width: 48 },
-        { label: '직무', width: 38 },
-        { label: '담당 업무', width: 58 },
+        { label: '회사', width: 40 },
+        { label: '직무', width: 34 },
+        { label: '담당 업무', width: 70 },
       ],
       rows: (_values, rows) =>
         rowsOf(rows, 'career').map((row) => [

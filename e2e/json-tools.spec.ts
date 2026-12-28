@@ -5,7 +5,7 @@ test.describe('JSON 도구', () => {
     await page.goto('/tools/json-tools/');
     await page.fill('#jt-input-a', '{"b":2,"a":{"y":1,"x":3}}');
     await page.check('#jt-sort');
-    await expect(page.locator('#jt-output')).toHaveValue(/"a": \{/);
+    await expect(page.locator('#jt-output')).toHaveValue(/"a": \{[\s\S]*"b": 2/);
     const value = await page.locator('#jt-output').inputValue();
     expect(value.indexOf('"a"')).toBeLessThan(value.indexOf('"b"'));
     expect(value).toContain('\n  ');
