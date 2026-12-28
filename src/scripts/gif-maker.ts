@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { formatBytes } from '@/lib/files';
 import {
@@ -126,6 +127,7 @@ export function initGifMaker(): void {
     resultUrl = null;
     if (result) result.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const updateSummary = () => {
     if (!summary) return;

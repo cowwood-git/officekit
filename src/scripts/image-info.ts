@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
@@ -72,6 +73,7 @@ export function initImageInfo(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const renderBasicInfo = (file: File, width: number, height: number) => {
     const megapixels = (width * height) / 1_000_000;

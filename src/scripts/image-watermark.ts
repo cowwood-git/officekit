@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { displayScale, type Size } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
@@ -93,6 +94,7 @@ export function initImageWatermark(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const options = () => ({
     text: textInput.value,

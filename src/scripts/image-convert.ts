@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
@@ -153,6 +154,7 @@ export function initImageConvert(): void {
       download.hidden = true;
     }
   };
+  clearOnChange(clearResult);
 
   const currentMime = (): OutputMime | 'keep' =>
     (format?.value as OutputMime | 'keep' | undefined) ?? 'image/jpeg';

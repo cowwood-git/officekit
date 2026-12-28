@@ -428,6 +428,7 @@ export function initXlsxSheets(): void {
     revokeMerge();
     syncOptionVisibility();
   });
+  headerInput?.addEventListener('change', revokeMerge);
   splitRun.addEventListener('click', () => void runSplit());
   mergeRun.addEventListener('click', () => void runMerge());
   reset?.addEventListener('click', () => resetAll());

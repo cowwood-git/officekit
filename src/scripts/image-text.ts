@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { displayScale } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
@@ -220,6 +221,7 @@ export function initImageText(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const layoutOf = (layer: TextLayer): TextLayout | null => {
     if (!state || !measureContext) return null;

@@ -8,7 +8,7 @@ const SCRIPTS = join(process.cwd(), 'src', 'scripts');
 const PAGE_HIDE_EXEMPT = new Set(['heic-file.ts', 'image-colors.ts', 'ocr-client.ts', 'qr.ts']);
 
 describe('메모리 정리', () => {
-  it('무거운 리소스를 쓰는 도구는 pagehide 정리 지점을 둔다', () => {
+  it('무거운 리소스를 쓰는 도구는 페이지를 떠날 때 정리하는 지점을 둔다', () => {
     const missing = readdirSync(SCRIPTS)
       .filter((name) => name.endsWith('.ts'))
       .filter((name) => !PAGE_HIDE_EXEMPT.has(name))
@@ -19,7 +19,7 @@ describe('메모리 정리', () => {
           source.includes('createImageBitmap') ||
           source.includes('getDocument(') ||
           source.includes('Worker(');
-        return heavy && !source.includes('pagehide');
+        return heavy && !/onPageLeave\(|'pagehide'/.test(source);
       });
     expect(missing).toEqual([]);
   });

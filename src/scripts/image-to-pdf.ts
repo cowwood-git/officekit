@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { todayStamp } from '@/lib/file-rename';
 import { fitWithin, formatBytes, moveBy, safeFileName, validateImageSelection } from '@/lib/files';
@@ -55,6 +56,7 @@ export function initImageToPdf(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const render = () => {
     list.replaceChildren();
@@ -129,21 +131,21 @@ export function initImageToPdf(): void {
     showError([]);
     clearResult();
 
+    const failures: string[] = [];
     // 아이폰 HEIC 사진은 먼저 JPEG로 읽어 둔다(그 뒤로는 JPG와 같다).
     if (incoming.some((file) => isHeic(file))) {
       status.textContent = 'HEIC 사진을 읽는 중… (처음 한 번은 몇 초 걸립니다)';
       const used = new Set<string>();
       const readable: File[] = [];
-      const heicFailures: string[] = [];
       for (const file of incoming) {
         try {
           readable.push(await heicAsReadable(file, used));
         } catch {
-          heicFailures.push(`${file.name}: HEIC 사진을 읽지 못했습니다.`);
+          failures.push(`${file.name}: HEIC 사진을 읽지 못했습니다.`);
         }
       }
       status.textContent = '';
-      if (heicFailures.length > 0) showError(heicFailures);
+      if (failures.length > 0) showError(failures);
       incoming = readable;
       if (incoming.length === 0) return;
     }
@@ -155,7 +157,6 @@ export function initImageToPdf(): void {
     }
 
     status.textContent = '이미지를 확인하는 중…';
-    const failures: string[] = [];
 
     for (const file of incoming) {
       try {

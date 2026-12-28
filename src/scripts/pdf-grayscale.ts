@@ -1,5 +1,6 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
+import { clearOnChange } from '@/lib/clear-on-change';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
 import { onPageLeave } from '@/lib/page-leave';
@@ -61,6 +62,7 @@ export function initPdfGrayscale(): void {
     resultUrl = null;
     if (result) result.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const mode = (): GrayMode =>
     document.querySelector<HTMLInputElement>('input[name="pg-mode"]:checked')?.value === 'bw'

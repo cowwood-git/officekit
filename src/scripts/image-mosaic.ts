@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import {
   clampRect,
   displayScale,
@@ -184,6 +185,7 @@ export function initImageMosaic(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const drawPreview = () => {
     if (!state) return;

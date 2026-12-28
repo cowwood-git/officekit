@@ -1,5 +1,6 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
@@ -66,6 +67,7 @@ export function initPdfToJpg(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const dispose = async () => {
     if (current) {

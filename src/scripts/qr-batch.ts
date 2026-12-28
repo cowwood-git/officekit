@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { formatBytes } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
 import { onPageLeave } from '@/lib/page-leave';
@@ -98,6 +99,7 @@ export function initQrBatch(): void {
     download.hidden = true;
     download.removeAttribute('href');
   };
+  clearOnChange(clearResult);
 
   const readItems = (): QrItem[] =>
     Array.from(rowsBox.querySelectorAll<HTMLElement>('.qb-row'))
@@ -116,6 +118,7 @@ export function initQrBatch(): void {
   };
 
   const schedulePreview = () => {
+    clearResult();
     updateCount();
     window.clearTimeout(previewTimer);
     previewTimer = window.setTimeout(() => void renderPreview(), 220);

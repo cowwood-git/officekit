@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import {
   clampRect,
   displayScale,
@@ -111,6 +112,7 @@ export function initImageCrop(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const syncOutput = () => {
     if (!state || state.outputDirty) return;

@@ -1,3 +1,4 @@
+import { clearOnChange } from '@/lib/clear-on-change';
 import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
 import {
@@ -107,6 +108,7 @@ export function initLabelPrint(): void {
     download.hidden = true;
     download.removeAttribute('href');
   };
+  clearOnChange(clearResult);
 
   const sheetNow = (): LabelSheet => {
     if (preset.value === 'custom') {
@@ -189,6 +191,7 @@ export function initLabelPrint(): void {
   };
 
   const refresh = () => {
+    clearResult();
     updatePresetUi();
     const rows = readRows();
     const sheet = sheetNow();

@@ -1,4 +1,5 @@
 import type { PDFDocument } from 'pdf-lib';
+import { clearOnChange } from '@/lib/clear-on-change';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { latestFile } from '@/lib/latest-file';
@@ -84,6 +85,7 @@ export function initPdfMetadata(): void {
     download?.removeAttribute('href');
     if (download) download.hidden = true;
   };
+  clearOnChange(clearResult);
 
   const renderCurrent = () => {
     if (!currentBox) return;
