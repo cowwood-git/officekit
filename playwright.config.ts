@@ -61,6 +61,13 @@ export default defineConfig({
       retries: 0,
     },
     {
+      // 같은 전수 테스트를 폰 화면(터치·좁은 폭)으로. 파일을 넣은 뒤와 결과 화면이 옆으로 넘치는지도 본다.
+      name: 'real-phone',
+      use: { ...devices['Pixel 7'], serviceWorkers: 'block', acceptDownloads: true },
+      testMatch: /real\/.*\.spec\.ts/,
+      retries: 0,
+    },
+    {
       name: 'slow',
       use: { ...devices['Desktop Chrome'], serviceWorkers: 'block' },
       testMatch: /(ocr|remove-bg)\.spec\.ts/,

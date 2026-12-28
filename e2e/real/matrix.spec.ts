@@ -7,7 +7,7 @@
  *   (PDF는 mupdf, 이미지는 sharp, xlsx·docx·zip은 zip 구조) ④ 그동안 잡히지 않은 스크립트 오류가 없다.
  * 이상한 파일: 빈·잘린·손상·확장자 속임 파일에 «안내(role=alert)»를 보여야 한다. 아무 말 없이 무시하거나
  *   스크립트 오류로 멈추면 실패. 반응은 했지만 안내가 없으면 주석(annotation)으로 남긴다.
- * 결과는 test-results/real-report.json 에 한 줄씩(도구·파일·판정·메모) 모인다.
+ * 결과는 test-results/<프로젝트>-report.jsonl 에 한 줄씩(도구·파일·판정·메모) 모인다.
  */
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -28,7 +28,7 @@ interface Tool {
 const ROOT = process.cwd();
 const CORPUS = join(ROOT, 'e2e', '.corpus');
 const HOSTILE = join(CORPUS, 'hostile');
-const REPORT = join(ROOT, 'test-results', 'real-report.jsonl');
+const reportPath = () => join(ROOT, 'test-results', `${test.info().project.name}-report.jsonl`);
 const corpus: { files: { id: string; path: string; mayReject?: string }[] } = JSON.parse(
   readFileSync(join(ROOT, 'e2e', 'real', 'corpus.json'), 'utf8'),
 );
@@ -114,7 +114,21 @@ const MAX_REAL = Number(process.env.REAL_MAX ?? 8);
 
 function record(row: Record<string, unknown>): void {
   mkdirSync(join(ROOT, 'test-results'), { recursive: true });
-  appendFileSync(REPORT, `${JSON.stringify(row)}\n`);
+  appendFileSync(reportPath(), `${JSON.stringify(row)}\n`);
+}
+
+/** 좁은 화면에서 본문이 옆으로 넘치면 그 폭(px)과 넘친 요소를 돌려준다. */
+async function overflow(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const over = document.documentElement.scrollWidth - width;
+    if (over <= 1) return '';
+    const wide = [...document.querySelectorAll('main *')].find((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.right > width + 1;
+    });
+    return `${over}px (${wide?.tagName.toLowerCase()}#${wide?.id}.${wide?.className})`;
+  });
 }
 
 async function snapshot(page: Page) {
@@ -276,6 +290,7 @@ for (const t of tools) {
         const before = await snapshot(page);
         await page.setInputFiles(`#${input.id}`, file);
         const after = await waitReaction(page, before, reactTimeout);
+        let wide = await overflow(page);
         let verdict = 'ok';
         let note = '';
         if (!after.reacted) verdict = 'no-reaction';
@@ -290,6 +305,11 @@ for (const t of tools) {
             verdict = 'bad-output';
             note = `${run.note} · ${run.problem}`;
           }
+        }
+        wide ||= await overflow(page);
+        if (wide && verdict === 'ok') {
+          verdict = 'overflow';
+          note += ` · 옆으로 넘침 ${wide}`;
         }
         if (errors.length) {
           verdict = verdict === 'ok' ? 'script-error' : verdict;
