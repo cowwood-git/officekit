@@ -166,6 +166,7 @@ export function initPdfDiff(): void {
           newInfo.textContent = `${file.name} · ${doc.numPages}쪽 · ${formatBytes(file.size)}`;
         }
       }
+      status.textContent = oldPdf ? '이제 수정본 PDF를 선택하세요.' : '이제 원본 PDF를 선택하세요.';
       updateReady();
     } catch (cause) {
       console.error(cause);
