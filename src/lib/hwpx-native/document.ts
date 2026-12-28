@@ -873,7 +873,10 @@ function renderLabelGrid(
       const baseSlot = slots[row * columns + column];
       const slot =
         ctx.mode === 'blank' &&
-        (!baseSlot || (block.design && block.design !== 'plain' && !(baseSlot.lines?.length ?? 0)))
+        (!baseSlot ||
+          (block.design &&
+            block.design !== 'plain' &&
+            !baseSlot.lines?.some((line) => line.trim())))
           ? defaultLabelSlot(block.design)
           : baseSlot;
       const paragraphs: string[] = [];

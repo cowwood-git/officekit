@@ -287,6 +287,7 @@ const receiverBlock: FormBlock = {
   columns: 2,
   rows: [
     { label: '인수자', field: 'receiverName' },
+    { label: '연락처', field: 'receiverContact' },
     { label: '부가세', field: 'vatLabel' },
   ],
 };

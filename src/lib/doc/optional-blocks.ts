@@ -4,6 +4,7 @@
  * 입력 화면의 "양식에 넣기" 체크를 끄면 그 칸의 필드 id가 values[HIDDEN_BLOCKS]에
  * 쉼표로 들어간다. PDF·인쇄·HWPX 모두 resolveBlocks()로 블록을 고르므로 한 곳에서 빠진다.
  */
+import { isDocNoHidden } from './format';
 import type { DocumentSpec, FormBlock, FormValues } from './types';
 
 /** 양식에서 뺄 글 칸의 필드 id 목록(쉼표 구분). */
@@ -93,6 +94,26 @@ export function isEmptyKv(
   );
 }
 
+/** 액자형 문서 맨 위에 넣는 번호 한 줄의 높이(mm). 첫 여백에서 그만큼 덜어 제목 자리를 지킨다. */
+const FRAMED_DOC_NO_HEIGHT = 5;
+
+/** 상장·수료증처럼 머리글이 없는 액자형 문서는 번호를 적을 자리가 없어, 틀 안 왼쪽 위에 넣는다. */
+function withFramedDocNo(
+  template: DocumentSpec,
+  values: FormValues,
+  blocks: FormBlock[],
+): FormBlock[] {
+  const [first, ...rest] = blocks;
+  const hasField = template.fields.some((field) => field.id === 'docNo');
+  if (!template.frame || !hasField || first?.kind !== 'spacer') return blocks;
+  if (isDocNoHidden(values) || !(values.docNo ?? '').trim()) return blocks;
+  return [
+    { kind: 'paragraph', field: 'docNo', size: 8.5, color: '#5B6472' },
+    { ...first, height: Math.max(0, first.height - FRAMED_DOC_NO_HEIGHT) },
+    ...rest,
+  ];
+}
+
 /** 출력할 블록 — 붙임 여부로 고르고, 사용자가 뺀 글 칸을 지운다. */
 export function resolveBlocks(
   template: DocumentSpec,
@@ -104,5 +125,5 @@ export function resolveBlocks(
     : template.buildBlocks
       ? template.buildBlocks({ attachment })
       : template.blocks;
-  return dropHiddenBlocks(blocks, hiddenBlockFields(values));
+  return withFramedDocNo(template, values, dropHiddenBlocks(blocks, hiddenBlockFields(values)));
 }

@@ -214,6 +214,7 @@ export const careerCertificate: FormTemplate = {
         { label: '생년월일', field: 'birth' },
       ],
     },
+    { kind: 'kv', columns: 1, rows: [{ label: '용도', field: 'purpose' }] },
     { kind: 'section', title: '경력 사항' },
     {
       kind: 'table',

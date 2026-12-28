@@ -136,9 +136,12 @@ export const ticket: FormTemplate = {
           subtitle: (values.dateTime ?? '').trim(),
           lines: [
             (values.place ?? '').trim(),
-            (row.name ?? '').trim(),
+            [row.name, row.note]
+              .map((text) => (text ?? '').trim())
+              .filter(Boolean)
+              .join(' · '),
             (values.notice ?? '').trim(),
-          ].filter(Boolean),
+          ],
           tag: (row.number ?? '').trim() || '000',
           note: (row.seat ?? '').trim() || '자유석',
         })),

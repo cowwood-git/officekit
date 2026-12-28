@@ -48,7 +48,7 @@ describe('문서번호 표시 끄기', () => {
     expect(titleSize(hidden)).toBeGreaterThan(18);
   });
 
-  it('긴 제목은 작성일과 겹치지 않게 18pt까지 줄인다', () => {
+  it('긴 제목은 작성일과 겹치지 않을 때까지 줄인다', () => {
     const item = form('asset-disposal');
     const values = {
       ...item.sample,
@@ -62,8 +62,14 @@ describe('문서번호 표시 끄기', () => {
       ),
     };
     const pages = layoutDocument(long, values, metrics, { mode: 'filled' }, item.sampleRows ?? {});
-    const title = texts(pages).find((op) => op.text === longTitle);
-    expect(title?.size).toBe(18);
+    const ops = pages.flatMap((page) => page.ops).filter((op) => op.kind === 'text');
+    const title = ops.find((op) => op.text === longTitle);
+    const date = ops.find((op) => op.align === 'right' && op.y < 35);
+    if (!title || !date) throw new Error('제목이나 작성일이 없음');
+    const titleRight = title.x + metrics.widthOf(title.text, title.size, 'bold');
+    const dateLeft = date.x - metrics.widthOf(date.text, date.size, 'regular');
+    expect(title.size).toBeGreaterThanOrEqual(5.5);
+    expect(titleRight).toBeLessThan(dateLeft);
   });
 
   it('빈 양식(blank)에서도 “문서번호” 칸 이름을 빼준다', () => {

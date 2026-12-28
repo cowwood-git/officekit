@@ -191,11 +191,12 @@ const quantityOf = (row: Record<string, string>): number => {
 
 const tableColumns = [
   { label: 'No', width: 10, align: 'center' },
-  { label: '품목', width: 54 },
-  { label: '규격', width: 38 },
+  { label: '품목', width: 46 },
+  { label: '규격', width: 32 },
   { label: '수량', width: 16, align: 'right' },
   { label: '단위', width: 16, align: 'center' },
-  { label: '상태', width: 40 },
+  { label: '상태', width: 24 },
+  { label: '비고', width: 30 },
 ] as const;
 
 export const goodsReceipt: FormTemplate = {
@@ -290,6 +291,7 @@ export const goodsReceipt: FormTemplate = {
           row.quantity ? String(quantityOf(row)) : '',
           (row.unit ?? '').trim(),
           (row.status ?? '').trim(),
+          (row.note ?? '').trim(),
         ]),
       minRows: 3,
     },

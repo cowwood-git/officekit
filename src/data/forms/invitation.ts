@@ -134,7 +134,7 @@ export const invitation: FormTemplate = {
             (values.message ?? '').trim(),
             (values.rsvp ?? '').trim(),
             (values.contact ?? '').trim(),
-          ].filter(Boolean),
+          ],
         };
         return [slot, { ...slot }];
       },

@@ -137,7 +137,10 @@ export const shippingLabel: FormTemplate = {
             (row.note ?? '').trim(),
           ],
           note: values.senderCompany
-            ? `보내는 곳 ${values.senderCompany}${values.senderContact ? ` · ${values.senderContact}` : ''}`
+            ? `보내는 곳 ${[values.senderCompany, values.senderContact, values.senderAddress]
+                .map((text) => (text ?? '').trim())
+                .filter(Boolean)
+                .join(' · ')}`
             : '',
         })),
     },

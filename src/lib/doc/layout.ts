@@ -124,6 +124,91 @@ function clipText(
   return '…';
 }
 
+/** 인쇄해서 읽을 수 있는 가장 작은 글자(pt). */
+const MIN_TEXT_SIZE = 5.5;
+/** 크기가 정해진 칸 안의 줄 간격(글자 높이 대비). */
+const BOX_LINE = 1.25;
+
+interface FittedCell {
+  lines: readonly string[];
+  size: number;
+}
+
+/**
+ * 칸에 넘치는 글을 자르지 않고 담는다. 조금 넘치면 글자를 최대 1.5pt 줄여 한 줄로(쪽 수가 늘지 않게),
+ * 많이 넘치면 원래 크기로 줄을 바꾼다. 딱 맞는 글은 그대로다.
+ */
+function fitCell(text: string, maxWidth: number, sizePt: number, metrics: DocMetrics): FittedCell {
+  if (!text) return { lines: [], size: sizePt };
+  for (let size = sizePt; size >= sizePt - 1.5; size -= 0.5) {
+    if (metrics.widthOf(text, size, 'regular') <= maxWidth) return { lines: [text], size };
+  }
+  const lines = wrapText(text, maxWidth, sizePt, 'regular', metrics)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return { lines, size: sizePt };
+}
+
+/** 금액처럼 두 줄로 나누면 잘못 읽히는 값은 글자를 줄여 한 줄에 맞춘다. */
+function shrinkToFit(
+  text: string,
+  maxWidth: number,
+  sizePt: number,
+  metrics: DocMetrics,
+  weight: Weight = 'regular',
+  minSize = MIN_TEXT_SIZE,
+): { text: string; size: number } {
+  let size = sizePt;
+  while (size > minSize && metrics.widthOf(text, size, weight) > maxWidth) size -= 0.5;
+  return { text: clipText(text, maxWidth, size, weight, metrics), size };
+}
+
+/** 줄을 나누면 다른 값으로 읽히는 글(금액·수량·비율·날짜). */
+function isNumeric(text: string): boolean {
+  return /^[\d\s,.:/()+\-−~%₩원]*$/.test(text);
+}
+
+/**
+ * 크기가 정해진 칸에 글을 담는다. 원래 크기에서 시작해 줄 수·글자 크기를 바꿔 가며 다 들어가는 첫 크기를 쓰고,
+ * 가장 작은 글자로도 넘칠 때만 끝을 «…»로 줄인다. 숫자는 줄을 나누지 않는다.
+ */
+function fitBox(
+  text: string,
+  maxWidth: number,
+  maxHeight: number,
+  sizePt: number,
+  weight: Weight,
+  metrics: DocMetrics,
+): FittedCell {
+  if (metrics.widthOf(text, sizePt, weight) <= maxWidth) return { lines: [text], size: sizePt };
+  const linesAt = (size: number) =>
+    isNumeric(text) ? 1 : Math.max(1, Math.floor(maxHeight / (ptToMm(size) * BOX_LINE)));
+  let size = sizePt;
+  for (; size > MIN_TEXT_SIZE; size -= 0.5) {
+    if (metrics.widthOf(text, size, weight) <= maxWidth) return { lines: [text], size };
+    const lines = wrapText(text, maxWidth, size, weight, metrics);
+    if (lines.length <= linesAt(size)) return { lines: lines.map((line) => line.trim()), size };
+  }
+  return { lines: clipLines(text, maxWidth, linesAt(size), size, weight, metrics), size };
+}
+
+/** 최대 줄 수까지만 쓰고, 남는 글이 있으면 마지막 줄 끝에 «…»를 붙인다. */
+function clipLines(
+  text: string,
+  maxWidth: number,
+  maxLines: number,
+  size: number,
+  weight: Weight,
+  metrics: DocMetrics,
+): string[] {
+  const lines = wrapText(text, maxWidth, size, weight, metrics);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  const rest = lines.slice(maxLines - 1).join('');
+  kept[maxLines - 1] = clipText(rest, maxWidth, size, weight, metrics);
+  return kept;
+}
+
 function addText(
   ctx: LayoutContext,
   text: string,
@@ -219,13 +304,17 @@ function drawRunningHeader(ctx: LayoutContext): void {
   const { theme } = ctx;
   if (!ctx.header) return;
   const top = theme.runningHeader.titleTop;
-  addText(ctx, ctx.header.title, theme.margins.left, top, 9, 'bold', theme.colors.ink);
+  const title = clipText(ctx.header.title, contentWidth(theme) * 0.7, 9, 'bold', ctx.metrics);
+  addText(ctx, title, theme.margins.left, top, 9, 'bold', theme.colors.ink);
   const docNo =
     ctx.header.docNoField && !isDocNoHidden(ctx.values)
       ? (ctx.values[ctx.header.docNoField] ?? '')
       : '';
   if (docNo) {
-    addText(ctx, docNo, contentRight(theme), top, 8, 'regular', theme.colors.muted, 'right');
+    // 긴 문서번호가 제목을 덮거나 종이 밖으로 나가지 않게 남은 폭에 맞춘다.
+    const room = contentWidth(theme) - ctx.metrics.widthOf(title, 9, 'bold') - 6;
+    const shown = clipText(docNo, room, 8, 'regular', ctx.metrics);
+    addText(ctx, shown, contentRight(theme), top, 8, 'regular', theme.colors.muted, 'right');
   }
   addLine(
     ctx,
@@ -331,19 +420,26 @@ function drawEditorialHeader(
     let size = HIDDEN_DOC_NO_TITLE_SIZE;
     while (size > titleSize && ctx.metrics.widthOf(title, size, 'bold') > room) size -= 1;
     const top = 25 + baselineOffset(titleSize) - baselineOffset(size);
-    addText(ctx, title, textLeft, top, size, 'bold', theme.colors.ink);
+    const fitted = shrinkToFit(title, room, size, ctx.metrics, 'bold');
+    addText(ctx, fitted.text, textLeft, top, fitted.size, 'bold', theme.colors.ink);
   } else {
     const docNo = fieldValue(ctx, block.docNoField);
+    const docNoText = docNo
+      ? `${block.docNoLabel ?? '문서번호'} ${docNo}`
+      : (block.docNoLabel ?? '문서번호');
     addText(
       ctx,
-      docNo ? `${block.docNoLabel ?? '문서번호'} ${docNo}` : (block.docNoLabel ?? '문서번호'),
+      clipText(docNoText, right - textLeft, theme.type.table, 'regular', ctx.metrics),
       textLeft,
       19.2,
       theme.type.table,
       'regular',
       theme.colors.muted,
     );
-    addText(ctx, title, textLeft, 25, titleSize, 'bold', theme.colors.ink);
+    const room = right - textLeft - ctx.metrics.widthOf(dateText, theme.type.label, 'regular') - 6;
+    const fitted = shrinkToFit(title, room, titleSize, ctx.metrics, 'bold');
+    const top = 25 + baselineOffset(titleSize) - baselineOffset(fitted.size);
+    addText(ctx, fitted.text, textLeft, top, fitted.size, 'bold', theme.colors.ink);
   }
 
   addText(ctx, dateText, right, 27.9, theme.type.label, 'regular', theme.colors.muted, 'right');
@@ -394,12 +490,14 @@ function drawHeader(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'heade
     theme.colors.line,
   );
 
+  // 직접 정한 긴 제목은 종이 밖으로 나가지 않게 줄인다.
+  const fittedTitle = shrinkToFit(title, right - left, theme.type.title, ctx.metrics, 'bold');
   addText(
     ctx,
-    title,
+    fittedTitle.text,
     theme.paper.width / 2,
-    theme.header.titleTop,
-    theme.type.title,
+    theme.header.titleTop + baselineOffset(theme.type.title) - baselineOffset(fittedTitle.size),
+    fittedTitle.size,
     'bold',
     theme.colors.ink,
     'center',
@@ -407,13 +505,16 @@ function drawHeader(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'heade
 
   const docNo = fieldValue(ctx, block.docNoField);
   const date = fieldValue(ctx, block.dateField);
+  const dateText = date ? `${block.dateLabel ?? '작성일'} ${date}` : (block.dateLabel ?? '작성일');
+  const docNoText = isDocNoHidden(ctx.values)
+    ? ''
+    : docNo
+      ? `${block.docNoLabel ?? '문서번호'} ${docNo}`
+      : (block.docNoLabel ?? '문서번호');
+  const metaRoom = right - left - ctx.metrics.widthOf(dateText, theme.type.table, 'regular') - 6;
   addText(
     ctx,
-    isDocNoHidden(ctx.values)
-      ? ''
-      : docNo
-        ? `${block.docNoLabel ?? '문서번호'} ${docNo}`
-        : (block.docNoLabel ?? '문서번호'),
+    clipText(docNoText, metaRoom, theme.type.table, 'regular', ctx.metrics),
     left,
     theme.header.metaTop,
     theme.type.table,
@@ -422,7 +523,7 @@ function drawHeader(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'heade
   );
   addText(
     ctx,
-    date ? `${block.dateLabel ?? '작성일'} ${date}` : (block.dateLabel ?? '작성일'),
+    dateText,
     right,
     theme.header.metaTop,
     theme.type.table,
@@ -484,22 +585,38 @@ function drawKv(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'kv' }>): 
   const cellWidth = width / block.columns;
   const startedAt = ctx.y;
 
+  const lineStep = 4.4;
+  const cellRightOf = (index: number): number =>
+    theme.margins.left + (index + 1) * cellWidth - (index === block.columns - 1 ? 0 : 4);
+  const leaderStartOf = (index: number, label: string): number =>
+    theme.margins.left +
+    index * cellWidth +
+    metrics.widthOf(label, theme.type.label, 'regular') +
+    3;
+
   for (const rows of chunkRows(block.rows, block.columns)) {
-    ensureSpace(ctx, theme.kv.rowHeight);
+    // 값이 칸보다 길면 줄을 바꾸고, 그 줄의 높이만 늘린다(짧은 값은 전과 똑같다).
+    const wrapped = rows.map((row, index) => {
+      const value = fieldValue(ctx, row.field, row.value);
+      const available = cellRightOf(index) - leaderStartOf(index, row.label);
+      return fitCell(value, available, theme.type.body, metrics);
+    });
+    const lineCount = Math.max(1, ...wrapped.map((cell) => cell.lines.length));
+    const rowHeight = theme.kv.rowHeight + (lineCount - 1) * lineStep;
+    ensureSpace(ctx, rowHeight);
     for (let index = 0; index < block.columns; index += 1) {
       const row = rows[index];
       if (!row) continue;
       const x = theme.margins.left + index * cellWidth;
-      const isLast = index === block.columns - 1;
-      const cellRight = x + cellWidth - (isLast ? 0 : 4);
+      const cellRight = cellRightOf(index);
+      const { lines, size } = wrapped[index] ?? { lines: [], size: theme.type.body };
       const labelTop = ctx.y + 1.2;
       const value = fieldValue(ctx, row.field, row.value);
 
       addText(ctx, row.label, x, labelTop, theme.type.label, 'regular', theme.colors.muted);
 
-      const labelWidth = metrics.widthOf(row.label, theme.type.label, 'regular') + 1.5;
-      const valueWidth = value ? metrics.widthOf(value, theme.type.body, 'regular') + 2 : 0;
-      const leaderStart = x + labelWidth + 1.5;
+      const valueWidth = value ? metrics.widthOf(value, size, 'regular') + 2 : 0;
+      const leaderStart = leaderStartOf(index, row.label);
       const leaderEnd = cellRight - valueWidth;
 
       if (leaderEnd > leaderStart + 1) {
@@ -515,21 +632,33 @@ function drawKv(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'kv' }>): 
         );
       }
 
-      if (value) {
-        const available = cellRight - leaderStart;
+      if (lines.length > 1) {
+        for (const [lineIndex, line] of lines.entries()) {
+          addText(
+            ctx,
+            line,
+            leaderStart,
+            ctx.y + 0.9 + lineIndex * lineStep,
+            theme.type.body,
+            'regular',
+            theme.colors.ink,
+          );
+        }
+      } else if (value) {
         addText(
           ctx,
-          clipText(value, available, theme.type.body, 'regular', metrics),
+          value,
           cellRight,
-          ctx.y + 0.9,
-          theme.type.body,
+          // 줄인 글자도 같은 밑선에 앉힌다.
+          ctx.y + 0.9 + baselineOffset(theme.type.body) - baselineOffset(size),
+          size,
           'regular',
           theme.colors.ink,
           'right',
         );
       }
     }
-    ctx.y += theme.kv.rowHeight;
+    ctx.y += rowHeight;
   }
 
   if (ctx.y === startedAt) ctx.y += theme.kv.rowHeight;
@@ -604,7 +733,8 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
   const right = contentRight(theme);
   const padding = theme.table.padding;
   const headerHeight = theme.table.headerHeight;
-  const rowHeight = theme.table.rowHeight;
+  const baseRowHeight = theme.table.rowHeight;
+  const lineStep = 4.2;
 
   const requested = block.columnCountField
     ? Number(ctx.values[block.columnCountField])
@@ -646,7 +776,7 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
   };
 
   const drawHeader = (): void => {
-    ensureSpace(ctx, headerHeight + rowHeight);
+    ensureSpace(ctx, headerHeight + baseRowHeight);
     addRect(ctx, left, ctx.y, width, headerHeight, {
       fill: theme.colors.fill,
     });
@@ -663,16 +793,33 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
           : align === 'center'
             ? x + cellWidth / 2
             : x + padding;
-      addText(
-        ctx,
-        column.label,
-        anchor,
-        ctx.y + rowTextTop(headerHeight, theme.type.table),
-        theme.type.table,
-        'bold',
-        theme.colors.muted,
-        align,
-      );
+      // 업체 이름처럼 사용자가 정한 제목은 옆 칸을 덮지 않게 칸에 맞춘다.
+      const label: FittedCell =
+        column.labelField && column.label
+          ? fitBox(
+              column.label,
+              cellWidth - padding * 2,
+              headerHeight,
+              theme.type.table,
+              'bold',
+              metrics,
+            )
+          : { lines: [column.label], size: theme.type.table };
+      const labelStep = ptToMm(label.size) * BOX_LINE;
+      const labelTop =
+        ctx.y + rowTextTop(headerHeight - (label.lines.length - 1) * labelStep, label.size);
+      label.lines.forEach((line, lineIndex) => {
+        addText(
+          ctx,
+          line,
+          anchor,
+          labelTop + lineIndex * labelStep,
+          label.size,
+          'bold',
+          theme.colors.muted,
+          align,
+        );
+      });
     }
     ctx.y += headerHeight;
   };
@@ -680,6 +827,19 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
   drawHeader();
 
   for (const row of rows) {
+    // 칸보다 긴 글은 줄을 바꾸고 그 행만 높인다. 오른쪽 정렬(금액·수량)은 글자를 줄여 한 줄로 둔다.
+    const cells = columns.map((column, index): FittedCell => {
+      const value = (row[index] ?? '').trim();
+      const available = (widths[index] ?? 0) - padding * 2;
+      if (!value || column.checkbox) return { lines: value ? [value] : [], size: theme.type.table };
+      if (column.align === 'right' && isNumeric(value)) {
+        const fitted = shrinkToFit(value, available, theme.type.table, metrics);
+        return { lines: [fitted.text], size: fitted.size };
+      }
+      return fitCell(value, available, theme.type.table, metrics);
+    });
+    const lineCount = Math.max(1, ...cells.map((cell) => cell.lines.length));
+    const rowHeight = baseRowHeight + (lineCount - 1) * lineStep;
     if (ctx.y + rowHeight > contentBottom(theme)) {
       newPage(ctx);
       drawHeader();
@@ -690,7 +850,8 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
       if (!column) continue;
       const cellWidth = widths[index] ?? 0;
       const x = starts[index] ?? left;
-      const value = (row[index] ?? '').trim();
+      const cell = cells[index];
+      const value = cell?.lines[0] ?? '';
 
       if (column.checkbox) {
         const boxSize = 3.1;
@@ -707,8 +868,7 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
         continue;
       }
 
-      if (!value) continue;
-      const fitted = clipText(value, cellWidth - padding * 2, theme.type.table, 'regular', metrics);
+      if (!cell || !value) continue;
       const align = column.align ?? 'left';
       const anchor =
         align === 'right'
@@ -716,16 +876,20 @@ function drawTable(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'table'
           : align === 'center'
             ? x + cellWidth / 2
             : x + padding;
-      addText(
-        ctx,
-        fitted,
-        anchor,
-        ctx.y + rowTextTop(rowHeight, theme.type.table),
-        theme.type.table,
-        'regular',
-        theme.colors.ink,
-        align,
-      );
+      const firstTop =
+        ctx.y + rowTextTop(rowHeight - (cell.lines.length - 1) * lineStep, cell.size);
+      for (const [lineIndex, line] of cell.lines.entries()) {
+        addText(
+          ctx,
+          line,
+          anchor,
+          firstTop + lineIndex * lineStep,
+          cell.size,
+          'regular',
+          theme.colors.ink,
+          align,
+        );
+      }
     }
     ctx.y += rowHeight;
     addLine(ctx, left, ctx.y, right, ctx.y, theme.line.hair, theme.colors.line);
@@ -782,6 +946,9 @@ function drawTotals(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'total
   ctx.y += height + 8;
 }
 
+/** 본문 상자를 쪽 사이에서 나눌 때 앞쪽에 남길 최소 줄 수. */
+const SPLIT_MIN_LINES = 8;
+
 function drawTextBox(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'text' }>): void {
   const { theme, metrics } = ctx;
   const width = contentWidth(theme);
@@ -794,10 +961,37 @@ function drawTextBox(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'text
 
   const text = fieldValue(ctx, block.field);
   const lines = wrapText(text, width - padding * 2, theme.type.body, 'regular', metrics);
-  const lineCount = Math.max(block.minLines ?? 3, lines.length);
+  const lineHeight = theme.textBox.lineHeight;
+  const minLines = block.minLines ?? 3;
+  const fitLines = (from: number) =>
+    Math.floor((contentBottom(theme) - 4 - from - padding * 2) / lineHeight);
+  const pageLines = fitLines(theme.margins.top);
+
+  let rest = lines;
+  // 글이 남은 자리보다 길면 상자를 쪽마다 나눠 그린다. 다음 쪽에 통째로 들어가고
+  // 이 쪽에 남은 자리가 적으면 나누지 않고 넘긴다.
+  while (rest.length > fitLines(ctx.y)) {
+    const room = fitLines(ctx.y);
+    if (rest.length <= pageLines && room < SPLIT_MIN_LINES) break;
+    if (room >= Math.min(SPLIT_MIN_LINES, pageLines)) {
+      drawTextBoxPart(ctx, rest.slice(0, room), room);
+      rest = rest.slice(room);
+    }
+    newPage(ctx);
+  }
+
+  const lineCount = Math.max(lines.length === rest.length ? minLines : 1, rest.length);
+  ensureSpace(ctx, padding * 2 + lineCount * lineHeight + 4);
+  drawTextBoxPart(ctx, rest, lineCount);
+}
+
+/** 상자 하나를 그린다. 글이 없으면 손으로 쓸 줄을 긋는다. */
+function drawTextBoxPart(ctx: LayoutContext, lines: readonly string[], lineCount: number): void {
+  const { theme } = ctx;
+  const width = contentWidth(theme);
+  const padding = theme.textBox.padding;
   const height = padding * 2 + lineCount * theme.textBox.lineHeight;
 
-  ensureSpace(ctx, height + 4);
   addRect(ctx, theme.margins.left, ctx.y, width, height, {
     stroke: theme.colors.line,
     strokeWidth: theme.line.thin,
@@ -953,32 +1147,39 @@ function drawChecklist(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'ch
   const width = (contentWidth(theme) - gap * (columns - 1)) / columns;
   const rowHeight = 7;
   const boxSize = 3.1;
-  const rows = Math.ceil(resolved.length / columns);
-  const height = rows * rowHeight;
-  ensureSpace(ctx, height + 4);
+  const lineStep = 4.4;
 
-  for (let index = 0; index < resolved.length; index += 1) {
-    const column = index % columns;
-    const row = Math.floor(index / columns);
-    const x = theme.margins.left + column * (width + gap);
-    const top = ctx.y + row * rowHeight;
-    // 폰트에 □ 글리프가 없어도 되도록 체크박스는 벡터로 그린다.
-    addRect(ctx, x, top + (rowHeight - boxSize) / 2, boxSize, boxSize, {
-      stroke: theme.colors.muted,
-      strokeWidth: 0.25,
+  for (let start = 0; start < resolved.length; start += columns) {
+    // 긴 항목은 줄을 바꾸고 그 줄만 높인다.
+    const cells = resolved
+      .slice(start, start + columns)
+      .map((item) => fitCell(item, width - boxSize - 3.5, 9, metrics));
+    const lineCount = Math.max(1, ...cells.map((cell) => cell.lines.length));
+    const height = rowHeight + (lineCount - 1) * lineStep;
+    ensureSpace(ctx, height);
+    cells.forEach((cell, column) => {
+      const x = theme.margins.left + column * (width + gap);
+      // 폰트에 □ 글리프가 없어도 되도록 체크박스는 벡터로 그린다.
+      addRect(ctx, x, ctx.y + (rowHeight - boxSize) / 2, boxSize, boxSize, {
+        stroke: theme.colors.muted,
+        strokeWidth: 0.25,
+      });
+      cell.lines.forEach((line, index) => {
+        addText(
+          ctx,
+          line,
+          x + boxSize + 2.5,
+          ctx.y + rowTextTop(rowHeight, cell.size) + index * lineStep,
+          cell.size,
+          'regular',
+          theme.colors.ink,
+        );
+      });
     });
-    addText(
-      ctx,
-      clipText(resolved[index] ?? '', width - boxSize - 3.5, 9, 'regular', metrics),
-      x + boxSize + 2.5,
-      top + rowTextTop(rowHeight, 9),
-      9,
-      'regular',
-      theme.colors.ink,
-    );
+    ctx.y += height;
   }
 
-  ctx.y += height + 4;
+  ctx.y += 4;
 }
 
 function fitSize(
@@ -1007,11 +1208,17 @@ function drawCentered(
   color: string,
   maxLines = 1,
 ): number {
-  const lines = wrapText(text, maxWidth, size, weight, ctx.metrics).slice(0, maxLines);
+  let fitted = size;
+  while (
+    fitted > MIN_TEXT_SIZE &&
+    wrapText(text, maxWidth, fitted, weight, ctx.metrics).length > maxLines
+  ) {
+    fitted -= 0.5;
+  }
   let cursor = top;
-  for (const line of lines) {
-    addText(ctx, line, centerX, cursor, size, weight, color, 'center');
-    cursor += ptToMm(size) * 1.32;
+  for (const line of clipLines(text, maxWidth, maxLines, fitted, weight, ctx.metrics)) {
+    addText(ctx, line.trim(), centerX, cursor, fitted, weight, color, 'center');
+    cursor += ptToMm(fitted) * 1.32;
   }
   return cursor;
 }
@@ -1029,30 +1236,18 @@ function drawPlainLabelSlot(
   const innerWidth = width - padding * 2;
   let cursor = y + padding + 3;
 
-  if (slot.title) {
-    addText(
-      ctx,
-      clipText(slot.title, innerWidth, 11, 'bold', metrics),
-      x + padding,
-      cursor,
-      11,
-      'bold',
-      theme.colors.ink,
-    );
-    cursor += 6.5;
-  }
-  if (slot.subtitle) {
-    addText(
-      ctx,
-      clipText(slot.subtitle, innerWidth, 8.5, 'regular', metrics),
-      x + padding,
-      cursor,
-      8.5,
-      'regular',
-      theme.colors.muted,
-    );
-    cursor += 5;
-  }
+  // 받는 곳과 주소는 잘리면 배달되지 않으므로 두 줄까지 쓰고, 그래도 넘치면 글자를 줄인다.
+  const drawFitted = (text: string, size: number, weight: Weight, color: string, gap: number) => {
+    const twoLines = ptToMm(size) * BOX_LINE * 2;
+    const fitted = fitBox(text, innerWidth, twoLines, size, weight, metrics);
+    const step = ptToMm(fitted.size) * BOX_LINE;
+    fitted.lines.forEach((line, index) => {
+      addText(ctx, line, x + padding, cursor + index * step, fitted.size, weight, color);
+    });
+    cursor += gap + (fitted.lines.length - 1) * step;
+  };
+  if (slot.title) drawFitted(slot.title, 11, 'bold', theme.colors.ink, 6.5);
+  if (slot.subtitle) drawFitted(slot.subtitle, 8.5, 'regular', theme.colors.muted, 5);
   for (const value of slot.lines ?? []) {
     const line = value.trim();
     if (!line) continue;
@@ -1064,15 +1259,20 @@ function drawPlainLabelSlot(
     }
   }
   if (slot.note) {
-    addText(
-      ctx,
-      clipText(slot.note, innerWidth, 7.5, 'regular', metrics),
-      x + padding,
-      y + height - padding - 2,
-      7.5,
-      'regular',
-      theme.colors.muted,
-    );
+    const note = fitBox(slot.note, innerWidth, 7, 7.5, 'regular', metrics);
+    const step = ptToMm(note.size) * BOX_LINE;
+    const noteTop = y + height - padding - 2 - (note.lines.length - 1) * step;
+    note.lines.forEach((line, index) => {
+      addText(
+        ctx,
+        line,
+        x + padding,
+        noteTop + index * step,
+        note.size,
+        'regular',
+        theme.colors.muted,
+      );
+    });
   }
 }
 
@@ -1094,12 +1294,14 @@ function drawBadgeSlot(
   addRect(ctx, x, y, width, band, { fill: theme.colors.accent });
 
   if (slot.eyebrow) {
+    const room = innerWidth - (slot.tag ? 22 : 0);
+    const eyebrow = shrinkToFit(slot.eyebrow, room, 7, metrics, 'bold');
     addText(
       ctx,
-      clipText(slot.eyebrow, innerWidth - (slot.tag ? 22 : 0), 7, 'bold', metrics),
+      eyebrow.text,
       x + pad,
       y + band / 2 - 2.3,
-      7,
+      eyebrow.size,
       'bold',
       theme.colors.paper,
     );
@@ -1118,7 +1320,7 @@ function drawBadgeSlot(
   }
 
   const name = slot.title ?? '';
-  const nameSize = fitSize(ctx, name, innerWidth, 21, 12, 'bold');
+  const nameSize = fitSize(ctx, name, innerWidth, 21, 8, 'bold');
   const nameTop = y + band + Math.max(5, height * 0.09);
   addText(
     ctx,
@@ -1133,12 +1335,13 @@ function drawBadgeSlot(
 
   const subTop = nameTop + ptToMm(nameSize) * 1.2 + 1.2;
   if (slot.subtitle) {
+    const subtitle = shrinkToFit(slot.subtitle, innerWidth, 9, metrics);
     addText(
       ctx,
-      clipText(slot.subtitle, innerWidth, 9, 'regular', metrics),
+      subtitle.text,
       center,
       subTop,
-      9,
+      subtitle.size,
       'regular',
       theme.colors.muted,
       'center',
@@ -1151,12 +1354,13 @@ function drawBadgeSlot(
   const lines = (slot.lines ?? []).map((line) => line.trim()).filter(Boolean);
   const bottom = y + height - pad;
   lines.slice(0, 3).forEach((line, index) => {
+    const fitted = shrinkToFit(line, innerWidth, 7.2, metrics);
     addText(
       ctx,
-      clipText(line, innerWidth, 7.2, 'regular', metrics),
+      fitted.text,
       center,
       bottom - 9 + index * 4,
-      7.2,
+      fitted.size,
       'regular',
       theme.colors.muted,
       'center',
@@ -1237,30 +1441,46 @@ function drawInvitationSlot(
   cursor += 2;
   addLine(ctx, center - 12, cursor, center + 12, cursor, theme.line.strong, theme.colors.accent);
 
-  const lines = (slot.lines ?? []).map((line) => line.trim()).filter(Boolean);
-  const dateTop = y + height * 0.36;
+  const lines = (slot.lines ?? []).map((line) => line.trim());
+  const dateTop = Math.max(y + height * 0.36, cursor + 4);
+  let placeTop = dateTop + 8;
   if (lines[0]) {
-    drawCentered(ctx, lines[0], center, dateTop, innerWidth, 11.5, 'bold', theme.colors.ink, 2);
+    const end = drawCentered(
+      ctx,
+      lines[0],
+      center,
+      dateTop,
+      innerWidth,
+      11.5,
+      'bold',
+      theme.colors.ink,
+      2,
+    );
+    placeTop = Math.max(placeTop, end + 1);
   }
+  let messageTop = y + height * 0.51;
   if (lines[1]) {
-    drawCentered(
+    const end = drawCentered(
       ctx,
       lines[1],
       center,
-      dateTop + 8,
+      placeTop,
       innerWidth,
       8.5,
       'regular',
       theme.colors.muted,
       2,
     );
+    messageTop = Math.max(messageTop, end + 4);
   }
 
-  const messageTop = y + height * 0.51;
+  const ornamentY = y + height * 0.76;
+  const ornament = 2.4;
+  let messageEnd = messageTop;
   const bottomY = y + height - pad - 17;
   if (lines[2]) {
     const maxLines = Math.max(1, Math.floor((bottomY - messageTop - 8) / 4.6));
-    drawCentered(
+    messageEnd = drawCentered(
       ctx,
       lines[2],
       center,
@@ -1273,67 +1493,60 @@ function drawInvitationSlot(
     );
   }
 
-  // 카드 아래쪽의 빈 공간을 메우는 작은 다이아몬드 장식.
-  const ornamentY = y + height * 0.76;
-  const ornament = 2.4;
-  addLine(
-    ctx,
-    center,
-    ornamentY - ornament,
-    center + ornament,
-    ornamentY,
-    theme.line.thin,
-    theme.colors.accent,
-  );
-  addLine(
-    ctx,
-    center + ornament,
-    ornamentY,
-    center,
-    ornamentY + ornament,
-    theme.line.thin,
-    theme.colors.accent,
-  );
-  addLine(
-    ctx,
-    center,
-    ornamentY + ornament,
-    center - ornament,
-    ornamentY,
-    theme.line.thin,
-    theme.colors.accent,
-  );
-  addLine(
-    ctx,
-    center - ornament,
-    ornamentY,
-    center,
-    ornamentY - ornament,
-    theme.line.thin,
-    theme.colors.accent,
-  );
+  // 카드 아래쪽의 빈 공간을 메우는 작은 다이아몬드 장식. 인사말이 길어 빈 공간이 없으면 뺀다.
+  if (messageEnd < ornamentY - ornament - 1) {
+    addLine(
+      ctx,
+      center,
+      ornamentY - ornament,
+      center + ornament,
+      ornamentY,
+      theme.line.thin,
+      theme.colors.accent,
+    );
+    addLine(
+      ctx,
+      center + ornament,
+      ornamentY,
+      center,
+      ornamentY + ornament,
+      theme.line.thin,
+      theme.colors.accent,
+    );
+    addLine(
+      ctx,
+      center,
+      ornamentY + ornament,
+      center - ornament,
+      ornamentY,
+      theme.line.thin,
+      theme.colors.accent,
+    );
+    addLine(
+      ctx,
+      center - ornament,
+      ornamentY,
+      center,
+      ornamentY - ornament,
+      theme.line.thin,
+      theme.colors.accent,
+    );
+  }
 
   addLine(ctx, x + pad, bottomY, x + width - pad, bottomY, theme.line.hair, theme.colors.line);
   addText(ctx, 'R S V P', center, bottomY - 5, 5.8, 'bold', theme.colors.accent, 'center');
   if (lines[3]) {
-    addText(
-      ctx,
-      clipText(lines[3], innerWidth, 7.4, 'bold', metrics),
-      center,
-      bottomY + 4,
-      7.4,
-      'bold',
-      theme.colors.ink,
-      'center',
-    );
+    const fitted = shrinkToFit(lines[3], innerWidth, 7.4, metrics, 'bold');
+    addText(ctx, fitted.text, center, bottomY + 4, fitted.size, 'bold', theme.colors.ink, 'center');
   }
   if (lines[4]) {
+    const fitted = shrinkToFit(lines[4], innerWidth, 7, metrics, 'regular');
     addText(
       ctx,
-      clipText(lines[4], innerWidth, 7, 'regular', metrics),
+      fitted.text,
       center,
       bottomY + 9,
-      7,
+      fitted.size,
       'regular',
       theme.colors.muted,
       'center',
@@ -1407,7 +1620,8 @@ function drawTicketSlot(
     );
   }
 
-  const lines = (slot.lines ?? []).map((line) => line.trim()).filter(Boolean);
+  // 빈 줄도 자리를 지켜야 장소·이름·안내가 서로 바뀌지 않는다.
+  const lines = (slot.lines ?? []).map((line) => line.trim());
   if (lines[0]) {
     cursor = drawCentered(
       ctx,
@@ -1424,23 +1638,17 @@ function drawTicketSlot(
 
   const mainBottom = y + height - pad;
   if (lines[1]) {
-    addText(
-      ctx,
-      clipText(lines[1], mainWidth, 7.2, 'regular', metrics),
-      x + pad,
-      mainBottom - 8,
-      7.2,
-      'regular',
-      theme.colors.ink,
-    );
+    const fitted = shrinkToFit(lines[1], mainWidth, 7.2, metrics, 'regular');
+    addText(ctx, fitted.text, x + pad, mainBottom - 8, fitted.size, 'regular', theme.colors.ink);
   }
   if (lines[2]) {
+    const fitted = shrinkToFit(lines[2], mainWidth, 6.5, metrics, 'regular');
     addText(
       ctx,
-      clipText(lines[2], mainWidth, 6.5, 'regular', metrics),
+      fitted.text,
       x + pad,
       mainBottom - 3.5,
-      6.5,
+      fitted.size,
       'regular',
       theme.colors.muted,
     );
@@ -1449,15 +1657,8 @@ function drawTicketSlot(
   const stubPad = 3;
   const stubInner = stubWidth - stubPad * 2;
   addText(ctx, 'NO.', stubX + stubPad, y + 9, 5.6, 'bold', theme.colors.muted);
-  addText(
-    ctx,
-    clipText(slot.tag ?? '—', stubInner, 10, 'bold', metrics),
-    stubX + stubPad,
-    y + 13,
-    10,
-    'bold',
-    theme.colors.ink,
-  );
+  const tag = shrinkToFit(slot.tag ?? '—', stubInner, 10, metrics, 'bold');
+  addText(ctx, tag.text, stubX + stubPad, y + 13, tag.size, 'bold', theme.colors.ink);
   addLine(
     ctx,
     stubX + stubPad,
@@ -1468,22 +1669,24 @@ function drawTicketSlot(
     theme.colors.line,
   );
   addText(ctx, 'SEAT', stubX + stubPad, y + height * 0.5, 5.6, 'bold', theme.colors.muted);
+  const seat = shrinkToFit(slot.note ?? '—', stubInner, 10, metrics, 'bold');
   addText(
     ctx,
-    clipText(slot.note ?? '—', stubInner, 10, 'bold', metrics),
+    seat.text,
     stubX + stubPad,
     y + height * 0.55,
-    10,
+    seat.size,
     'bold',
     theme.colors.accent,
   );
   if (lines[1]) {
+    const fitted = shrinkToFit(lines[1], stubInner, 6.2, metrics, 'regular');
     addText(
       ctx,
-      clipText(lines[1], stubInner, 6.2, 'regular', metrics),
+      fitted.text,
       stubX + stubPad,
       y + height - 6,
-      6.2,
+      fitted.size,
       'regular',
       theme.colors.muted,
     );
@@ -1544,7 +1747,8 @@ function drawLabelGrid(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'la
 
     const baseSlot = slots[index];
     const slot =
-      ctx.mode === 'blank' && (!baseSlot || (design !== 'plain' && !(baseSlot.lines?.length ?? 0)))
+      ctx.mode === 'blank' &&
+      (!baseSlot || (design !== 'plain' && !baseSlot.lines?.some((line) => line.trim())))
         ? defaultLabelSlot(design)
         : baseSlot;
     if (!slot) continue;
@@ -1601,7 +1805,8 @@ function drawParagraph(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'pa
 
   const lines = wrapText(text, contentWidth(theme), size, weight, metrics);
 
-  ensureSpace(ctx, before + lines.length * lineHeight + 2);
+  const tooTall = before + lines.length * lineHeight + 2 > contentBottom(theme) - theme.margins.top;
+  ensureSpace(ctx, before + (tooTall ? 1 : lines.length) * lineHeight + 2);
   ctx.y += before;
 
   const x =
@@ -1610,11 +1815,13 @@ function drawParagraph(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'pa
       : align === 'right'
         ? contentRight(theme)
         : theme.margins.left;
-  for (let index = 0; index < lines.length; index += 1) {
-    addText(ctx, lines[index] ?? '', x, ctx.y + index * lineHeight, size, weight, color, align);
+  for (const line of lines) {
+    if (tooTall) ensureSpace(ctx, lineHeight); // 한 쪽보다 긴 글은 줄 단위로 넘긴다.
+    addText(ctx, line, x, ctx.y, size, weight, color, align);
+    ctx.y += lineHeight;
   }
 
-  ctx.y += lines.length * lineHeight + (block.after ?? 0);
+  ctx.y += block.after ?? 0;
 }
 
 function drawDivider(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'divider' }>): void {
@@ -1915,7 +2122,9 @@ function renderGrid(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'grid'
           const text = cell.field ? fieldValue(ctx, cell.field) : cell.text;
           if (text) {
             const maxWidth = Math.max(0, cellWidth - padding * 2);
-            const clipped = clipText(text, maxWidth, size, weight, metrics);
+            const fitted = fitBox(text, maxWidth, cellHeight - 1, size, weight, metrics);
+            const step = ptToMm(fitted.size) * BOX_LINE;
+            const extra = (fitted.lines.length - 1) * step;
             const align = cell.align ?? 'center';
             const textX =
               align === 'left'
@@ -1927,25 +2136,23 @@ function renderGrid(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'grid'
               cell.valign === 'top'
                 ? y + padding
                 : cell.valign === 'bottom'
-                  ? y + cellHeight - ptToMm(size) - padding
-                  : y + rowTextTop(cellHeight, size);
-            addText(ctx, clipped, textX, textTop, size, weight, color, align);
+                  ? y + cellHeight - ptToMm(fitted.size) - padding - extra
+                  : y + rowTextTop(cellHeight - extra, fitted.size);
+            fitted.lines.forEach((line, index) => {
+              addText(ctx, line, textX, textTop + index * step, fitted.size, weight, color, align);
+            });
           }
         }
       } else if (cell.field) {
         const text = fieldValue(ctx, cell.field);
         if (text) {
           const maxWidth = Math.max(0, cellWidth - padding * 2);
-          const clipped = clipText(text, maxWidth, size, weight, metrics);
-          addText(
-            ctx,
-            clipped,
-            cellX + padding,
-            y + rowTextTop(cellHeight, size),
-            size,
-            weight,
-            color,
-          );
+          const fitted = fitBox(text, maxWidth, cellHeight - 1, size, weight, metrics);
+          const step = ptToMm(fitted.size) * BOX_LINE;
+          const top = y + rowTextTop(cellHeight - (fitted.lines.length - 1) * step, fitted.size);
+          fitted.lines.forEach((line, index) => {
+            addText(ctx, line, cellX + padding, top + index * step, fitted.size, weight, color);
+          });
         }
       }
 
