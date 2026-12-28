@@ -11,6 +11,7 @@ import {
 } from '@/lib/image-filter';
 import { filterPixels } from '@/lib/pixel-filter';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 interface State {
   file: File;
@@ -23,19 +24,6 @@ let state: State | null = null;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('이미지를 만들지 못했습니다.'));
-      },
-      type,
-      quality,
-    );
-  });
 }
 
 /** 필터를 걸어 캔버스를 채운다. ctx.filter가 없는 브라우저(사파리)에서는 픽셀을 직접 바꾼다. */

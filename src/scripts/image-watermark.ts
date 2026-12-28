@@ -5,6 +5,7 @@ import { isHeic } from '@/lib/heic';
 import { outputScaleFor } from '@/lib/watermark';
 import { drawWatermark, type WatermarkLayout } from '@/lib/watermark-canvas';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 type Layout = WatermarkLayout;
 
@@ -26,19 +27,6 @@ let state: State | null = null;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('이미지를 변환하지 못했습니다.'));
-      },
-      type,
-      quality,
-    );
-  });
 }
 
 export function initImageWatermark(): void {

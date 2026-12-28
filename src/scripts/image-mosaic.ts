@@ -13,6 +13,7 @@ import { isHeic } from '@/lib/heic';
 import { blurPixels } from '@/lib/pixel-filter';
 import { blurRadius, centeredRegion, exportScaleFor, mosaicBlock } from '@/lib/redact';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 type Mode = 'mosaic' | 'blur' | 'black';
 
@@ -46,19 +47,6 @@ const tempCanvas = document.createElement('canvas');
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('이미지를 변환하지 못했습니다.'));
-      },
-      type,
-      quality,
-    );
-  });
 }
 
 function applyEffect(

@@ -80,6 +80,24 @@ export async function encodeCanvas(
   return smaller(fallback, codec);
 }
 
+/**
+ * 브라우저 기본 인코더로 저장한다. 사파리는 WebP를 달라고 해도 PNG를 돌려주므로,
+ * 요청한 형식이 아니면 코덱으로 다시 만든다(안 그러면 이름만 .webp인 PNG가 저장된다).
+ */
+export async function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number,
+): Promise<Blob> {
+  const native = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, type, quality);
+  });
+  if (native && native.type === type) return native;
+  if (native && type !== 'image/webp') return native;
+  if (type === 'image/webp') return encodeCanvas(canvas, type, quality);
+  throw new Error('이미지를 저장하지 못했습니다. 이미지 크기를 줄여 다시 시도해 주세요.');
+}
+
 // 페이지를 떠나면 워커와 코덱 메모리를 놓아준다(다시 오면 필요할 때 새로 띄운다).
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {

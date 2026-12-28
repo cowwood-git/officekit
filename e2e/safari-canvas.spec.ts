@@ -108,6 +108,25 @@ test.describe('캔버스 필터가 없는 브라우저(사파리)', () => {
   });
 });
 
+test('WebP를 못 만드는 브라우저(사파리)에서도 진짜 WebP로 저장된다', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      original.call(this, callback, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+  });
+  await page.goto('/tools/image-rotate/');
+  await page.setInputFiles('#ir-input', await stripes());
+  await expect(page.locator('#ir-panel')).toBeVisible();
+  await page.selectOption('#ir-format', 'image/webp');
+  await page.click('#ir-right');
+  await page.click('#ir-apply');
+  await expect(page.locator('#ir-result')).toBeVisible({ timeout: 20_000 });
+  const { buffer, name } = await captureDownload(page, () => page.click('#ir-download'));
+  expect(name).toMatch(/\.webp$/);
+  expect((await sharp(buffer).metadata()).format).toBe('webp');
+});
+
 test('투명한 부분이 있는 그림도 가린 자리에 원본이 비치지 않는다', async ({ page }) => {
   for (const mode of ['mosaic', 'blur']) {
     const at = await hide(page, mode, 0);

@@ -12,6 +12,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
 import { isHeic } from '@/lib/heic';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 const MAX_PREVIEW = 1800;
 const MAX_OUTPUT = 6000;
@@ -35,19 +36,6 @@ let state: State | null = null;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('이미지를 변환하지 못했습니다.'));
-      },
-      type,
-      quality,
-    );
-  });
 }
 
 function formatLabel(format: string): string {

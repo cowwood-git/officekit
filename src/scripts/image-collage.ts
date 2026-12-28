@@ -11,6 +11,7 @@ import {
 } from '@/lib/image-collage';
 import { roundedRectPath } from '@/lib/image-frame';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 interface Entry {
   file: File;
@@ -25,19 +26,6 @@ let resultUrl: string | null = null;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('콜라주를 만들지 못했습니다.'));
-      },
-      type,
-      quality,
-    );
-  });
 }
 
 export function initImageCollage(): void {

@@ -22,6 +22,7 @@ import {
   type TextLayout,
 } from '@/lib/image-text';
 import { heicAsReadable } from './heic-file';
+import { canvasToBlob } from './image-encoder';
 
 interface State {
   file: File;
@@ -78,16 +79,6 @@ let state: State | null = null;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('이미지를 변환하지 못했습니다.'))),
-      type,
-      quality,
-    );
-  });
 }
 
 function newLayer(base?: TextLayer, text = '여기에 글자를 입력하세요'): TextLayer {
