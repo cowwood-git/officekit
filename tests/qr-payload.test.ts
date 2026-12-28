@@ -58,3 +58,22 @@ describe('other payloads', () => {
     expect(urlPayload('')).toBe('');
   });
 });
+
+describe('받는 앱에서 글자가 바뀌지 않는다', () => {
+  it('메일 제목의 띄어쓰기를 %20으로 넣는다', () => {
+    expect(emailPayload('a@b.com', 'a b', '1+1')).toBe('mailto:a@b.com?subject=a%20b&body=1%2B1');
+  });
+
+  it('명함의 쉼표·쌍반점을 이스케이프하고 성과 이름을 나눈다', () => {
+    const card = vcardPayload({
+      name: '김오피스',
+      organization: '보기; 상사, 총무',
+      title: '',
+      phone: '',
+      email: '',
+      url: '',
+    });
+    expect(card).toContain('ORG:보기\\; 상사\\, 총무');
+    expect(card).toMatch(/^N:.*;.*;;;$/m);
+  });
+});

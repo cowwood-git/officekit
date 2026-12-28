@@ -118,3 +118,32 @@ describe('VCF·ICS 파서', () => {
     expect(csv).toContain('"줄1\n줄2"');
   });
 });
+
+describe('다른 앱이 내보낸 파일', () => {
+  it('사진이 있는 연락처의 전화번호를 잃지 않는다', () => {
+    const [contact] = parseVcf(
+      'BEGIN:VCARD\r\nFN:홍길동\r\nPHOTO;ENCODING=b:/9j/4AA=\r\nTEL:010-0000-0000\r\nORG:보기\\; 상사;총무\r\nEND:VCARD',
+    );
+    expect(contact?.phones).toEqual(['010-0000-0000']);
+    expect(contact?.org).toBe('보기; 상사 · 총무');
+  });
+
+  it('종일 일정은 실제 마지막 날을 보여 준다', () => {
+    const day = (end: string) =>
+      parseIcs(
+        `BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261224\nDTEND;VALUE=DATE:${end}\nSUMMARY:휴가\nEND:VEVENT`,
+      )[0];
+    expect(day('20261225')?.end).toBeUndefined();
+    expect(day('20261227')?.end?.text).toContain('26일');
+  });
+
+  it('다른 시간대의 회의를 실제 시점으로 바꾸고, 알림 글과 섞지 않는다', () => {
+    const [event] = parseIcs(
+      'BEGIN:VEVENT\nDTSTART;TZID=America/New_York:20260105T090000\nBEGIN:VALARM\nDESCRIPTION:알림\nEND:VALARM\nSUMMARY:회의\nDESCRIPTION:안건\nEND:VEVENT',
+    );
+    expect(event?.start?.sort).toBe(Date.UTC(2026, 0, 5, 14));
+    expect(event?.description).toBe('안건');
+    expect(parseIcsDate('20260105T090000', 'Korea Standard Time')?.sort).toBe(Date.UTC(2026, 0, 5));
+    expect(parseIcsDate('20260105T090000', '모름')?.text).toContain('(모름)');
+  });
+});

@@ -79,6 +79,54 @@ describe('buildSql', () => {
   });
 });
 
+describe('값을 바꾸지 않는다', () => {
+  const build = (table: string[][], dialect: SqlOptions['dialect']) =>
+    buildSql(table, { ...options, dialect }).full;
+
+  it('0으로 시작하는 코드·전화번호는 문자로 둔다', () => {
+    const sql = build(
+      [
+        ['코드', '전화'],
+        ['0012', '01012345678'],
+        ['5', '021234567'],
+      ],
+      'postgres',
+    );
+    expect(sql).toContain('"코드" TEXT');
+    expect(sql).toContain("('0012', '01012345678')");
+    expect(sql).toContain("('5', '021234567')");
+  });
+
+  it('큰 수·소수·0과 1은 알맞은 타입으로 만든다', () => {
+    const table = [
+      ['매출', '단가', '여부', '카드'],
+      ['3000000000', '1234567.89', '1', '1234567890123456789'],
+    ];
+    expect(build(table, 'postgres')).toContain('"매출" BIGINT');
+    expect(build(table, 'postgres')).toContain('"단가" DOUBLE PRECISION');
+    expect(build(table, 'postgres')).toContain('"여부" INTEGER');
+    expect(build(table, 'mysql')).toContain('`카드` TEXT');
+  });
+
+  it('MySQL에서만 역슬래시를 두 번 쓴다', () => {
+    const table = [['경로'], ['C:\\temp']];
+    expect(build(table, 'mysql')).toContain("'C:\\\\temp'");
+    expect(build(table, 'postgres')).toContain("'C:\\temp'");
+  });
+
+  it('이름이 같은 열과 머리글보다 긴 줄도 버리지 않는다', () => {
+    const sql = build(
+      [
+        ['금액', '금액'],
+        ['1', '2', '3'],
+      ],
+      'postgres',
+    );
+    expect(sql).toContain('"금액", "금액_2", "column_3"');
+    expect(sql).toContain('(1, 2, 3)');
+  });
+});
+
 describe('sqlFileName', () => {
   it('SQL 파일명을 만든다', () => {
     expect(sqlFileName('회원.csv')).toBe('회원.sql');

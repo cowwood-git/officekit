@@ -65,8 +65,34 @@ function unfold(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
-    .replace(/=\n/g, '')
-    .replace(/\n[ \t]/g, '');
+    .replace(/\n[ \t]/g, '')
+    .split('\n')
+    .reduce<string[]>((lines, line) => {
+      const last = lines[lines.length - 1];
+      // 줄 끝 «=»는 QUOTED-PRINTABLE 값에서만 이어짐 표시다. 사진(base64)·주소 끝의 «=»에
+      // 적용하면 다음 줄의 전화번호가 앞줄에 붙어 사라진다.
+      if (last?.endsWith('=') && /^[^:]*QUOTED-PRINTABLE[^:]*:/i.test(last)) {
+        lines[lines.length - 1] = last.slice(0, -1) + line;
+      } else {
+        lines.push(line);
+      }
+      return lines;
+    }, [])
+    .join('\n');
+}
+
+/** 구분자로 나눈다. 앞에 «\\»가 붙은 구분자는 글자로 남긴다. */
+function splitEscaped(value: string, separator: string): string[] {
+  const parts = [''];
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index] ?? '';
+    if (char === '\\' && index + 1 < value.length) {
+      parts[parts.length - 1] += char + value[index + 1];
+      index += 1;
+    } else if (char === separator) parts.push('');
+    else parts[parts.length - 1] += char;
+  }
+  return parts.map(unescapeValue);
 }
 
 function unescapeValue(value: string): string {
@@ -144,7 +170,7 @@ function displayName(properties: Property[]): string {
   if (full) return unescapeValue(full);
   const structured = first(properties, 'N');
   if (!structured) return '(이름 없음)';
-  const parts = structured.split(';').map(unescapeValue);
+  const parts = splitEscaped(structured, ';');
   const family = parts[0] ?? '';
   const given = parts[1] ?? '';
   if (!family && !given) return '(이름 없음)';
@@ -166,13 +192,12 @@ export function parseVcf(text: string): Contact[] {
       name: displayName(properties),
       phones: unique(all(properties, 'TEL').map(unescapeValue)),
       emails: unique(all(properties, 'EMAIL').map(unescapeValue)),
-      org: company ? unescapeValue(company).split(';').filter(Boolean).join(' · ') : undefined,
+      org: company ? splitEscaped(company, ';').filter(Boolean).join(' · ') : undefined,
       title: first(properties, 'TITLE')
         ? unescapeValue(first(properties, 'TITLE') ?? '')
         : undefined,
       address: address
-        ? unescapeValue(address)
-            .split(';')
+        ? splitEscaped(address, ';')
             .map((part) => part.trim())
             .filter(Boolean)
             .join(' ')
@@ -194,7 +219,56 @@ function formatDate(date: Date, allDay: boolean): string {
   return formatted;
 }
 
-export function parseIcsDate(value: string | undefined): DateInfo | undefined {
+/** Outlook이 쓰는 이름 → 표준 시간대 이름. */
+const WINDOWS_ZONES: Record<string, string> = {
+  'Korea Standard Time': 'Asia/Seoul',
+  'Tokyo Standard Time': 'Asia/Tokyo',
+  'China Standard Time': 'Asia/Shanghai',
+  'Singapore Standard Time': 'Asia/Singapore',
+  'GMT Standard Time': 'Europe/London',
+  'W. Europe Standard Time': 'Europe/Berlin',
+  'Romance Standard Time': 'Europe/Paris',
+  'Eastern Standard Time': 'America/New_York',
+  'Central Standard Time': 'America/Chicago',
+  'Pacific Standard Time': 'America/Los_Angeles',
+  UTC: 'UTC',
+};
+
+/** 그 시간대의 시각을 실제 시점으로 바꾼다. 모르는 시간대면 null. */
+function zonedTime(wall: number, zone: string): Date | null {
+  try {
+    const format = new Intl.DateTimeFormat('en-US', {
+      timeZone: WINDOWS_ZONES[zone] ?? zone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    });
+    const offset = (time: number) => {
+      const part = Object.fromEntries(
+        format.formatToParts(new Date(time)).map((entry) => [entry.type, Number(entry.value)]),
+      ) as Record<string, number>;
+      const shown = Date.UTC(
+        part.year ?? 0,
+        (part.month ?? 1) - 1,
+        part.day ?? 1,
+        part.hour ?? 0,
+        part.minute ?? 0,
+        part.second ?? 0,
+      );
+      return shown - time;
+    };
+    const guess = wall - offset(wall);
+    return new Date(wall - offset(guess));
+  } catch {
+    return null;
+  }
+}
+
+export function parseIcsDate(value: string | undefined, zone?: string): DateInfo | undefined {
   if (!value) return undefined;
   const raw = value.trim();
   const allDay = /^\d{8}$/.test(raw);
@@ -203,9 +277,22 @@ export function parseIcsDate(value: string | undefined): DateInfo | undefined {
   const [, year, month, day, hour, minute, second, zulu] = match;
   const numbers = [year, month, day, hour ?? '0', minute ?? '0', second ?? '0'].map(Number);
   const [y, m, d, h, min, s] = numbers as [number, number, number, number, number, number];
-  const date = zulu ? new Date(Date.UTC(y, m - 1, d, h, min, s)) : new Date(y, m - 1, d, h, min, s);
+  const zoned = !zulu && !allDay && zone ? zonedTime(Date.UTC(y, m - 1, d, h, min, s), zone) : null;
+  const date =
+    zoned ?? (zulu ? new Date(Date.UTC(y, m - 1, d, h, min, s)) : new Date(y, m - 1, d, h, min, s));
   if (Number.isNaN(date.getTime())) return undefined;
-  return { text: formatDate(date, allDay), sort: date.getTime(), allDay };
+  // 모르는 시간대는 바꾸지 않고, 어느 시간대 시각인지 함께 보여 준다.
+  const suffix = zone && !zoned && !zulu && !allDay ? ` (${zone})` : '';
+  return { text: formatDate(date, allDay) + suffix, sort: date.getTime(), allDay };
+}
+
+/** 종일 일정의 DTEND는 끝난 «다음 날»이다. 사람이 읽는 마지막 날로 바꾸고, 하루짜리면 비운다. */
+function inclusiveEnd(start?: DateInfo, end?: DateInfo): DateInfo | undefined {
+  if (!start?.allDay || !end?.allDay) return end;
+  const date = new Date(end.sort);
+  date.setDate(date.getDate() - 1);
+  if (date.getTime() <= start.sort) return undefined;
+  return { text: formatDate(date, true), sort: date.getTime(), allDay: true };
 }
 
 export function parseIcs(text: string): CalendarEvent[] {
@@ -213,11 +300,19 @@ export function parseIcs(text: string): CalendarEvent[] {
   for (const block of unfold(text)
     .split(/BEGIN:VEVENT/i)
     .slice(1)) {
-    const content = block.split(/END:VEVENT/i)[0] ?? '';
+    // 알림(VALARM)에도 DESCRIPTION이 있어 일정 설명과 섞이지 않게 뺀다.
+    const content = (block.split(/END:VEVENT/i)[0] ?? '').replace(
+      /BEGIN:VALARM[\s\S]*?END:VALARM/gi,
+      '',
+    );
     const properties = parseProperties(content);
     if (properties.length === 0) continue;
-    const start = parseIcsDate(first(properties, 'DTSTART'));
-    const end = parseIcsDate(first(properties, 'DTEND'));
+    const dateOf = (name: string) => {
+      const property = properties.find((entry) => entry.name === name);
+      return property ? parseIcsDate(property.value, property.params.get('TZID')) : undefined;
+    };
+    const start = dateOf('DTSTART');
+    const end = inclusiveEnd(start, dateOf('DTEND'));
     events.push({
       summary: first(properties, 'SUMMARY')
         ? unescapeValue(first(properties, 'SUMMARY') ?? '')
@@ -324,7 +419,7 @@ function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-function escapeText(value: string): string {
+export function escapeText(value: string): string {
   return value
     .replace(/\\/g, '\\\\')
     .replace(/\r?\n/g, '\\n')

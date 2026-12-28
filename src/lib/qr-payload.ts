@@ -1,3 +1,5 @@
+import { escapeText, splitPersonName } from './vcf-ics';
+
 export type QrPreset = 'text' | 'url' | 'wifi' | 'vcard' | 'email' | 'phone' | 'sms';
 
 export const QR_PRESETS: Array<{ value: QrPreset; label: string }> = [
@@ -39,9 +41,13 @@ export interface VCardInput {
 
 export function vcardPayload(input: VCardInput): string {
   const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
-  if (input.name) lines.push(`FN:${input.name}`);
-  if (input.organization) lines.push(`ORG:${input.organization}`);
-  if (input.title) lines.push(`TITLE:${input.title}`);
+  if (input.name) {
+    const { family, given } = splitPersonName(input.name);
+    lines.push(`N:${escapeText(family)};${escapeText(given)};;;`);
+    lines.push(`FN:${escapeText(input.name)}`);
+  }
+  if (input.organization) lines.push(`ORG:${escapeText(input.organization)}`);
+  if (input.title) lines.push(`TITLE:${escapeText(input.title)}`);
   if (input.phone) lines.push(`TEL;TYPE=CELL:${input.phone}`);
   if (input.email) lines.push(`EMAIL:${input.email}`);
   if (input.url) lines.push(`URL:${input.url}`);
@@ -50,10 +56,13 @@ export function vcardPayload(input: VCardInput): string {
 }
 
 export function emailPayload(to: string, subject: string, body: string): string {
-  const params = new URLSearchParams();
-  if (subject) params.set('subject', subject);
-  if (body) params.set('body', body);
-  const query = params.toString();
+  // URLSearchParams 는 띄어쓰기를 «+»로 바꾸는데, 메일 앱은 그것을 글자 그대로 보여 준다.
+  const query = [
+    subject ? `subject=${encodeURIComponent(subject)}` : '',
+    body ? `body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}` : '',
+  ]
+    .filter(Boolean)
+    .join('&');
   return `mailto:${to}${query ? `?${query}` : ''}`;
 }
 
