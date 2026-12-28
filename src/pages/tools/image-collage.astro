@@ -35,7 +35,7 @@ const jsonLd = [
         <span class="dropzone-icon" aria-hidden="true">🖼️</span>
         <strong>콜라주로 만들 이미지를 끌어다 놓으세요</strong>
         <small>2~9장 · JPG · PNG · WebP · 전체 50MB</small>
-        <input id="ic-input" class="visually-hidden" type="file" accept="image/*" multiple />
+        <input id="ic-input" class="visually-hidden" type="file" accept="image/*,.heic,.heif" multiple />
       </label>
 
       <p id="ic-status" class="status" role="status" aria-live="polite"></p>
@@ -159,7 +159,7 @@ const jsonLd = [
         <li>JPG는 투명 배경을 지원하지 않아 배경색으로 채워집니다.</li>
         <li>이미지는 선택한 순서대로 배치됩니다. 순서는 목록에서 바꿀 수 있습니다.</li>
         <li>출력은 선택한 비율의 고정 해상도(1080~1920px)입니다.</li>
-        <li>HEIC는 JPG로 변환한 뒤 사용하세요.</li>
+        <li>아이폰 HEIC 사진도 바로 넣을 수 있습니다(브라우저 안에서 JPG로 바꿔 씁니다).</li>
       </ul>
 
       <h2>파일은 서버로 가지 않습니다</h2>

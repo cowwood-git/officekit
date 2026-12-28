@@ -35,7 +35,7 @@ const jsonLd = [
         <span class="dropzone-icon" aria-hidden="true">🪟</span>
         <strong>꾸밀 이미지를 끌어다 놓으세요</strong>
         <small>JPG · PNG · WebP · 50MB</small>
-        <input id="ifr-input" class="visually-hidden" type="file" accept="image/*" />
+        <input id="ifr-input" class="visually-hidden" type="file" accept="image/*,.heic,.heif" />
       </label>
 
       <p id="ifr-status" class="status" role="status" aria-live="polite"></p>
@@ -133,7 +133,7 @@ const jsonLd = [
         <li>JPG는 투명 배경을 지원하지 않아 배경색으로 채워집니다.</li>
         <li>테두리 두께가 바깥 여백보다 크면 일부가 잘릴 수 있습니다. 여백을 테두리보다 크게 두세요.</li>
         <li>PNG·WebP는 투명 배경을 유지할 수 있습니다.</li>
-        <li>HEIC는 JPG로 변환한 뒤 사용하세요.</li>
+        <li>아이폰 HEIC 사진도 바로 넣을 수 있습니다(브라우저 안에서 JPG로 바꿔 씁니다).</li>
       </ul>
 
       <h2>파일은 서버로 가지 않습니다</h2>

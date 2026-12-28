@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { fitWithin, formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   extensionFor,
   imageOutputName,
@@ -15,6 +16,7 @@ import {
   resizeError,
   resizeTarget,
 } from '@/lib/image-resize';
+import { heicAsReadable } from './heic-file';
 import { encodeCanvas } from './image-encoder';
 
 type ItemStatus = 'ready' | 'working' | 'done' | 'error';
@@ -228,16 +230,16 @@ export function initImageConvert(): void {
       items.length === 0 ? '' : `${items.length}장 · ${formatBytes(totalBytes())}`;
   };
 
-  const addFiles = (fileList: FileList | File[]) => {
+  const addFiles = async (fileList: FileList | File[]) => {
     const incoming = Array.from(fileList);
     if (incoming.length === 0) return;
     clearResult();
     showError([]);
 
-    const unsupported = incoming.filter((file) => !isSupportedImage(file));
+    const unsupported = incoming.filter((file) => !isSupportedImage(file) && !isHeic(file));
     if (unsupported.length > 0) {
       showError([
-        `지원하지 않는 형식입니다: ${unsupported.map((file) => file.name).join(', ')} (JPG·PNG·WebP·GIF·BMP·SVG·AVIF)`,
+        `지원하지 않는 형식입니다: ${unsupported.map((file) => file.name).join(', ')} (JPG·PNG·WebP·GIF·BMP·SVG·AVIF·HEIC)`,
       ]);
       return;
     }
@@ -253,7 +255,28 @@ export function initImageConvert(): void {
       return;
     }
 
-    for (const file of incoming) {
+    // 아이폰 HEIC는 먼저 JPEG로 바꾼다(미리보기·형식 유지도 JPEG로 본다). 읽는 동안에는 목록이 그대로다.
+    const readable: File[] = [];
+    const used = new Set<string>();
+    try {
+      for (const file of incoming) {
+        if (isHeic(file)) status.textContent = `${file.name} 사진을 읽는 중…`;
+        readable.push(await heicAsReadable(file, used));
+      }
+    } catch (cause) {
+      console.error(cause);
+      showError(['HEIC 사진을 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.']);
+      updateSummary();
+      return;
+    }
+    // HEIC를 읽는 동안 다른 파일이 더해졌을 수 있다.
+    if (items.length + readable.length > MAX_FILES) {
+      showError([`한 번에 최대 ${MAX_FILES}장까지 변환할 수 있습니다.`]);
+      updateSummary();
+      return;
+    }
+
+    for (const file of readable) {
       items.push({
         id: crypto.randomUUID(),
         file,
@@ -418,11 +441,11 @@ export function initImageConvert(): void {
   drop.addEventListener('drop', (event) => {
     event.preventDefault();
     drop.dataset.drag = 'false';
-    if (event.dataTransfer?.files) addFiles(event.dataTransfer.files);
+    if (event.dataTransfer?.files) void addFiles(event.dataTransfer.files);
   });
 
   input.addEventListener('change', () => {
-    if (input.files) addFiles(input.files);
+    if (input.files) void addFiles(input.files);
     input.value = '';
   });
 

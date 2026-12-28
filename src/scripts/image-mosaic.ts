@@ -9,7 +9,9 @@ import {
 } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import { blurRadius, centeredRegion, exportScaleFor, mosaicBlock } from '@/lib/redact';
+import { heicAsReadable } from './heic-file';
 
 type Mode = 'mosaic' | 'blur' | 'black';
 
@@ -340,7 +342,7 @@ export function initImageMosaic(): void {
     showError('');
     clearResult();
 
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -354,7 +356,9 @@ export function initImageMosaic(): void {
       state?.bitmap.close();
       state = null;
 
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
       const previewScale = Math.min(1, PREVIEW_MAX / Math.max(bitmap.width, bitmap.height));
       const previewSize = {
         width: Math.max(1, Math.round(bitmap.width * previewScale)),

@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   clampFrame,
   DEFAULT_FRAME,
@@ -7,6 +8,7 @@ import {
   frameOutputSize,
   roundedRectPath,
 } from '@/lib/image-frame';
+import { heicAsReadable } from './heic-file';
 
 interface State {
   file: File;
@@ -205,7 +207,7 @@ export function initImageFrame(): void {
   const acceptFile = async (file: File) => {
     showError('');
     clearResult();
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -217,7 +219,9 @@ export function initImageFrame(): void {
     try {
       state?.bitmap.close();
       state = null;
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
       const config = options();
       const output = frameOutputSize(bitmap.width, bitmap.height, config.padding);
       const scale = Math.min(1, 760 / output.width, 460 / output.height);
@@ -229,7 +233,7 @@ export function initImageFrame(): void {
       console.error(cause);
       state = null;
       panel.hidden = true;
-      showError('이미지를 불러오지 못했습니다. HEIC는 JPG로 변환한 뒤 사용하세요.');
+      showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
   };

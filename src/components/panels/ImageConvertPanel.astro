@@ -19,7 +19,7 @@ const {
   format = resize ? 'keep' : 'image/jpeg',
   heading = resize ? '이미지 크기 조절' : '이미지 형식 변환',
   action = resize ? '크기 바꾸기' : '변환',
-  accept = 'image/*',
+  accept = 'image/*,.heic,.heif',
   drop = '변환할 이미지를 끌어다 놓으세요',
   hint = 'JPG · PNG · WebP · GIF · BMP · SVG · 최대 20장',
 } = Astro.props;
@@ -37,6 +37,8 @@ const {
 
   <p id="ic-empty" class="muted">아직 추가한 이미지가 없습니다.</p>
   <ol id="ic-list" class="file-list ic-list" aria-label="변환할 이미지 목록"></ol>
+
+  <p id="ic-error" class="error" role="alert" hidden></p>
 
   <div id="ic-panel" hidden>
     {
@@ -101,8 +103,6 @@ const {
       <button id="ic-reset" class="btn btn-secondary" type="button">모두 지우기</button>
       <span id="ic-status" class="status" role="status" aria-live="polite"></span>
     </div>
-
-    <p id="ic-error" class="error" role="alert" hidden></p>
 
     <div id="ic-result" class="result-panel" tabindex="-1" hidden>
       <p class="result-value">{resize ? '크기를 바꿨습니다' : '변환이 끝났습니다'}</p>

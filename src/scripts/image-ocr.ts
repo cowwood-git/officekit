@@ -1,5 +1,6 @@
 import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   normalizeOcrText,
   type OcrLanguage,
@@ -8,6 +9,7 @@ import {
   preprocessSize,
   textForDownload,
 } from '@/lib/ocr';
+import { heicAsReadable } from './heic-file';
 import { disposeOcr, ocrStatusLabel, recognizeCanvas } from './ocr-client';
 
 interface Loaded {
@@ -106,7 +108,7 @@ export function initImageOcr(): void {
 
   const acceptFile = async (file: File) => {
     showError('');
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -122,8 +124,10 @@ export function initImageOcr(): void {
       current = null;
       result.hidden = true;
 
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const previewUrl = URL.createObjectURL(file);
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
+      const previewUrl = URL.createObjectURL(readable);
       current = { file, bitmap, previewUrl };
 
       preview.src = previewUrl;
@@ -136,7 +140,7 @@ export function initImageOcr(): void {
       status.textContent = '언어와 옵션을 확인한 뒤 텍스트 추출을 누르세요.';
     } catch (cause) {
       console.error(cause);
-      showError('이미지를 불러오지 못했습니다. HEIC는 JPG로 변환한 뒤 사용하세요.');
+      showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
   };

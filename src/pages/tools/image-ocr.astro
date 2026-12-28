@@ -35,8 +35,10 @@ const jsonLd = [
         <span class="dropzone-icon" aria-hidden="true">🔍</span>
         <strong>텍스트를 뽑을 이미지를 끌어다 놓으세요</strong>
         <small>JPG · PNG · WebP · 한 번에 한 장</small>
-        <input id="ocr-input" class="visually-hidden" type="file" accept="image/*" />
+        <input id="ocr-input" class="visually-hidden" type="file" accept="image/*,.heic,.heif" />
       </label>
+
+      <p id="ocr-error" class="error" role="alert" hidden></p>
 
       <div id="ocr-panel" hidden>
         <div class="preview-row">
@@ -76,7 +78,6 @@ const jsonLd = [
         </div>
 
         <progress id="ocr-progress" max="1" value="0" hidden></progress>
-        <p id="ocr-error" class="error" role="alert" hidden></p>
 
         <div id="ocr-result" class="result-panel" tabindex="-1" hidden>
           <div class="result-head">

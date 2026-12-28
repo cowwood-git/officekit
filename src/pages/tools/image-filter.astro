@@ -35,7 +35,7 @@ const jsonLd = [
         <span class="dropzone-icon" aria-hidden="true">🎨</span>
         <strong>필터를 적용할 이미지를 끌어다 놓으세요</strong>
         <small>JPG · PNG · WebP · 50MB</small>
-        <input id="if-input" class="visually-hidden" type="file" accept="image/*" />
+        <input id="if-input" class="visually-hidden" type="file" accept="image/*,.heic,.heif" />
       </label>
 
       <p id="if-status" class="status" role="status" aria-live="polite"></p>
@@ -128,7 +128,7 @@ const jsonLd = [
         <li>필터는 저장 시 이미지에 <strong>적용(구워짐)</strong>되며 나중에 되돌릴 수 없습니다. 원본을 보관하세요.</li>
         <li>JPG·WebP는 저장할 때 재압축됩니다. 최고 화질은 PNG를 선택하세요.</li>
         <li>블러는 가장자리까지 번지므로 인물 사진보다 배경·그래픽에 적합합니다.</li>
-        <li>HEIC는 JPG로 변환한 뒤 사용하세요.</li>
+        <li>아이폰 HEIC 사진도 바로 넣을 수 있습니다(브라우저 안에서 JPG로 바꿔 씁니다).</li>
         <li>화면 미리보기와 저장 결과의 색이 기기·브라우저에 따라 약간 다를 수 있습니다.</li>
       </ul>
 

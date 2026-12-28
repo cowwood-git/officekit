@@ -1,6 +1,8 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import { exifFacts, exifMapUrl } from '@/lib/image-info';
+import { heicAsReadable } from './heic-file';
 
 interface State {
   file: File;
@@ -142,7 +144,7 @@ export function initImageInfo(): void {
   const acceptFile = async (file: File) => {
     showError('');
     clearResult();
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -157,8 +159,10 @@ export function initImageInfo(): void {
       if (state?.previewUrl) URL.revokeObjectURL(state.previewUrl);
       state = null;
 
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const previewUrl = URL.createObjectURL(file);
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
+      const previewUrl = URL.createObjectURL(readable);
       let exif: Record<string, unknown> = {};
       try {
         const { default: exifr } = await import('exifr');
@@ -187,7 +191,7 @@ export function initImageInfo(): void {
       console.error(cause);
       state = null;
       panel.hidden = true;
-      showError('이미지를 읽지 못했습니다. HEIC는 JPG로 변환한 뒤 사용하세요.');
+      showError('이미지를 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
   };

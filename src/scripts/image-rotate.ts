@@ -1,6 +1,7 @@
 import { displayScale, type Size } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   clampFine,
   normalizeTurns,
@@ -8,6 +9,7 @@ import {
   type RotationLayout,
   rotationLayout,
 } from '@/lib/image-rotate';
+import { heicAsReadable } from './heic-file';
 
 interface State {
   file: File;
@@ -168,7 +170,7 @@ export function initImageRotate(): void {
   const acceptFile = async (file: File) => {
     showError('');
     clearResult();
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -184,7 +186,9 @@ export function initImageRotate(): void {
     try {
       state?.bitmap.close();
       state = null;
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
       state = {
         file,
         bitmap,
@@ -199,7 +203,7 @@ export function initImageRotate(): void {
       status.textContent = '회전·뒤집기를 적용한 뒤 저장하세요.';
     } catch (cause) {
       console.error(cause);
-      showError('이미지를 불러오지 못했습니다. HEIC는 JPG로 변환한 뒤 사용하세요.');
+      showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
   };

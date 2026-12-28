@@ -10,6 +10,8 @@ import {
 } from '@/lib/crop';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
+import { heicAsReadable } from './heic-file';
 
 const MAX_PREVIEW = 1800;
 const MAX_OUTPUT = 6000;
@@ -193,7 +195,7 @@ export function initImageCrop(): void {
   const acceptFile = async (file: File) => {
     showError('');
     clearResult();
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -208,7 +210,9 @@ export function initImageCrop(): void {
       state?.bitmap.close();
       state = null;
 
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
       const preview = await makePreview(bitmap, file.type === 'image/png');
 
       state = {

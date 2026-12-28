@@ -1,4 +1,5 @@
 import { formatBytes, MAX_TOTAL_BYTES } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   formatLabel,
   fromZxingFormat,
@@ -7,6 +8,7 @@ import {
   pushRecent,
   type ScanResult,
 } from '@/lib/qr-read';
+import { heicAsReadable } from './heic-file';
 
 let stream: MediaStream | null = null;
 let timer: number | null = null;
@@ -197,7 +199,7 @@ export function initQrReader(): void {
   /** 파일을 고르면 미리보기만 하고, 인식은 [인식하기]를 눌러야 한다. */
   const selectFile = (file: File) => {
     showError('');
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith('image/') && !isHeic(file)) {
       showError('이미지 파일만 사용할 수 있습니다.');
       return;
     }
@@ -212,7 +214,8 @@ export function initQrReader(): void {
     previewUrl = URL.createObjectURL(file);
     if (preview) {
       preview.src = previewUrl;
-      preview.hidden = false;
+      // 크롬·엣지는 HEIC 미리보기를 못 그린다 — 깨진 그림 대신 숨긴다(인식은 된다).
+      preview.hidden = isHeic(file);
     }
     if (result) result.hidden = true;
     if (scanButton) {
@@ -226,7 +229,9 @@ export function initQrReader(): void {
     showError('');
     status.textContent = '이미지를 분석하는 중…';
     try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // 아이폰 HEIC는 먼저 JPEG로 바꾼다(크롬·엣지는 HEIC를 직접 못 읽는다).
+      const readable = await heicAsReadable(file);
+      const bitmap = await createImageBitmap(readable, { imageOrientation: 'from-image' });
       const canvas = document.createElement('canvas');
       const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));

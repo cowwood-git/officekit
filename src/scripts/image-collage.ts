@@ -1,5 +1,6 @@
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
+import { isHeic } from '@/lib/heic';
 import {
   COLLAGE_RATIOS,
   type CollageMode,
@@ -9,6 +10,7 @@ import {
   coverCrop,
 } from '@/lib/image-collage';
 import { roundedRectPath } from '@/lib/image-frame';
+import { heicAsReadable } from './heic-file';
 
 interface Entry {
   file: File;
@@ -274,7 +276,7 @@ export function initImageCollage(): void {
       showError(`한 번에 최대 ${MAX_IMAGES}장까지 사용할 수 있습니다.`);
       return;
     }
-    if (files.some((file) => !file.type.startsWith('image/'))) {
+    if (files.some((file) => !file.type.startsWith('image/') && !isHeic(file))) {
       showError('이미지 파일만 선택할 수 있습니다.');
       return;
     }
@@ -288,7 +290,10 @@ export function initImageCollage(): void {
     try {
       for (const entry of entries) entry.bitmap.close();
       entries = [];
-      for (const file of files) {
+      const used = new Set<string>();
+      for (const picked of files) {
+        // 아이폰 HEIC는 먼저 JPEG로 바꾼다(브라우저가 직접 못 읽는 경우가 많다).
+        const file = await heicAsReadable(picked, used);
         const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
         entries.push({ file, bitmap });
       }
@@ -304,7 +309,7 @@ export function initImageCollage(): void {
       for (const entry of entries) entry.bitmap.close();
       entries = [];
       panel.hidden = true;
-      showError('이미지를 불러오지 못했습니다. HEIC는 JPG로 변환한 뒤 사용하세요.');
+      showError('이미지를 불러오지 못했습니다. 파일이 손상되지 않았는지 확인하세요.');
       status.textContent = '';
     }
   };
