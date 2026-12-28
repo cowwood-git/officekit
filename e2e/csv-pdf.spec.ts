@@ -55,4 +55,19 @@ test.describe('CSV → PDF 표', () => {
     expect(size.width).toBeCloseTo(595.28, 0);
     expect(size.height).toBeCloseTo(841.89, 0);
   });
+
+  test('열이 많으면 묶음으로 나눠 이어 그린다', async ({ page }) => {
+    await page.goto('/tools/csv-pdf/');
+    const csv = Array.from({ length: 5 }, (_, r) =>
+      Array.from({ length: 45 }, (_, c) => `${r + 1}행 ${c + 1}열`).join(','),
+    ).join('\n');
+    await page.setInputFiles('#cp-input', {
+      name: '넓은표.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`\ufeff${csv}`),
+    });
+    await expect(page.locator('#cp-page-info')).toContainText('묶음으로 나눠', { timeout: 20_000 });
+    await page.click('#cp-apply');
+    await expect(page.locator('#cp-result-pages')).not.toHaveText('1장', { timeout: 30_000 });
+  });
 });

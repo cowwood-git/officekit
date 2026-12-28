@@ -1,9 +1,11 @@
 import {
-  columnWidths,
+  CELL_PAD_X,
+  layoutTable,
+  lineHeight,
   type PdfTableOptions,
+  type PdfTablePage,
   pdfTableFileName,
-  tablePages,
-  truncateCell,
+  titleHeight,
 } from '@/lib/csv-pdf';
 import { doWork } from '@/lib/do-work';
 import { formatBytes, MAX_TOTAL_BYTES, safeFileName } from '@/lib/files';
@@ -87,6 +89,7 @@ export function initCsvPdf(): void {
     margin: 32,
     fontSize: Math.min(14, Math.max(6, Number(fontRange.value) || 9)),
     header: headerCheck.checked,
+    title: titleInput?.value ?? '',
   });
 
   const showError = (message: string) => {
@@ -104,14 +107,22 @@ export function initCsvPdf(): void {
     if (download) download.hidden = true;
   };
 
+  const FONT_FAMILY = "'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif";
+  const measureContext = document.createElement('canvas').getContext('2d');
+  /** 굵은 글씨 폭으로 재서 머리글도 칸을 넘지 않게 한다. */
+  const measureChar = (char: string): number => {
+    if (!measureContext) return 1;
+    measureContext.font = `700 100px ${FONT_FAMILY}`;
+    return measureContext.measureText(char).width / 100;
+  };
+
   const drawTablePage = (
     canvas: HTMLCanvasElement,
-    rows: string[][],
+    page: PdfTablePage,
     pageNumber: number,
     totalPages: number,
     scale: number,
     config: PdfTableOptions,
-    title: string,
   ) => {
     const width = config.pageWidth * scale;
     const height = config.pageHeight * scale;
@@ -120,62 +131,49 @@ export function initCsvPdf(): void {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('캔버스를 사용할 수 없습니다.');
     context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, width, height);
+    context.fillRect(0, 0, canvas.width, canvas.height);
 
     const margin = config.margin * scale;
     const fontSize = config.fontSize * scale;
-    let cursorY = margin;
+    const title = config.title?.trim() ?? '';
+    const tableWidth = page.widths.reduce((sum, value) => sum + value, 0) * scale;
 
-    if (title.trim() !== '') {
+    if (title) {
       context.fillStyle = '#111827';
-      context.font = `700 ${fontSize * 1.5}px 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif`;
+      context.font = `700 ${fontSize * 1.5}px ${FONT_FAMILY}`;
       context.textBaseline = 'top';
-      context.fillText(title.trim().slice(0, 120), margin, cursorY);
-      cursorY += fontSize * 2;
+      context.fillText(title.slice(0, 120), margin, margin, tableWidth);
     }
 
-    const widths = columnWidths(rows, config.pageWidth - config.margin * 2).map(
-      (value) => value * scale,
-    );
-    const rowHeight = fontSize * 1.7;
-    const tableWidth = widths.reduce((sum, value) => sum + value, 0);
-    const headerRow = config.header ? rows[0] : undefined;
-    const body = config.header ? rows.slice(1) : rows;
-
-    const drawRow = (row: string[], y: number, header: boolean, stripe: boolean) => {
-      if (stripe) {
-        context.fillStyle = '#f3f6f5';
+    let y = margin + titleHeight(config) * scale;
+    const perLine = lineHeight(config.fontSize) * scale;
+    for (const row of page.rows) {
+      const rowHeight = row.height * scale;
+      if (row.header || row.stripe) {
+        context.fillStyle = row.header ? '#e8efed' : '#f3f6f5';
         context.fillRect(margin, y, tableWidth, rowHeight);
       }
-      context.fillStyle = header ? '#e8efed' : '#ffffff';
-      context.fillRect(margin, y, tableWidth, header ? rowHeight : 0);
       context.strokeStyle = '#d7dedb';
       context.lineWidth = Math.max(0.5, scale * 0.5);
       context.strokeRect(margin, y, tableWidth, rowHeight);
 
-      let x = margin;
-      context.fillStyle = header ? '#111827' : '#1f2937';
-      context.font = `${header ? 700 : 400} ${fontSize}px 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif`;
+      context.fillStyle = row.header ? '#111827' : '#1f2937';
+      context.font = `${row.header ? 700 : 400} ${fontSize}px ${FONT_FAMILY}`;
       context.textBaseline = 'middle';
-      for (let column = 0; column < widths.length; column += 1) {
-        const cellWidth = widths[column] ?? 0;
-        const text = truncateCell(row[column] ?? '', cellWidth, fontSize);
-        context.fillText(text, x + 4 * scale, y + rowHeight / 2, cellWidth - 8 * scale);
+      let x = margin;
+      row.cells.forEach((lines, column) => {
+        const cellWidth = (page.widths[column] ?? 0) * scale;
+        const top = y + (rowHeight - lines.length * perLine) / 2;
+        lines.forEach((line, index) => {
+          if (line) context.fillText(line, x + CELL_PAD_X * scale, top + (index + 0.5) * perLine);
+        });
         x += cellWidth;
-      }
-    };
-
-    if (headerRow) {
-      drawRow(headerRow, cursorY, true, false);
-      cursorY += rowHeight;
-    }
-    for (let index = 0; index < body.length; index += 1) {
-      drawRow(body[index] ?? [], cursorY, false, index % 2 === 1);
-      cursorY += rowHeight;
+      });
+      y += rowHeight;
     }
 
     context.fillStyle = '#6b7280';
-    context.font = `${fontSize * 0.8}px 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif`;
+    context.font = `${fontSize * 0.8}px ${FONT_FAMILY}`;
     context.textBaseline = 'alphabetic';
     context.textAlign = 'center';
     context.fillText(`${pageNumber} / ${totalPages}`, width / 2, height - margin * 0.6);
@@ -185,20 +183,17 @@ export function initCsvPdf(): void {
   const renderPreview = () => {
     if (!state) return;
     const config = options();
-    const pages = tablePages(state.rows, config);
-    if (pages.length === 0) return;
-    const available = 720;
-    const scale = Math.min(1.4, available / config.pageWidth);
-    drawTablePage(
-      preview,
-      pages[0]?.rows ?? [],
-      1,
-      pages.length,
-      scale,
-      config,
-      titleInput?.value ?? '',
-    );
-    if (pageInfo) pageInfo.textContent = `1 / ${pages.length}페이지 미리보기`;
+    const { pages, columnGroups } = layoutTable(state.rows, config, measureChar);
+    const first = pages[0];
+    if (!first) return;
+    drawTablePage(preview, first, 1, pages.length, Math.min(1.4, 720 / config.pageWidth), config);
+    if (pageInfo) {
+      pageInfo.textContent = `1 / ${pages.length}페이지 미리보기${
+        columnGroups > 1
+          ? ` · 열이 많아 ${columnGroups}묶음으로 나눠 뒤쪽에 이어 그립니다(첫 열은 되풀이).`
+          : ''
+      }`;
+    }
   };
 
   const acceptFile = async (file: File) => {
@@ -255,7 +250,7 @@ export function initCsvPdf(): void {
         const loaded = state;
         if (!loaded) return;
         const config = options();
-        const pages = tablePages(loaded.rows, config);
+        const { pages } = layoutTable(loaded.rows, config, measureChar);
         if (pages.length === 0) {
           showError('표에 데이터가 없습니다.');
           return;
@@ -277,15 +272,7 @@ export function initCsvPdf(): void {
             const page = pages[index];
             if (!page) continue;
             status.textContent = `${index + 1}/${pages.length}페이지 그리는 중…`;
-            drawTablePage(
-              canvas,
-              page.rows,
-              page.pageNumber,
-              pages.length,
-              scale,
-              config,
-              titleInput?.value ?? '',
-            );
+            drawTablePage(canvas, page, index + 1, pages.length, scale, config);
             const blob = await canvasToBlob(canvas);
             const embedded = await pdfDoc.embedPng(await blob.arrayBuffer());
             const outputPage = pdfDoc.addPage([config.pageWidth, config.pageHeight]);
