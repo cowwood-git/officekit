@@ -469,6 +469,15 @@ function drawSection(ctx: LayoutContext, title: string, note?: string): void {
   ctx.y += note ? theme.section.height + 3 : theme.section.height;
 }
 
+/** hideWhenEmpty 줄 중 값이 빈 것을 작성 모드에서 뺀다(부가세 표시 안 함의 공급가액·부가세 줄 등). */
+function visibleRows<T extends { field?: string; hideWhenEmpty?: boolean }>(
+  ctx: LayoutContext,
+  rows: readonly T[],
+): readonly T[] {
+  if (ctx.mode === 'blank') return rows;
+  return rows.filter((row) => !(row.hideWhenEmpty && row.field && !(ctx.values[row.field] ?? '')));
+}
+
 function drawKv(ctx: LayoutContext, block: Extract<FormBlock, { kind: 'kv' }>): void {
   const { theme, metrics } = ctx;
   const width = contentWidth(theme);
@@ -2044,11 +2053,14 @@ function renderBlock(ctx: LayoutContext, block: FormBlock): void {
       if (ctx.mode === 'blank' && block.hideInBlank) break;
       drawSection(ctx, block.title, block.note);
       break;
-    case 'kv':
+    case 'kv': {
       if (ctx.mode === 'blank' && block.hideInBlank) break;
-      if (isEmptyKv(block, ctx.values, ctx.mode)) break;
-      drawKv(ctx, block);
+      const kv = { ...block, rows: visibleRows(ctx, block.rows) };
+      if (kv.rows.length === 0) break;
+      if (isEmptyKv(kv, ctx.values, ctx.mode)) break;
+      drawKv(ctx, kv);
       break;
+    }
     case 'text':
       drawTextBox(ctx, block);
       break;
@@ -2058,9 +2070,11 @@ function renderBlock(ctx: LayoutContext, block: FormBlock): void {
     case 'table':
       drawTable(ctx, block);
       break;
-    case 'totals':
-      drawTotals(ctx, block);
+    case 'totals': {
+      const totals = { ...block, rows: visibleRows(ctx, block.rows) };
+      if (totals.rows.length > 0) drawTotals(ctx, totals);
       break;
+    }
     case 'signature':
       drawSignature(ctx, block);
       break;

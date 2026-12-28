@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { extractPdfText } from './pdf-text';
 
 test.describe('견적서 양식', () => {
   test('예시를 채우면 줄별 금액과 합계가 계산되고 미리보기가 바뀐다', async ({ page }) => {
@@ -17,6 +18,36 @@ test.describe('견적서 양식', () => {
     const preview = page.locator('[data-preview-stage] svg');
     await expect(preview).toContainText('견적서');
     await expect(preview).toContainText('웹사이트 디자인');
+    await expect(preview).toContainText('1,210,000원');
+  });
+
+  test('부가세 표시 안 함 — 미리보기와 PDF에 부가세·공급가액이 없다', async ({ page }) => {
+    await page.goto('/forms/quote/');
+    await page.getByRole('button', { name: '예시 채우기' }).click();
+    const preview = page.locator('[data-preview-stage] svg');
+    await expect(preview).toContainText('1,210,000원');
+    await expect(preview).toContainText('공급가액');
+
+    await page.locator('[data-field="noVat"]').check();
+    await expect(page.locator('[data-field="vatMode"]')).toBeHidden();
+    await expect(preview).toContainText('1,100,000원');
+    await expect(preview).not.toContainText('부가세');
+    await expect(preview).not.toContainText('공급가액');
+    await expect(preview).not.toContainText('1,210,000원');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'PDF 만들기' }).click();
+    const path = await (await downloadPromise).path();
+    expect(path).toBeTruthy();
+    if (!path) return;
+    const text = (await extractPdfText(await readFile(path))).join('\n');
+    expect(text).toContain('1,100,000');
+    expect(text).not.toContain('부가세');
+    expect(text).not.toContain('공급가액');
+
+    // 다시 끄면 부가세 별도로 돌아온다.
+    await page.locator('[data-field="noVat"]').uncheck();
+    await expect(page.locator('[data-field="vatMode"]')).toBeVisible();
     await expect(preview).toContainText('1,210,000원');
   });
 

@@ -235,7 +235,8 @@ export function buildFormWorkbook(
   ];
   for (const field of template.fields) {
     if (field.type === 'computed' || field.id === 'docNo' || field.id === 'date') continue;
-    info.push([field.label, values[field.id] ?? '']);
+    const value = values[field.id] ?? '';
+    info.push([field.label, field.type === 'checkbox' ? (value === '1' ? '예' : '아니요') : value]);
   }
   const infoSheet = XLSX.utils.aoa_to_sheet(info);
   infoSheet['!cols'] = [{ wch: 24 }, { wch: 52 }];

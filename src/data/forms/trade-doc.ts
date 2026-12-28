@@ -14,7 +14,8 @@ import {
 
 type TradeType = 'quote' | 'statement';
 
-const VAT_OPTIONS = ['부가세 별도', '부가세 포함', '부가세 없음'] as const;
+// «부가세 없음»은 «부가세 표시 안 함» 체크로 옮겼다. 예전 초안의 '부가세 없음' 값은 toVatMode 가 그대로 읽는다.
+const VAT_OPTIONS = ['부가세 별도', '부가세 포함'] as const;
 
 const toVatMode = (value: string | undefined): VatMode => {
   if (value === '부가세 포함') return 'included';
@@ -185,6 +186,14 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
       group: '조건',
       options: VAT_OPTIONS,
       defaultValue: '부가세 별도',
+      hiddenWhen: 'noVat',
+    },
+    {
+      id: 'noVat',
+      label: '부가세 표시 안 함',
+      type: 'checkbox',
+      group: '조건',
+      help: '체크하면 부가세·공급가액 줄 없이 품목 합계만 적습니다.',
     },
     {
       id: 'note',
@@ -201,11 +210,11 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
   const conditionRows = isQuote
     ? [
         { label: '유효기간', field: 'validLabel' },
-        { label: '부가세', field: 'vatLabel' },
+        { label: '부가세', field: 'vatLabel', hideWhenEmpty: true },
       ]
     : [
         { label: '거래일', field: 'date' },
-        { label: '부가세', field: 'vatLabel' },
+        { label: '부가세', field: 'vatLabel', hideWhenEmpty: true },
       ];
 
   const description = isQuote
@@ -318,8 +327,8 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
   const totalsBlock: FormBlock = {
     kind: 'totals',
     rows: [
-      { label: '공급가액', field: 'supplyLabel' },
-      { label: '부가세', field: 'vatAmountLabel' },
+      { label: '공급가액', field: 'supplyLabel', hideWhenEmpty: true },
+      { label: '부가세', field: 'vatAmountLabel', hideWhenEmpty: true },
       { label: '합계', field: 'totalLabel', strong: true },
     ],
   };
@@ -422,13 +431,15 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
       ],
     },
     compute: (values, rows) => {
-      const vatMode = toVatMode(values.vatMode);
+      // 부가세 표시 안 함(또는 예전 초안의 '부가세 없음') — 부가세·공급가액 줄을 비워 문서에서 뺀다.
+      const vatMode = values.noVat === '1' ? 'none' : toVatMode(values.vatMode);
       const totals = computeTotals(toItems(rows), vatMode);
+      const noVat = vatMode === 'none';
       return {
         validLabel: values.validUntil ? formatDateDot(values.validUntil) : '',
-        vatLabel: vatModeLabel(vatMode),
-        supplyLabel: formatWon(totals.supply),
-        vatAmountLabel: formatWon(totals.vat),
+        vatLabel: noVat ? '' : vatModeLabel(vatMode),
+        supplyLabel: noVat ? '' : formatWon(totals.supply),
+        vatAmountLabel: noVat ? '' : formatWon(totals.vat),
         totalLabel: formatWon(totals.total),
       };
     },
@@ -453,7 +464,7 @@ export function buildTradeTemplate(type: TradeType): FormTemplate {
           },
           {
             q: '부가세는 어떻게 계산되나요?',
-            a: '부가세 별도는 품목 합계에 10%를 더하고, 부가세 포함은 입력 금액에서 공급가액과 부가세를 역산합니다. 부가세 없음은 합계만 표시합니다.',
+            a: '부가세 별도는 품목 합계에 10%를 더하고, 부가세 포함은 입력 금액에서 공급가액과 부가세를 역산합니다. «부가세 표시 안 함»을 체크하면 부가세·공급가액 줄 없이 품목 합계만 적습니다.',
           },
           {
             q: '회사 정보를 저장할 수 있나요?',

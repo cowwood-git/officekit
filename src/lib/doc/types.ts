@@ -20,7 +20,16 @@ export type FormFamily =
 
 export type FormCategory = 'people' | 'money' | 'report' | 'kids' | 'proof' | 'award' | 'print';
 
-export type FieldType = 'text' | 'textarea' | 'date' | 'select' | 'number' | 'computed' | 'roles';
+export type FieldType =
+  | 'text'
+  | 'textarea'
+  | 'date'
+  | 'select'
+  | 'number'
+  | 'computed'
+  | 'roles'
+  /** 켜면 값 '1', 끄면 ''. 라벨이 체크박스 옆에 붙는다. */
+  | 'checkbox';
 
 export interface FormField {
   id: string;
@@ -47,6 +56,8 @@ export interface FormField {
   editable?: boolean;
   /** 3열 그리드에서 차지하는 칸 수. */
   span?: 1 | 2 | 3;
+  /** 이 id 의 체크박스가 켜지면 입력 화면에서 이 칸을 감춘다(값은 계산에서 무시하도록 compute 가 처리). */
+  hiddenWhen?: string;
 }
 
 export interface FormFaq {
@@ -119,6 +130,8 @@ export interface KvRow {
   label: string;
   field?: string;
   value?: string;
+  /** 작성 모드에서 field 값이 비면 이 줄만 뺀다(빈 양식에는 그린다). */
+  hideWhenEmpty?: boolean;
 }
 
 export interface TableColumn {
@@ -296,7 +309,14 @@ export type FormBlock =
     }
   | {
       kind: 'totals';
-      rows: readonly { label: string; value?: string; field?: string; strong?: boolean }[];
+      rows: readonly {
+        label: string;
+        value?: string;
+        field?: string;
+        strong?: boolean;
+        /** 작성 모드에서 field 값이 비면 이 줄만 뺀다(빈 양식에는 그린다). */
+        hideWhenEmpty?: boolean;
+      }[];
       /** mm. 기본 70mm. */
       width?: number;
     }

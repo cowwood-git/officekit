@@ -35,7 +35,7 @@ const entries = orderInputs(fields, groups);
                   field.span === 3 && 'span-3',
                 ]}
               >
-                {field.type === 'roles' ? (
+                {field.type === 'checkbox' ? null : field.type === 'roles' ? (
                   <span class="field-label">
                     {field.label}
                     {field.required && (
@@ -112,6 +112,17 @@ const entries = orderInputs(fields, groups);
                       <option value={option}>{option}</option>
                     ))}
                   </select>
+                ) : field.type === 'checkbox' ? (
+                  <label class="field-check" for={`field-${field.id}`}>
+                    <input
+                      id={`field-${field.id}`}
+                      name={field.id}
+                      type="checkbox"
+                      value="1"
+                      data-field={field.id}
+                    />
+                    <span>{field.label}</span>
+                  </label>
                 ) : field.type === 'computed' ? (
                   <output
                     id={`field-${field.id}`}
@@ -228,6 +239,22 @@ const entries = orderInputs(fields, groups);
     margin: 0;
     padding: 0;
     border: 0;
+  }
+
+  .field-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .field-check input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
   }
 
   .role-option {

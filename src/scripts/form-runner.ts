@@ -387,6 +387,10 @@ export function initForm(template: FormTemplate): void {
         continue;
       }
       const input = ui.inputs.get(field.id);
+      if (field.type === 'checkbox') {
+        values[field.id] = input instanceof HTMLInputElement && input.checked ? '1' : '';
+        continue;
+      }
       values[field.id] = input ? input.value.trim() : '';
     }
     if (docNoToggle && !docNoToggle.checked) values[DOC_NO_HIDDEN] = '1';
@@ -600,6 +604,12 @@ export function initForm(template: FormTemplate): void {
   };
 
   const updateDerived = (state: FormState): void => {
+    // hiddenWhen — 체크박스가 켜지면 딸린 칸(예: 부가세 표시 안 함 → 부가세 선택)을 감춘다.
+    for (const field of template.fields) {
+      if (!field.hiddenWhen) continue;
+      const box = ui.inputs.get(field.id)?.closest<HTMLElement>('.field');
+      if (box) box.hidden = state.values[field.hiddenWhen] === '1';
+    }
     if (ui.warning) {
       const warnings = template.warn?.(state.values, state.rows) ?? [];
       ui.warning.replaceChildren(
@@ -666,6 +676,10 @@ export function initForm(template: FormTemplate): void {
         continue;
       }
       const input = ui.inputs.get(field.id);
+      if (field.type === 'checkbox') {
+        if (input instanceof HTMLInputElement) input.checked = state.values[field.id] === '1';
+        continue;
+      }
       if (input) input.value = state.values[field.id] ?? '';
     }
     for (const group of template.groups ?? []) {
