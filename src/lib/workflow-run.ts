@@ -24,15 +24,15 @@ export const STEP_ACCEPT: Record<string, string> = {
   'pdf-redact': 'application/pdf,.pdf',
   'pdf-sign': 'application/pdf,.pdf',
   'heic-to-jpg': '.heic,.heif,image/heic,image/heif',
-  'image-crop': 'image/*',
-  'image-resize': 'image/*',
+  'image-crop': 'image/*,.heic,.heif',
+  'image-resize': 'image/*,.heic,.heif',
   'image-compress': 'image/jpeg,image/png,image/webp',
   'csv-clean': '.csv,.tsv,.xlsx,.xls,.ods',
   'csv-pivot': '.csv,.tsv,.xlsx,.xls,.ods',
   'csv-chart': '.csv,.tsv,.xlsx,.xls,.ods',
   'csv-pdf': '.csv,.tsv,.xlsx,.xls,.ods',
   'qr-generate': '',
-  'qr-reader': 'image/*',
+  'qr-reader': 'image/*,.heic,.heif',
 };
 
 export interface RunStep {
