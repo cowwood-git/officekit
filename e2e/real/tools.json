@@ -1,0 +1,817 @@
+[
+  {
+    "tool": "barcode-generator",
+    "inputs": [
+      {
+        "id": "bc-file",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-chart",
+    "inputs": [
+      {
+        "id": "cc-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-clean",
+    "inputs": [
+      {
+        "id": "cc-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-encoding",
+    "inputs": [
+      {
+        "id": "ce-input",
+        "accept": ".csv,.tsv,.txt",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-join",
+    "inputs": [
+      {
+        "id": "cj-left-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      },
+      {
+        "id": "cj-right-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-json",
+    "inputs": [
+      {
+        "id": "cj-input",
+        "accept": ".csv,.json,.txt",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-pdf",
+    "inputs": [
+      {
+        "id": "cp-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-pivot",
+    "inputs": [
+      {
+        "id": "cpv-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-sql",
+    "inputs": [
+      {
+        "id": "cs-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-stats",
+    "inputs": [
+      {
+        "id": "cs-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-table",
+    "inputs": [
+      {
+        "id": "ct-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "csv-xlsx",
+    "inputs": [
+      {
+        "id": "cx-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "doc-scanner",
+    "inputs": [
+      {
+        "id": "ds-input",
+        "accept": "image/*,.heic,.heif",
+        "multiple": true
+      },
+      {
+        "id": "ds-camera",
+        "accept": "image/*",
+        "multiple": false
+      },
+      {
+        "id": "ds-more",
+        "accept": "image/*,.heic,.heif",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "docx-to-pdf",
+    "inputs": [
+      {
+        "id": "dp-input",
+        "accept": ".doc,.docx",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "docx-viewer",
+    "inputs": [
+      {
+        "id": "docx-input",
+        "accept": ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "file-hash",
+    "inputs": [
+      {
+        "id": "fh-input",
+        "accept": "",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "file-rename",
+    "inputs": [
+      {
+        "id": "fr-input",
+        "accept": "",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "gif-maker",
+    "inputs": [
+      {
+        "id": "gm-input",
+        "accept": "image/*,video/mp4,video/webm,video/quicktime,.heic,.heif",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "heic-to-jpg",
+    "inputs": [
+      {
+        "id": "heic-input",
+        "accept": ".heic,.heif,image/heic,image/heif",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "hwpx-to-pdf",
+    "inputs": [
+      {
+        "id": "hp-input",
+        "accept": ".hwp,.hwpx",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "hwpx-viewer",
+    "inputs": [
+      {
+        "id": "hv-input",
+        "accept": ".hwp,.hwpx",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "id-photo",
+    "inputs": [
+      {
+        "id": "ip-input",
+        "accept": "image/*,.heic,.heif",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-base64",
+    "inputs": [
+      {
+        "id": "b6-input",
+        "accept": "image/*,.svg,.ico",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-collage",
+    "inputs": [
+      {
+        "id": "ic-input",
+        "accept": "image/*",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-colors",
+    "inputs": [
+      {
+        "id": "cx-input",
+        "accept": "image/*,.heic,.heif",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-compare",
+    "inputs": [
+      {
+        "id": "ic-input-0",
+        "accept": "image/*,.heic,.heif",
+        "multiple": true
+      },
+      {
+        "id": "ic-input-1",
+        "accept": "image/*,.heic,.heif",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-compress",
+    "inputs": [
+      {
+        "id": "image-input",
+        "accept": "image/jpeg,image/png,image/webp",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-convert",
+    "inputs": [
+      {
+        "id": "ic-input",
+        "accept": "image/*",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-crop",
+    "inputs": [
+      {
+        "id": "crop-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-dpi",
+    "inputs": [
+      {
+        "id": "id-input",
+        "accept": "image/jpeg,image/png,.jpg,.jpeg,.png",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-filter",
+    "inputs": [
+      {
+        "id": "if-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-frame",
+    "inputs": [
+      {
+        "id": "ifr-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-info",
+    "inputs": [
+      {
+        "id": "ii-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-merge",
+    "inputs": [
+      {
+        "id": "im-input",
+        "accept": "image/*",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-mosaic",
+    "inputs": [
+      {
+        "id": "mosaic-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-ocr",
+    "inputs": [
+      {
+        "id": "ocr-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-resize",
+    "inputs": [
+      {
+        "id": "ic-input",
+        "accept": "image/*",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "image-rotate",
+    "inputs": [
+      {
+        "id": "ir-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-split",
+    "inputs": [
+      {
+        "id": "is-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-text",
+    "inputs": [
+      {
+        "id": "it-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "image-watermark",
+    "inputs": [
+      {
+        "id": "wm-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "jpg-to-pdf",
+    "inputs": [
+      {
+        "id": "img-input",
+        "accept": "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "label-print",
+    "inputs": [
+      {
+        "id": "lp-file",
+        "accept": ".csv,.tsv,.xlsx,.xls",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "merge-tables",
+    "inputs": [
+      {
+        "id": "mt-input",
+        "accept": ".csv,.tsv,.xlsx,.xls,.ods",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "pdf-compress",
+    "inputs": [
+      {
+        "id": "pc-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-crop",
+    "inputs": [
+      {
+        "id": "pc-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-diff",
+    "inputs": [
+      {
+        "id": "pd-old-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      },
+      {
+        "id": "pd-new-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-form-fill",
+    "inputs": [
+      {
+        "id": "pf-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-grayscale",
+    "inputs": [
+      {
+        "id": "pg-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-header-footer",
+    "inputs": [
+      {
+        "id": "hf-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-image-extract",
+    "inputs": [
+      {
+        "id": "ie-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-merge",
+    "inputs": [
+      {
+        "id": "pdf-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "pdf-metadata",
+    "inputs": [
+      {
+        "id": "pm-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-nup",
+    "inputs": [
+      {
+        "id": "nu-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-ocr",
+    "inputs": [
+      {
+        "id": "po-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-organize",
+    "inputs": [
+      {
+        "id": "po2-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-page-insert",
+    "inputs": [
+      {
+        "id": "pi-base-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      },
+      {
+        "id": "pi-source-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-page-number",
+    "inputs": [
+      {
+        "id": "pn-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-protect",
+    "inputs": [
+      {
+        "id": "pp-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-redact",
+    "inputs": [
+      {
+        "id": "rd-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-resize",
+    "inputs": [
+      {
+        "id": "pr-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-sign",
+    "inputs": [
+      {
+        "id": "ps-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      },
+      {
+        "id": "ps-signature-input",
+        "accept": "image/png,image/jpeg,image/webp",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-split",
+    "inputs": [
+      {
+        "id": "split-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-text",
+    "inputs": [
+      {
+        "id": "pt-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-to-jpg",
+    "inputs": [
+      {
+        "id": "pj-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-unlock",
+    "inputs": [
+      {
+        "id": "pu-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-viewer",
+    "inputs": [
+      {
+        "id": "pv-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pdf-watermark",
+    "inputs": [
+      {
+        "id": "pw-input",
+        "accept": "application/pdf,.pdf",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pptx-to-pdf",
+    "inputs": [
+      {
+        "id": "tp-input",
+        "accept": ".ppt,.pptx",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "pptx-viewer",
+    "inputs": [
+      {
+        "id": "pv-input",
+        "accept": ".ppt,.pptx",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "qr-batch",
+    "inputs": [
+      {
+        "id": "qb-file",
+        "accept": ".csv,.tsv,.xlsx,.xls",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "qr-reader",
+    "inputs": [
+      {
+        "id": "qrr-input",
+        "accept": "image/*",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "remove-background",
+    "inputs": [
+      {
+        "id": "rb-input",
+        "accept": "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "sheet-viewer",
+    "inputs": [
+      {
+        "id": "sv-input",
+        "accept": ".csv,.xlsx,.xls,.ods,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "vcf-ics-viewer",
+    "inputs": [
+      {
+        "id": "vi-input",
+        "accept": ".vcf,.vcs,.ics,.ical",
+        "multiple": false
+      }
+    ]
+  },
+  {
+    "tool": "xlsx-sheets",
+    "inputs": [
+      {
+        "id": "xs-input",
+        "accept": ".xlsx,.xls,.ods",
+        "multiple": true
+      }
+    ]
+  },
+  {
+    "tool": "zip",
+    "inputs": [
+      {
+        "id": "zip-open-input",
+        "accept": ".zip,application/zip",
+        "multiple": false
+      },
+      {
+        "id": "zip-create-input",
+        "accept": "",
+        "multiple": true
+      },
+      {
+        "id": "zip-folder-input",
+        "accept": "",
+        "multiple": true
+      }
+    ]
+  }
+]

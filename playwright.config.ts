@@ -28,7 +28,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], serviceWorkers: 'block' },
-      testIgnore: [/pwa\.spec\.ts/, /ocr\.spec\.ts/, /remove-bg\.spec\.ts/, /visual\.spec\.ts/],
+      testIgnore: [
+        /real\//,
+        /pwa\.spec\.ts/,
+        /ocr\.spec\.ts/,
+        /remove-bg\.spec\.ts/,
+        /visual\.spec\.ts/,
+      ],
     },
     {
       name: 'pwa',
@@ -46,6 +52,13 @@ export default defineConfig({
         reducedMotion: 'reduce',
       },
       testMatch: /visual\.spec\.ts/,
+    },
+    {
+      // 실제 파일 전수 테스트(e2e/real) — 먼저 `npm run corpus:fetch`. 오래 걸려 기본 CI에서 뺀다.
+      name: 'real',
+      use: { ...devices['Desktop Chrome'], serviceWorkers: 'block', acceptDownloads: true },
+      testMatch: /real\/.*\.spec\.ts/,
+      retries: 0,
     },
     {
       name: 'slow',

@@ -1,0 +1,311 @@
+{
+  "note": "실제 프로그램이 만든 공개 파일. 저장소엔 목록만 두고 파일은 scripts/corpus-fetch.mjs가 e2e/.corpus/에 받는다(라이선스는 각 원본 저장소).",
+  "files": [
+    {
+      "id": "pdf-paper",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "web/compressed.tracemonkey-pldi-09.pdf",
+      "license": "Apache-2.0",
+      "sha256": "3662ff519e485810520552bf301d8c3b2b917fd2f83303f4965d7abed367e113"
+    },
+    {
+      "id": "pdf-review",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "test/pdfs/TAMReview.pdf",
+      "license": "Apache-2.0",
+      "sha256": "a6db6d2f5e4f97e1e28a5919a875a40b89e38d0229b33cc023ca4d353f3ab3ec"
+    },
+    {
+      "id": "pdf-form-160f",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "test/pdfs/160F-2019.pdf",
+      "license": "Apache-2.0",
+      "sha256": "f41f0818365ffd14ca4e55c0556355193bd76632b970d60cc2dec554cac6f379"
+    },
+    {
+      "id": "pdf-crypt",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "test/pdfs/crypt_filters.pdf",
+      "license": "Apache-2.0",
+      "sha256": "19e6370432a3f4edb77900afb3e8d8d6a71344fe0912854781c391a506668d0a",
+      "mayReject": "표준 밖 암호 필터(mupdf도 못 엶) — 안내 후 거절이 정상"
+    },
+    {
+      "id": "pdf-rotated",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "test/pdfs/hello_world_rotated.pdf",
+      "license": "Apache-2.0",
+      "sha256": "ab0cb700cd5e5338fd676dfca25becae800acd2be03a4e57856485b8cfd2d28b"
+    },
+    {
+      "id": "pdf-cmyk",
+      "repo": "mozilla/pdf.js",
+      "commit": "3bba5bd731de1f1a09692e3ed7e6ad40a08a6338",
+      "path": "test/pdfs/cmykjpeg.pdf",
+      "license": "Apache-2.0",
+      "sha256": "659d6b19912f63db988b0b26b9bde0e6d8100667ef162051a4a84ea8e5b90272"
+    },
+    {
+      "id": "heic-example",
+      "repo": "strukturag/libheif",
+      "commit": "12a259a5882dd99d45ec5fc77e296a3b620d1e2e",
+      "path": "examples/example.heic",
+      "license": "LGPL-3.0 (project)",
+      "sha256": "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2"
+    },
+    {
+      "id": "avif-example",
+      "repo": "strukturag/libheif",
+      "commit": "12a259a5882dd99d45ec5fc77e296a3b620d1e2e",
+      "path": "examples/example.avif",
+      "license": "LGPL-3.0 (project)",
+      "sha256": "54a0dc31d02b6f5d9d4b66027d4787861b7af15ffd8fab8eab963d10c5411469"
+    },
+    {
+      "id": "docx-sample",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/document/SampleDoc.docx",
+      "license": "Apache-2.0",
+      "sha256": "ea2c517bd7be4628887eb97f630334b93b894f4522d2c0adae263e602d76df92"
+    },
+    {
+      "id": "docx-pictures",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/document/VariousPictures.docx",
+      "license": "Apache-2.0",
+      "sha256": "c1eecbca7de9f99e21c677e1d5b045eaa1d5a442eff4c82f0cbe9af93726a070"
+    },
+    {
+      "id": "docx-table",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/document/TestTableColumns.docx",
+      "license": "Apache-2.0",
+      "sha256": "3b1965a295c4a5c24573a6d5f2ded93f7de3e7a46ffe26b881456f1c4ddd6335"
+    },
+    {
+      "id": "docx-header-unicode",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/document/HeaderFooterUnicode.docx",
+      "license": "Apache-2.0",
+      "sha256": "ec439ac0643294e1e2961b381983304e044444f3a8f0dc465a98adf9ebee0e67"
+    },
+    {
+      "id": "doc-sample",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/document/SampleDoc.doc",
+      "license": "Apache-2.0",
+      "sha256": "717585c0a88f20862c86220163dd03da87cd743970354c6b29add32725f2e833"
+    },
+    {
+      "id": "pptx-sample",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/slideshow/SampleShow.pptx",
+      "license": "Apache-2.0",
+      "sha256": "bfb4b2f07c9233afd2f32aa5781d849d0c7d225bf03721a10becf487b481d828"
+    },
+    {
+      "id": "pptx-japanese",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/slideshow/with_japanese.pptx",
+      "license": "Apache-2.0",
+      "sha256": "f0b1efbfbd70f7ee2395dc2505639f99449971ba404a6ec8cf1b97d82cf45c10"
+    },
+    {
+      "id": "pptx-table",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/slideshow/table_test.pptx",
+      "license": "Apache-2.0",
+      "sha256": "b9c3eb4b198ef3e53a4ff1a5ef4118a5ce6ba1760592c553abf665b37dcac5f8"
+    },
+    {
+      "id": "pptx-chart",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/slideshow/pie-chart.pptx",
+      "license": "Apache-2.0",
+      "sha256": "3b6404b59b24cb79fbb91fc2e92bd8b80cdc340aeed71a1ec1e267db0d8ad444"
+    },
+    {
+      "id": "xlsx-cities",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/spreadsheet/DataTableCities.xlsx",
+      "license": "Apache-2.0",
+      "sha256": "3b17486d4015b124423d38966a0aa88757b2177087941a905704b634204aed4e"
+    },
+    {
+      "id": "xlsx-conditional",
+      "repo": "apache/poi",
+      "commit": "71467e94b5b8e0d4365d71fe63848491836ef9ed",
+      "path": "test-data/spreadsheet/55406_Conditional_formatting_sample.xlsx",
+      "license": "Apache-2.0",
+      "sha256": "882c71f142549f67cfb1231352f0d87059054d9016582de6531142783f2353df"
+    },
+    {
+      "id": "hwp-picture",
+      "repo": "neolord0/hwplib",
+      "commit": "db5269ff723e88626403e3f2b7335ef77213b4f9",
+      "path": "sample_hwp/basic/그림.hwp",
+      "license": "Apache-2.0",
+      "sha256": "c9d6726edce369955821a06d9a0f9b3887d733e9d99ee122b23299c6db4d2d92"
+    },
+    {
+      "id": "hwp-header-footer",
+      "repo": "neolord0/hwplib",
+      "commit": "db5269ff723e88626403e3f2b7335ef77213b4f9",
+      "path": "sample_hwp/basic/머리글꼬리글.hwp",
+      "license": "Apache-2.0",
+      "sha256": "ac3a6139ff2e01295544b4483ac5b64a60f8fcd317a50bea5948e73e3e69070b"
+    },
+    {
+      "id": "hwp-distribution",
+      "repo": "neolord0/hwplib",
+      "commit": "db5269ff723e88626403e3f2b7335ef77213b4f9",
+      "path": "sample_hwp/distribution.hwp",
+      "license": "Apache-2.0",
+      "sha256": "76377f4c2a10981f382a4ba65ea3b2c9b771a28c6cc55c110ca8ead14f7cb01a",
+      "mayReject": "배포용(읽기 전용 암호) 한글 문서 — 안내 후 거절도 정상"
+    },
+    {
+      "id": "hwp-blank",
+      "repo": "neolord0/hwplib",
+      "commit": "db5269ff723e88626403e3f2b7335ef77213b4f9",
+      "path": "sample_hwp/blank.hwp",
+      "license": "Apache-2.0",
+      "sha256": "ed637bb8ac8cd41c616bb02d707f2d32506291456290c2286fc215d4ec21ce4e"
+    },
+    {
+      "id": "hwp-report",
+      "repo": "hahnlee/hwp.js",
+      "commit": "b631063e9149737a909f78c25667ad9ecf116c3a",
+      "path": "packages/parser/src/__tests__/data/basicsReport.hwp",
+      "license": "Apache-2.0",
+      "sha256": "6458ad26537739d68b93bf264c9d0c08b05b47e7fdff59b81f14586c31740ced"
+    },
+    {
+      "id": "hwp-gov-rules",
+      "repo": "edwardkim/rhwp",
+      "commit": "915ddb6e8aebd2ff147a14e280b38646f4939141",
+      "path": "mydocs/pr/assets/issue7700/delegation-rules/10857_delegation_rules.hwp",
+      "license": "MIT",
+      "sha256": "de43607f05072840097b19a294b4455905210402cc42823545125e03567df881"
+    },
+    {
+      "id": "hwpx-picture",
+      "repo": "neolord0/hwpxlib",
+      "commit": "5c41a49b6af635cc2e9fa36f3b85f737e69ffb2b",
+      "path": "testFile/reader_writer/SimplePicture.hwpx",
+      "license": "Apache-2.0",
+      "sha256": "7ed3bdf89986fd88fdbcd92eaeac3f852aa6984fb1f7ddf4dd4f582afe20084c"
+    },
+    {
+      "id": "hwpx-project-plan",
+      "repo": "neolord0/hwpxlib",
+      "commit": "5c41a49b6af635cc2e9fa36f3b85f737e69ffb2b",
+      "path": "testFile/error/20250523/프로젝트 계획서.hwpx",
+      "license": "Apache-2.0",
+      "sha256": "4234e79af5be8592675b61da84b53c2b42d5516cfff0dfddb2f0892706cd1116"
+    },
+    {
+      "id": "hwpx-gov-plan",
+      "repo": "edwardkim/rhwp",
+      "commit": "915ddb6e8aebd2ff147a14e280b38646f4939141",
+      "path": "mydocs/pr/assets/government-plans/rda-2025-work-plan/rda-2025-work-plan.hwpx",
+      "license": "MIT",
+      "sha256": "d112fa972268f2356fdce1f34b9c07198e569c7d45b8093dc48e1ba7bbbf6554"
+    },
+    {
+      "id": "jpg-exif-landscape-0",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_0.jpg",
+      "license": "MIT",
+      "sha256": "3647bab10b48f496c36770da4d18c161b49b5035e391111df1568c0cd488144f"
+    },
+    {
+      "id": "jpg-exif-landscape-1",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_1.jpg",
+      "license": "MIT",
+      "sha256": "a23b1b0eac8c5ee5ae0373d07984b8d57df152e6be363d2ab77b304285bcad81"
+    },
+    {
+      "id": "jpg-exif-landscape-2",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_2.jpg",
+      "license": "MIT",
+      "sha256": "4fdadb01889abd7df4bfd24c4c3e9d12017ae8d9b21851fcabd4279f9500f925"
+    },
+    {
+      "id": "jpg-exif-landscape-3",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_3.jpg",
+      "license": "MIT",
+      "sha256": "b151bf11b88398f7358a3a74bf8b7f96b9e436f3d4bb2f86034d1c412039d2d3"
+    },
+    {
+      "id": "jpg-exif-landscape-4",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_4.jpg",
+      "license": "MIT",
+      "sha256": "74e91f96c3b9464890a82650043f6a53dd141167854f8197b3f7997ba0e6fcc9"
+    },
+    {
+      "id": "jpg-exif-landscape-5",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_5.jpg",
+      "license": "MIT",
+      "sha256": "5fbfecd9244a37dd0826df446de84365295ad14d592ab7e6d1bf8b73fc364cff"
+    },
+    {
+      "id": "jpg-exif-landscape-6",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_6.jpg",
+      "license": "MIT",
+      "sha256": "9b344e9f0c869d8637ea22e672df9451d8d3cc1d2d0b291af3b284e538e5f124"
+    },
+    {
+      "id": "jpg-exif-landscape-7",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_7.jpg",
+      "license": "MIT",
+      "sha256": "a502346769a6adcf0a2f01bc20454eee008fbe859b7f31be29557a1a50f90a98"
+    },
+    {
+      "id": "jpg-exif-landscape-8",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Landscape_8.jpg",
+      "license": "MIT",
+      "sha256": "b89a4185fc8b8daa9313cb29957fc950e903e11714519af18862fb67417c39c2"
+    },
+    {
+      "id": "jpg-exif-portrait-6",
+      "repo": "recurser/exif-orientation-examples",
+      "commit": "219294e144531b0c01247913cb58b6f5531b5081",
+      "path": "Portrait_6.jpg",
+      "license": "MIT",
+      "sha256": "eb1f8c59199fc7d27361cb1bb9b82cb91f77cc0bd2934be516bcebb2e2eb9d33"
+    }
+  ]
+}
