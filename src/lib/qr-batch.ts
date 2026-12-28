@@ -43,7 +43,10 @@ function isHeaderRow(row: readonly string[]): boolean {
 }
 
 /** CSV·XLSX 표에서 첫 열은 내용, 둘째 열은 파일 이름으로 읽는다. */
-export function qrItemsFromTable(rows: readonly (readonly string[])[]): QrItem[] {
+export function qrItemsFromTable(
+  rows: readonly (readonly string[])[],
+  limit = MAX_QR_ITEMS,
+): QrItem[] {
   if (rows.length === 0) return [];
   const header = isHeaderRow(rows[0] ?? []);
   const data = header ? rows.slice(1) : rows;
@@ -52,7 +55,7 @@ export function qrItemsFromTable(rows: readonly (readonly string[])[]): QrItem[]
     const content = (row[0] ?? '').trim();
     if (!content) continue;
     items.push({ content, name: (row[1] ?? '').trim() });
-    if (items.length >= MAX_QR_ITEMS) break;
+    if (items.length >= limit) break;
   }
   return items;
 }

@@ -265,7 +265,10 @@ export function hasHeaderRow(rows: readonly (readonly string[])[]): boolean {
   );
 }
 
-export function barcodeRowsFromTable(rows: readonly (readonly string[])[]): {
+export function barcodeRowsFromTable(
+  rows: readonly (readonly string[])[],
+  limit = MAX_BARCODE_ROWS,
+): {
   rows: BarcodeRow[];
   hasHeader: boolean;
 } {
@@ -286,7 +289,7 @@ export function barcodeRowsFromTable(rows: readonly (readonly string[])[]): {
       name: nameIndex === undefined ? '' : (row[nameIndex] ?? '').trim(),
       price: priceIndex === undefined ? '' : (row[priceIndex] ?? '').trim(),
     });
-    if (result.length >= MAX_BARCODE_ROWS) break;
+    if (result.length >= limit) break;
   }
   return { rows: result, hasHeader };
 }

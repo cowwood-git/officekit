@@ -237,7 +237,8 @@ export function initQrBatch(): void {
     setStatus('QR 목록을 읽는 중…');
     try {
       const table = await readTableFile(file);
-      const items = qrItemsFromTable(table.rows);
+      const all = qrItemsFromTable(table.rows, Number.POSITIVE_INFINITY);
+      const items = all.slice(0, MAX_QR_ITEMS);
       if (items.length === 0) {
         showError('QR로 만들 내용을 찾지 못했습니다. 첫 열에 내용을 넣어 주세요.');
         setStatus('');
@@ -246,6 +247,11 @@ export function initQrBatch(): void {
       setRows(items);
       importNote.textContent = `${items.length}개 항목을 불러왔습니다. 첫 열은 내용, 둘째 열은 파일 이름으로 읽습니다.`;
       setStatus(`${items.length}개 항목을 불러왔습니다.`);
+      if (all.length > items.length) {
+        showError(
+          `항목 ${all.length.toLocaleString('ko-KR')}개 중 앞 ${items.length}개만 불러왔습니다. 나머지는 파일을 나눠 다시 넣어 주세요.`,
+        );
+      }
     } catch (cause) {
       showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');

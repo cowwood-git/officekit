@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   customSheet,
+  fitLabelText,
   hasHeaderRow,
   type LabelRow,
   labelFileName,
@@ -102,5 +103,31 @@ describe('라벨 인쇄', () => {
     expect(hasHeaderRow([['이름', '주소']])).toBe(true);
     expect(hasHeaderRow([['홍길동', '서울']])).toBe(false);
     expect(labelFileName(new Date(2026, 10, 13))).toBe('라벨-20261113.pdf');
+  });
+});
+
+describe('fitLabelText', () => {
+  const measure = (text: string, size: number) => Array.from(text).length * size;
+
+  it('들어가면 크기를 그대로 둔다', () => {
+    expect(fitLabelText('서울시 강남구', { width: 100, height: 40, size: 10 }, measure)).toEqual({
+      lines: ['서울시 강남구'],
+      size: 10,
+      cut: false,
+    });
+  });
+
+  it('긴 주소는 글자를 줄여 한 글자도 빠뜨리지 않는다', () => {
+    const text = '가'.repeat(60);
+    const fitted = fitLabelText(text, { width: 100, height: 40, size: 10 }, measure);
+    expect(fitted.cut).toBe(false);
+    expect(fitted.size).toBeLessThan(10);
+    expect(fitted.lines.join('')).toBe(text);
+  });
+
+  it('그래도 넘치면 …로 자르고 알린다', () => {
+    const fitted = fitLabelText('가'.repeat(900), { width: 100, height: 40, size: 10 }, measure);
+    expect(fitted.cut).toBe(true);
+    expect(fitted.lines.at(-1)).toMatch(/…$/);
   });
 });

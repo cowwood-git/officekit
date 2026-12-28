@@ -207,7 +207,10 @@ export interface LabelTableResult {
 }
 
 /** CSV·XLSX 표를 라벨 행으로 바꾼다. 머리글이 있으면 열 이름으로 매핑한다. */
-export function rowsFromTable(rows: readonly (readonly string[])[]): LabelTableResult {
+export function rowsFromTable(
+  rows: readonly (readonly string[])[],
+  limit = MAX_LABELS,
+): LabelTableResult {
   if (rows.length === 0) return { rows: [], hasHeader: false };
   const hasHeader = hasHeaderRow(rows);
   const header = hasHeader ? (rows[0] ?? []) : [];
@@ -260,10 +263,63 @@ export function rowsFromTable(rows: readonly (readonly string[])[]): LabelTableR
     };
     if (!label.name && !label.postal && !label.address && !label.phone) continue;
     labels.push(label);
-    if (labels.length >= MAX_LABELS) break;
+    if (labels.length >= limit) break;
   }
 
   return { rows: labels, hasHeader };
+}
+
+export interface FittedText {
+  lines: string[];
+  size: number;
+  /** 가장 작은 글자로도 다 못 넣어 잘랐다. */
+  cut: boolean;
+}
+
+/** 라벨에서 읽을 수 있는 가장 작은 글자(pt). */
+export const MIN_LABEL_SIZE = 5;
+
+/** 칸에 다 들어갈 때까지 글자를 줄인다. 그래도 넘치면 «…»로 자르고 알린다. */
+export function fitLabelText(
+  text: string,
+  box: { width: number; height: number; size: number; maxLines?: number },
+  measure: (text: string, size: number) => number,
+): FittedText {
+  const clean = text
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  const wrap = (size: number): string[] => {
+    const lines: string[] = [];
+    for (const paragraph of clean) {
+      let current = '';
+      for (const char of paragraph) {
+        if (current && measure(current + char, size) > box.width) {
+          lines.push(current);
+          current = char === ' ' ? '' : char;
+        } else {
+          current += char;
+        }
+      }
+      if (current) lines.push(current);
+    }
+    return lines;
+  };
+  const room = (size: number) =>
+    Math.max(1, Math.min(box.maxLines ?? 99, Math.floor(box.height / (size * 1.25) + 0.01)));
+
+  let size = box.size;
+  let lines = wrap(size);
+  while (lines.length > room(size) && size > MIN_LABEL_SIZE) {
+    size = Math.max(MIN_LABEL_SIZE, size - 0.5);
+    lines = wrap(size);
+  }
+  if (lines.length <= room(size)) return { lines, size, cut: false };
+  lines = lines.slice(0, room(size));
+  let last = lines[lines.length - 1] ?? '';
+  while (last && measure(`${last}…`, size) > box.width) last = last.slice(0, -1);
+  lines[lines.length - 1] = `${last}…`;
+  return { lines, size, cut: true };
 }
 
 export function labelFileName(date = new Date()): string {

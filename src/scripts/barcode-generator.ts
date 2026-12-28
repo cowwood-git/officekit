@@ -11,7 +11,7 @@ import {
 } from '@/lib/barcode';
 import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
-import { labelRects, labelsPerPage, presetById } from '@/lib/label-print';
+import { fitLabelText, labelRects, labelsPerPage, presetById } from '@/lib/label-print';
 import { readTableFile } from '@/lib/table-file';
 import { userMessage } from '@/lib/user-message';
 import { bindDrop } from './kit';
@@ -460,7 +460,7 @@ export function initBarcodeGenerator(): void {
     setStatus('상품 목록을 읽는 중…');
     try {
       const table = await readTableFile(file);
-      const parsed = barcodeRowsFromTable(table.rows);
+      const parsed = barcodeRowsFromTable(table.rows, Number.POSITIVE_INFINITY);
       if (parsed.rows.length === 0) {
         showError('바코드 코드를 찾지 못했습니다. 첫 열에 코드를 넣어 주세요.');
         setStatus('');
@@ -475,6 +475,11 @@ export function initBarcodeGenerator(): void {
           ? `${rows.length}개 상품을 불러왔습니다.`
           : `${rows.length}개 항목을 불러왔습니다. 머리글 없이 읽었습니다.`,
       );
+      if (parsed.rows.length > rows.length) {
+        showError(
+          `항목 ${parsed.rows.length.toLocaleString('ko-KR')}개 중 앞 ${rows.length}개만 불러왔습니다. 나머지는 파일을 나눠 다시 넣어 주세요.`,
+        );
+      }
     } catch (cause) {
       showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
@@ -586,12 +591,10 @@ export function initBarcodeGenerator(): void {
       pdf.setTitle('바코드 라벨');
       pdf.setProducer('오피스킷');
       pdf.setCreator('오피스킷');
-      // 라벨에 찍을 글자(이름 30자·가격 20자)만 남긴 글꼴을 넣는다(원본은 2MB).
-      const labelText = valid
-        .map(
-          (entry) => `${entry.row.name?.slice(0, 30) ?? ''}${entry.row.price?.slice(0, 20) ?? ''}`,
-        )
-        .join('');
+      // 라벨에 찍을 글자(이름·가격·줄임표)만 남긴 글꼴을 넣는다(원본은 2MB).
+      const labelText = `… ${valid
+        .map((entry) => `${entry.row.name ?? ''} ${entry.row.price ?? ''}`)
+        .join('')}`;
       const font = await embedTextFont(pdf, await response.arrayBuffer(), labelText);
       const sheet = presetById(batchPreset.value);
       const perPage = labelsPerPage(sheet);
@@ -600,6 +603,7 @@ export function initBarcodeGenerator(): void {
       const pageHeight = sheet.pageHeightMm * MM_TO_PT;
       const pad = 2.2 * MM_TO_PT;
 
+      let cutCount = 0;
       for (let start = 0; start < valid.length; start += perPage) {
         const page = pdf.addPage([pageWidth, pageHeight]);
         const pageRows = valid.slice(start, start + perPage);
@@ -631,28 +635,32 @@ export function initBarcodeGenerator(): void {
             height: drawHeight,
           });
 
-          let textY = imageY - 9;
+          let textTop = imageY - 2;
+          const measure = (text: string, size: number) => font.widthOfTextAtSize(text, size);
+          const priceText = batchPrice.checked ? entry.row.price : '';
+          const draw = (text: string, boxHeight: number, color: ReturnType<typeof rgb>) => {
+            const fitted = fitLabelText(
+              text,
+              { width: available, height: boxHeight, size: 7.5 },
+              measure,
+            );
+            for (const line of fitted.lines) {
+              page.drawText(line, {
+                x: x + pad,
+                y: textTop - fitted.size,
+                size: fitted.size,
+                font,
+                color,
+              });
+              textTop -= fitted.size * 1.25;
+            }
+            if (fitted.cut) cutCount += 1;
+          };
+          const room = textTop - y - pad / 2;
           if (entry.row.name) {
-            const name = entry.row.name.slice(0, 30);
-            page.drawText(name, {
-              x: x + pad,
-              y: textY,
-              size: 7.5,
-              font,
-              color: rgb(0.07, 0.09, 0.11),
-            });
-            textY -= 8;
+            draw(entry.row.name, room - (priceText ? 9.5 : 0), rgb(0.07, 0.09, 0.11));
           }
-          if (batchPrice.checked && entry.row.price) {
-            const price = entry.row.price.slice(0, 20);
-            page.drawText(price, {
-              x: x + pad,
-              y: textY,
-              size: 7.5,
-              font,
-              color: rgb(0.38, 0.42, 0.46),
-            });
-          }
+          if (priceText) draw(priceText, 9.5, rgb(0.38, 0.42, 0.46));
         }
         setStatus(
           `라벨 PDF를 만드는 중… ${Math.min(start + perPage, valid.length)} / ${valid.length}`,
@@ -665,6 +673,11 @@ export function initBarcodeGenerator(): void {
       new Uint8Array(buffer).set(bytes);
       saveBlob(new Blob([buffer], { type: 'application/pdf' }), barcodeLabelFileName());
       setStatus(`${valid.length}개 바코드를 라벨 PDF로 만들었습니다.`);
+      if (cutCount > 0) {
+        showError(
+          `글이 길어 ${cutCount}곳은 끝이 잘렸습니다. 더 큰 라벨을 고르거나 글을 줄여 주세요.`,
+        );
+      }
     } catch (cause) {
       showError(userMessage(cause, '라벨 PDF를 만들지 못했습니다.'));
       setStatus('');

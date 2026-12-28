@@ -2,6 +2,7 @@ import { embedTextFont } from '@/lib/doc/font-subset';
 import { formatBytes } from '@/lib/files';
 import {
   customSheet,
+  fitLabelText,
   type LabelRow,
   type LabelSheet,
   labelFileName,
@@ -286,7 +287,8 @@ export function initLabelPrint(): void {
     showError('');
     try {
       const table = await readTableFile(file);
-      const parsed = rowsFromTable(table.rows);
+      const all = rowsFromTable(table.rows, Number.POSITIVE_INFINITY);
+      const parsed = { ...all, rows: all.rows.slice(0, MAX_LABELS) };
       if (parsed.rows.length === 0) {
         showError('라벨로 만들 주소를 찾지 못했습니다. 첫 행과 열 구성을 확인하세요.');
         setStatus('');
@@ -297,60 +299,17 @@ export function initLabelPrint(): void {
         ? `첫 행을 머리글로 읽었습니다. ${parsed.rows.length}개 라벨을 불러왔습니다.`
         : `머리글 없이 읽었습니다. 이름·주소·연락처 순서로 인식했습니다. ${parsed.rows.length}개 라벨.`;
       setStatus(`${parsed.rows.length}개 라벨을 불러왔습니다.`);
+      if (all.rows.length > parsed.rows.length) {
+        showError(
+          `라벨 ${all.rows.length.toLocaleString('ko-KR')}개 중 앞 ${parsed.rows.length}개만 불러왔습니다. 나머지는 파일을 나눠 다시 넣어 주세요.`,
+        );
+      }
     } catch (cause) {
       showError(userMessage(cause, '파일을 읽지 못했습니다.'));
       setStatus('');
     } finally {
       fileInput.value = '';
     }
-  };
-
-  const drawFit = (
-    page: import('pdf-lib').PDFPage,
-    text: string,
-    x: number,
-    y: number,
-    size: number,
-    maxWidth: number,
-    pdfFont: import('pdf-lib').PDFFont,
-    color: import('pdf-lib').RGB,
-  ) => {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    if (!clean) return;
-    let value = clean;
-    if (pdfFont.widthOfTextAtSize(value, size) > maxWidth) {
-      while (value.length > 1 && pdfFont.widthOfTextAtSize(`${value}…`, size) > maxWidth) {
-        value = value.slice(0, -1);
-      }
-      value = `${value}…`;
-    }
-    page.drawText(value, { x, y, size, font: pdfFont, color });
-  };
-
-  const wrapText = (
-    text: string,
-    size: number,
-    maxWidth: number,
-    maxLines: number,
-    pdfFont: import('pdf-lib').PDFFont,
-  ): string[] => {
-    const lines: string[] = [];
-    for (const paragraph of text.split('\n')) {
-      let current = '';
-      for (const char of paragraph) {
-        const next = current + char;
-        if (pdfFont.widthOfTextAtSize(next, size) > maxWidth && current) {
-          lines.push(current);
-          current = char;
-          if (lines.length >= maxLines) break;
-        } else {
-          current = next;
-        }
-      }
-      if (lines.length >= maxLines) break;
-      if (current) lines.push(current);
-    }
-    return lines.slice(0, maxLines);
   };
 
   const drawLabel = (
@@ -360,7 +319,7 @@ export function initLabelPrint(): void {
     pdfFont: import('pdf-lib').PDFFont,
     baseSize: number,
     colors: { ink: import('pdf-lib').RGB; muted: import('pdf-lib').RGB },
-  ) => {
+  ): boolean => {
     const pad = Math.min(2.2 * MM_TO_PT, Math.min(rect.width, rect.height) * 0.1);
     const width = rect.width - pad * 2;
     const heightMm = rect.height / MM_TO_PT;
@@ -369,52 +328,35 @@ export function initLabelPrint(): void {
     const bodySize = baseSize * scale;
     const phoneSize = bodySize * 0.9;
     let cursor = rect.y + rect.height - pad;
-
-    if (row.name) {
-      drawFit(
-        page,
-        row.name,
-        rect.x + pad,
-        cursor - nameSize,
-        nameSize,
-        width,
-        pdfFont,
-        colors.ink,
-      );
-      cursor -= nameSize * 1.25;
-    }
-
-    const addressText = [row.postal, row.address].filter(Boolean).join('\n');
-    const reservedPhone = row.phone ? phoneSize * 1.6 : 0;
-    const available = Math.max(0, cursor - rect.y - pad - reservedPhone);
-    const lineHeight = bodySize * 1.25;
-    const maxLines = Math.max(1, Math.floor(available / lineHeight));
-    if (addressText) {
-      const lines = wrapText(addressText, bodySize, width, maxLines, pdfFont);
-      for (const line of lines) {
+    let cut = false;
+    const measure = (text: string, size: number) => pdfFont.widthOfTextAtSize(text, size);
+    const draw = (
+      text: string,
+      height: number,
+      size: number,
+      color = colors.ink,
+      maxLines = 99,
+    ) => {
+      const fitted = fitLabelText(text, { width, height, size, maxLines }, measure);
+      for (const line of fitted.lines) {
         page.drawText(line, {
           x: rect.x + pad,
-          y: cursor - bodySize,
-          size: bodySize,
+          y: cursor - fitted.size,
+          size: fitted.size,
           font: pdfFont,
-          color: colors.ink,
+          color,
         });
-        cursor -= lineHeight;
+        cursor -= fitted.size * 1.25;
       }
-    }
+      if (fitted.cut) cut = true;
+    };
 
-    if (row.phone) {
-      drawFit(
-        page,
-        row.phone,
-        rect.x + pad,
-        cursor - phoneSize,
-        phoneSize,
-        width,
-        pdfFont,
-        colors.muted,
-      );
-    }
+    if (row.name) draw(row.name, nameSize * 1.25, nameSize, colors.ink, 1);
+    const reservedPhone = row.phone ? phoneSize * 1.6 : 0;
+    const addressText = [row.postal, row.address].filter(Boolean).join('\n');
+    if (addressText) draw(addressText, cursor - rect.y - pad - reservedPhone, bodySize);
+    if (row.phone) draw(row.phone, phoneSize * 1.25, phoneSize, colors.muted, 1);
+    return cut;
   };
 
   const generatePdf = async () => {
@@ -461,6 +403,7 @@ export function initLabelPrint(): void {
         line: rgb(0.82, 0.84, 0.86),
       };
 
+      const cutNames: string[] = [];
       for (const pageRows of pages) {
         const page = pdf.addPage([pageWidth, pageHeight]);
         pageRows.forEach((row, slot) => {
@@ -481,7 +424,9 @@ export function initLabelPrint(): void {
               borderWidth: 0.5,
             });
           }
-          drawLabel(page, row, { x, y, width, height }, pdfFont, baseSize, colors);
+          if (drawLabel(page, row, { x, y, width, height }, pdfFont, baseSize, colors)) {
+            cutNames.push(row.name || row.address.slice(0, 10));
+          }
         });
       }
 
@@ -496,6 +441,12 @@ export function initLabelPrint(): void {
       result.hidden = false;
       result.focus();
       setStatus(`${rows.length}개 라벨을 ${pages.length}페이지 PDF로 만들었습니다.`);
+      if (cutNames.length > 0) {
+        const names = cutNames.slice(0, 5).join(', ');
+        showError(
+          `글이 길어 라벨 ${cutNames.length}개는 끝이 잘렸습니다: ${names}${cutNames.length > 5 ? ' …' : ''}. 더 큰 라벨을 고르거나 글을 줄여 주세요.`,
+        );
+      }
     } catch (cause) {
       setStatus('');
       showError(userMessage(cause, 'PDF를 만들지 못했습니다.'));
