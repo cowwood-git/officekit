@@ -47,6 +47,8 @@ const jsonLd = [
       <p id="heic-empty" class="muted">아직 추가한 사진이 없습니다.</p>
       <ol id="heic-list" class="file-list heic-list" aria-label="변환할 HEIC 목록"></ol>
 
+      <p id="heic-error" class="error" role="alert" hidden></p>
+
       <div id="heic-panel" hidden>
         <div class="options">
           <div class="field">
@@ -80,8 +82,6 @@ const jsonLd = [
           <button id="heic-reset" class="btn btn-secondary" type="button">모두 지우기</button>
           <span id="heic-status" class="status" role="status" aria-live="polite"></span>
         </div>
-
-        <p id="heic-error" class="error" role="alert" hidden></p>
 
         <div id="heic-result" class="result-panel" tabindex="-1" hidden>
           <p class="result-value">변환이 끝났습니다</p>

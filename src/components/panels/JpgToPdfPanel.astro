@@ -36,6 +36,8 @@ const {
   <p id="img-empty" class="muted">아직 추가한 이미지가 없습니다.</p>
   <ol id="img-list" class="file-list img-list" aria-label="PDF로 만들 이미지 목록"></ol>
 
+  <p id="img-error" class="error" role="alert" hidden></p>
+
   <div id="img-panel" hidden>
     <div class="options">
       <div class="field">
@@ -64,8 +66,6 @@ const {
       <button id="img-reset" class="btn btn-secondary" type="button">모두 지우기</button>
       <span id="img-status" class="status" role="status" aria-live="polite"></span>
     </div>
-
-    <p id="img-error" class="error" role="alert" hidden></p>
 
     <div id="img-result" class="result-panel" tabindex="-1" hidden>
       <p class="result-value">PDF가 준비됐습니다</p>

@@ -38,6 +38,8 @@ const jsonLd = [
         <input id="pj-input" class="visually-hidden" type="file" accept="application/pdf,.pdf" />
       </label>
 
+      <p id="pj-error" class="error" role="alert" hidden></p>
+
       <div id="pj-panel" hidden>
         <p id="pj-file-info" class="file-info-line"></p>
 
@@ -79,8 +81,6 @@ const jsonLd = [
           <button id="pj-reset" class="btn btn-secondary" type="button">다른 파일 선택</button>
           <span id="pj-status" class="status" role="status" aria-live="polite"></span>
         </div>
-
-        <p id="pj-error" class="error" role="alert" hidden></p>
 
         <div id="pj-result" class="result-panel" tabindex="-1" hidden>
           <p class="result-value">변환이 끝났습니다</p>

@@ -38,6 +38,8 @@ const jsonLd = [
         <input id="split-input" class="visually-hidden" type="file" accept="application/pdf,.pdf" />
       </label>
 
+      <p id="split-error" class="error" role="alert" hidden></p>
+
       <div id="split-panel" hidden>
         <p id="split-file-info" class="file-info-line"></p>
 
@@ -94,8 +96,6 @@ const jsonLd = [
         </div>
 
         <div id="split-progress" class="work-progress" hidden></div>
-
-        <p id="split-error" class="error" role="alert" hidden></p>
 
         <div id="split-result" class="result-panel" tabindex="-1" hidden>
           <p class="result-value">나누기가 끝났습니다</p>

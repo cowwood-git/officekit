@@ -48,6 +48,8 @@ const jsonLd = [
         <ol id="image-list" class="file-list image-list" aria-label="압축할 이미지 목록"></ol>
       </ToolStep>
 
+      <p id="image-error" class="error" role="alert" hidden></p>
+
       <div id="image-panel" hidden>
         <ToolStep n={2} title="설정 · 실행" mode="guide">
             <div class="controls">
@@ -87,7 +89,6 @@ const jsonLd = [
               <span id="image-status" class="status" role="status" aria-live="polite"></span>
             </div>
 
-            <p id="image-error" class="error" role="alert" hidden></p>
         </ToolStep>
 
         <ToolStep n={3} title="결과" mode="guide">

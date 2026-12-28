@@ -50,9 +50,17 @@ export function initImageBase64(): void {
       return;
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const mime = sniffImageMime(bytes) ?? (file.type.startsWith('image/') ? file.type : null);
-    if (!mime) {
-      showError('이미지 파일(PNG·JPG·GIF·WebP·SVG·ICO)을 넣어 주세요.');
+    // 브라우저가 주는 형식은 확장자만 본 것이다. 서명을 아는 형식인데 서명이 없으면 이름만 이미지인 파일이다.
+    const sniffed = sniffImageMime(bytes);
+    const nameOnly = /^image\/(png|jpeg|gif|webp)$/.test(file.type);
+    const mime = sniffed ?? (file.type.startsWith('image/') && !nameOnly ? file.type : null);
+    if (bytes.length === 0 || !mime) {
+      if (encodePanel) encodePanel.hidden = true;
+      showError(
+        bytes.length === 0
+          ? '빈 파일입니다. 다른 이미지를 넣어 주세요.'
+          : '이미지 파일이 아니거나 손상되었습니다. PNG·JPG·GIF·WebP·SVG·ICO 파일을 넣어 주세요.',
+      );
       return;
     }
     uri = dataUri(mime, encodeBase64(bytes));

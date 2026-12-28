@@ -171,3 +171,28 @@ test.describe('QR·바코드 읽기 용량 제한', () => {
     await expect(page.locator('#qrr-preview')).toBeHidden();
   });
 });
+
+test.describe('오류 안내 칸', () => {
+  /**
+   * 2026-12-28 실제 파일 테스트에서 나온 버그: 안내 칸이 «파일을 읽은 뒤에야 보이는 작업 영역» 안에 있으면,
+   * 첫 파일이 손상됐을 때 안내를 띄워도 화면에 안 보인다. 안내 칸은 숨겨진 영역 밖에 둔다.
+   */
+  test('파일을 받는 도구의 오류 안내는 숨겨진 영역 안에 있지 않다', async ({ page, request }) => {
+    // 작업 영역이 열린 뒤에만 쓰는 안내라 안에 있어도 되는 것.
+    const INSIDE_OK = new Set(['dp-warning', 'pi-plan-error']);
+    const tools = JSON.parse(await readFile('e2e/real/tools.json', 'utf8')) as { tool: string }[];
+    await page.goto('/');
+    const buried: string[] = [];
+    for (const { tool } of tools) {
+      const html = await (await request.get(`/tools/${tool}/`)).text();
+      const ids = await page.evaluate((source) => {
+        const doc = new DOMParser().parseFromString(source, 'text/html');
+        return [...doc.querySelectorAll('main [role="alert"]')]
+          .filter((el) => el.parentElement?.closest('[hidden]'))
+          .map((el) => el.id);
+      }, html);
+      for (const id of ids) if (!INSIDE_OK.has(id)) buried.push(`${tool}#${id}`);
+    }
+    expect(buried).toEqual([]);
+  });
+});

@@ -50,6 +50,8 @@ const jsonLd = [
         </figure>
       </ToolStep>
 
+      <p id="rb-error" class="error" role="alert" hidden></p>
+
       <div id="rb-panel" hidden>
         <ToolStep n={2} title="설정 · 실행" mode="guide">
           <p id="rb-size-note" class="hint"></p>
@@ -70,7 +72,6 @@ const jsonLd = [
           </div>
           <progress id="rb-progress" max="1" value="0" hidden></progress>
 
-          <p id="rb-error" class="error" role="alert" hidden></p>
         </ToolStep>
 
         <ToolStep n={3} title="결과" mode="guide">
