@@ -38,6 +38,18 @@ const MAY_REJECT = new Map(
     .filter((f) => f.mayReject)
     .map((f) => [`${f.id}${extname(f.path).toLowerCase()}`, f.mayReject as string]),
 );
+/**
+ * 파일은 멀쩡하지만 그 도구가 쓸 내용이 없을 때의 바른 안내. 앞의 도구에서 이 안내가 나오면 통과다.
+ * (xlsx-conditional의 첫 시트는 설명글뿐이고 Summary 시트는 비어 있다.)
+ */
+const NOTHING_TO_USE: Record<string, RegExp> = {
+  'barcode-generator': /코드를 찾지 못했습니다/,
+  'csv-chart': /머리글과 데이터가 있는 표가 필요/,
+  'label-print': /주소를 찾지 못했습니다/,
+  'pdf-form-fill': /양식 필드가 없습니다/,
+  'qr-batch': /내용을 찾지 못했습니다/,
+  'xlsx-sheets': /Summary\.csv: 글자 없음/,
+};
 const tools: Tool[] = JSON.parse(readFileSync(join(ROOT, 'e2e', 'real', 'tools.json'), 'utf8'));
 
 const listFiles = (dir: string) =>
@@ -306,6 +318,7 @@ for (const t of tools) {
             note = `${run.note} · ${run.problem}`;
           }
         }
+        if (NOTHING_TO_USE[t.tool]?.test(note)) verdict = 'ok';
         wide ||= await overflow(page);
         if (wide && verdict === 'ok') {
           verdict = 'overflow';
