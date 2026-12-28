@@ -12,6 +12,7 @@ import {
   watermarkSummary,
 } from '@/lib/pdf-watermark';
 import { drawWatermark, type WatermarkLayout } from '@/lib/watermark-canvas';
+import { visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -291,7 +292,7 @@ export function initPdfWatermark(): void {
 
       for (const pageNumber of targets) {
         const page = output.getPage(pageNumber - 1);
-        const { width, height } = page.getSize();
+        const { x, y, width, height } = visibleArea(page);
         const rotation = normalizeRotation(page.getRotation().angle);
         const display = displayedSize(width, height, rotation);
         const pixels = overlaySize(display.width, display.height);
@@ -310,7 +311,7 @@ export function initPdfWatermark(): void {
           cache.set(key, embedded);
         }
 
-        page.drawImage(await embedded, { x: 0, y: 0, width, height });
+        page.drawImage(await embedded, { x, y, width, height });
         status.textContent = `${pageNumber}/${loaded.pageCount}쪽 처리 중…`;
       }
 

@@ -10,6 +10,7 @@ import {
   redactionFileName,
   totalBoxes,
 } from '@/lib/pdf-redact';
+import { copyOnlyPages } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -330,12 +331,18 @@ export function initPdfRedact(): void {
       // 민감 정보가 문서 속성에 남아 그대로 유출되는 경로를 막기 위해서다.
       output.setCreator('오피스킷');
 
+      // 가리지 않은 쪽은 한 번에 옮긴다. 가린 쪽의 원본은 링크를 타고도 따라오지 않게 한다.
+      const untouched = Array.from({ length: loaded.pageCount }, (_, index) => index).filter(
+        (index) => (boxes.get(index + 1) ?? []).length === 0,
+      );
+      const copied = await copyOnlyPages(output, source, untouched);
+      const copies = new Map(untouched.map((index, order) => [index, copied[order]]));
+
       for (let index = 0; index < loaded.pageCount; index += 1) {
         const number = index + 1;
         const list = boxes.get(number) ?? [];
         if (list.length === 0) {
-          const copied = await output.copyPages(source, [index]);
-          const page = copied[0];
+          const page = copies.get(index);
           if (page) output.addPage(page);
           continue;
         }

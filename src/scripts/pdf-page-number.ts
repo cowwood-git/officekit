@@ -15,6 +15,7 @@ import {
   pageNumberPlan,
   parseHexColor,
 } from '@/lib/pdf-page-number';
+import { visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -261,7 +262,7 @@ export function initPdfPageNumber(): void {
         const page = output.getPage(pageNumber - 1);
         const label = pageNumberLabel(pageNumber, loaded.pageCount, config.format, config.start);
         const textWidth = font.widthOfTextAtSize(label, config.size);
-        const { width, height } = page.getSize();
+        const { x, y, width, height } = visibleArea(page);
         const anchor = pageNumberPlan(
           width,
           height,
@@ -272,8 +273,8 @@ export function initPdfPageNumber(): void {
           textWidth,
         );
         page.drawText(label, {
-          x: anchor.x,
-          y: anchor.y,
+          x: x + anchor.x,
+          y: y + anchor.y,
           size: config.size,
           font,
           color,

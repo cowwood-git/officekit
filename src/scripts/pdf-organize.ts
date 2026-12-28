@@ -6,6 +6,7 @@ import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { normalizeRotation, organizeFileName, rotateBy } from '@/lib/pdf-organize';
 import { applyQuickAction, type QuickMode } from '@/lib/pdf-quick';
 import { userMessage } from '@/lib/user-message';
+import { copyOnlyPages } from '../lib/pdf-pages';
 
 interface PageItem {
   id: string;
@@ -246,7 +247,7 @@ export function initPdfOrganize(): void {
       const source = await PDFDocument.load(loaded.bytes);
       const output = await PDFDocument.create();
       const indices = loaded.items.map((item) => item.originalIndex);
-      const copied = await output.copyPages(source, indices);
+      const copied = await copyOnlyPages(output, source, indices);
 
       copied.forEach((page, index) => {
         const item = loaded.items[index];

@@ -3,6 +3,7 @@ import { RESULT_EVENT } from '@/lib/do-work';
 import { formatBytes, safeFileName, validatePdfSelection } from '@/lib/files';
 import { chunkPages, formatPageList, parsePageRanges } from '@/lib/pdf-split';
 import { runWithProgress } from '@/lib/work-progress';
+import { copyOnlyPages } from '../lib/pdf-pages';
 
 type Mode = 'range' | 'chunks' | 'each';
 
@@ -136,7 +137,8 @@ export function initPdfSplit(): void {
   ): Promise<{ blob: Blob; bytes: Uint8Array }> => {
     const { PDFDocument } = await import('pdf-lib');
     const output = await PDFDocument.create();
-    const copied = await output.copyPages(
+    const copied = await copyOnlyPages(
+      output,
       source,
       pages.map((page) => page - 1),
     );

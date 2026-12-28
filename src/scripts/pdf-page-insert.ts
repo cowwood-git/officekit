@@ -2,6 +2,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { buildPagePlan, insertFileName, type PagePlan, segmentLabel } from '@/lib/pdf-page-insert';
 import { userMessage } from '@/lib/user-message';
+import { copyOnlyPages } from '../lib/pdf-pages';
 
 interface LoadedPdf {
   file: File;
@@ -231,8 +232,8 @@ export function initPdfPageInsert(): void {
         .map((op) => op.index)
         .filter((value, index, array) => array.indexOf(value) === index);
 
-      const basePages = await output.copyPages(baseDoc, baseIndices);
-      const sourcePages = await output.copyPages(sourceDoc, sourceIndices);
+      const basePages = await copyOnlyPages(output, baseDoc, baseIndices);
+      const sourcePages = await copyOnlyPages(output, sourceDoc, sourceIndices);
       const baseMap = new Map(baseIndices.map((index, position) => [index, basePages[position]]));
       const sourceMap = new Map(
         sourceIndices.map((index, position) => [index, sourcePages[position]]),

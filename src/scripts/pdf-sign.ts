@@ -11,6 +11,7 @@ import {
   transparentBounds,
 } from '@/lib/pdf-sign';
 import { displayedSize, normalizeRotation, overlaySize, preRotationFor } from '@/lib/pdf-watermark';
+import { visibleArea } from '../lib/pdf-pages';
 
 type Target = 'last' | 'all' | 'custom';
 
@@ -499,7 +500,7 @@ export function initPdfSign(): void {
 
       for (const pageNumber of selected) {
         const page = pdfDoc.getPage(pageNumber - 1);
-        const { width, height } = page.getSize();
+        const { x, y, width, height } = visibleArea(page);
         const rotation = normalizeRotation(page.getRotation().angle);
         const display = displayedSize(width, height, rotation);
         const px = overlaySize(display.width, display.height);
@@ -533,7 +534,7 @@ export function initPdfSign(): void {
           );
           cache.set(key, overlay);
         }
-        page.drawImage(await overlay, { x: 0, y: 0, width, height });
+        page.drawImage(await overlay, { x, y, width, height });
         status.textContent = `${pageNumber}/${loaded.pageCount}쪽 처리 중…`;
       }
 

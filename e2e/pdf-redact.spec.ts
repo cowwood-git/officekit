@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream, StandardFonts } from 'pdf-lib';
 import { captureDownload, fixture } from './fixtures';
 import { countPageImages } from './pdf-image-count';
 import { extractPdfText } from './pdf-text';
@@ -50,6 +50,44 @@ test.describe('PDF 가리기', () => {
     expect(await countPageImages(buffer, 1)).toBe(1);
     expect(await countPageImages(buffer, 2)).toBe(0);
     expect(buffer.byteLength).toBeGreaterThan(3000);
+  });
+
+  test('다른 쪽의 링크가 가리켜도 가린 쪽의 원본은 파일에 남지 않는다', async ({ page }) => {
+    const source = await PDFDocument.create();
+    const font = await source.embedFont(StandardFonts.Helvetica);
+    const [secret, toc] = [source.addPage([400, 400]), source.addPage([400, 400])];
+    secret.drawText('SECRETBODY', { x: 50, y: 340, font });
+    toc.drawText('PUBLICBODY', { x: 50, y: 340, font });
+    const link = source.context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [50, 330, 150, 360],
+      Dest: [secret.ref, 'Fit'],
+    });
+    toc.node.set(PDFName.of('Annots'), source.context.obj([source.context.register(link)]));
+
+    await page.goto('/tools/pdf-redact/');
+    await page.setInputFiles('#rd-input', {
+      name: 'toc.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await source.save()),
+    });
+    await expect(page.locator('#rd-panel')).toBeVisible({ timeout: 20_000 });
+    await dragBox(page, [0.05, 0.05], [0.9, 0.3]);
+    await expect(page.locator('#rd-preview-label')).toContainText('가리기 1개');
+    await page.click('#rd-apply');
+    await expect(page.locator('#rd-result')).toBeVisible({ timeout: 30_000 });
+
+    const { buffer } = await captureDownload(page, () => page.click('#rd-download'));
+    const output = await PDFDocument.load(buffer);
+    let raw = '';
+    for (const [, object] of output.context.enumerateIndirectObjects()) {
+      if (!(object instanceof PDFRawStream) || object.dict.has(PDFName.of('Width'))) continue;
+      raw += Buffer.from(decodePDFRawStream(object).decode()).toString('latin1');
+    }
+    const hex = (text: string) => Buffer.from(text).toString('hex').toUpperCase();
+    expect(raw).toContain(hex('PUBLICBODY'));
+    expect(raw).not.toContain(hex('SECRETBODY'));
   });
 
   test('상자 취소와 페이지 비우기를 지원한다', async ({ page }) => {

@@ -10,6 +10,7 @@ import {
   sheetSize,
 } from '@/lib/pdf-layout';
 import { normalizeRotation } from '@/lib/pdf-watermark';
+import { copyOnlyPages, visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -243,14 +244,20 @@ export function initPdfResize(): void {
       for (let index = 0; index < pageCount; index += 1) {
         const original = source.getPage(index);
         const sheet = output.addPage([size.width, size.height]);
-        const copied = await output.copyPages(source, [index]);
+        const copied = await copyOnlyPages(output, source, [index]);
         const copiedPage = copied[0];
         if (!copiedPage) continue;
         const rotation = normalizeRotation(original.getRotation().angle);
-        const embedded = await output.embedPage(copiedPage);
+        const area = visibleArea(copiedPage);
+        const embedded = await output.embedPage(copiedPage, {
+          left: area.x,
+          bottom: area.y,
+          right: area.x + area.width,
+          top: area.y + area.height,
+        });
         const placement = fitPageOnSheet(
-          copiedPage.getWidth(),
-          copiedPage.getHeight(),
+          area.width,
+          area.height,
           rotation,
           size.width,
           size.height,

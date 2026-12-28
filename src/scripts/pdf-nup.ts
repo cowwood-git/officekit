@@ -15,6 +15,7 @@ import {
   sheetSize,
 } from '@/lib/pdf-layout';
 import { normalizeRotation } from '@/lib/pdf-watermark';
+import { copyOnlyPages, visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -287,20 +288,21 @@ export function initPdfNup(): void {
       const groups = paginatePages(loaded.pageCount, config.per);
       for (const group of groups) {
         const sheet = output.addPage([config.size.width, config.size.height]);
-        const copied = await output.copyPages(source, group);
+        const copied = await copyOnlyPages(output, source, group);
         for (let index = 0; index < copied.length; index += 1) {
           const copiedPage = copied[index];
           const original = source.getPage(group[index] ?? 0);
           const rotation = normalizeRotation(original.getRotation().angle);
           const cell = config.cells[index];
           if (!copiedPage || !cell) continue;
-          const embedded = await output.embedPage(copiedPage);
-          const placement = placePage(
-            copiedPage.getWidth(),
-            copiedPage.getHeight(),
-            rotation,
-            cell,
-          );
+          const area = visibleArea(copiedPage);
+          const embedded = await output.embedPage(copiedPage, {
+            left: area.x,
+            bottom: area.y,
+            right: area.x + area.width,
+            top: area.y + area.height,
+          });
+          const placement = placePage(area.width, area.height, rotation, cell);
           sheet.drawPage(embedded, {
             x: placement.x,
             y: placement.y,

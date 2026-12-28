@@ -17,6 +17,7 @@ import {
 } from '@/lib/pdf-header-footer';
 import { planPages } from '@/lib/pdf-image';
 import { displayedSize, normalizeRotation, overlaySize, preRotationFor } from '@/lib/pdf-watermark';
+import { visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -369,7 +370,7 @@ export function initPdfHeaderFooter(): void {
       for (let pageNumber = 1; pageNumber <= loaded.pageCount; pageNumber += 1) {
         if (!selected.has(pageNumber)) continue;
         const page = pdfDoc.getPage(pageNumber - 1);
-        const { width, height } = page.getSize();
+        const { x, y, width, height } = visibleArea(page);
         const rotation = normalizeRotation(page.getRotation().angle);
         const display = displayedSize(width, height, rotation);
         const px = overlaySize(display.width, display.height);
@@ -388,7 +389,7 @@ export function initPdfHeaderFooter(): void {
           embedded = pdfDoc.embedPng(await canvasToBlob(rotated));
           if (staticOverlay) cache.set(key, embedded);
         }
-        page.drawImage(await embedded, { x: 0, y: 0, width, height });
+        page.drawImage(await embedded, { x, y, width, height });
         status.textContent = `${pageNumber}/${loaded.pageCount}쪽 처리 중…`;
       }
 

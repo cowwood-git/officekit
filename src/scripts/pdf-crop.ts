@@ -4,6 +4,7 @@ import { doWork } from '@/lib/do-work';
 import { formatBytes, validatePdfSelection } from '@/lib/files';
 import { cropBoxFor, cropFileName, croppedDisplaySize, mmToPt, ptToMm } from '@/lib/pdf-crop';
 import { normalizeRotation } from '@/lib/pdf-watermark';
+import { visibleArea } from '../lib/pdf-pages';
 
 interface Loaded {
   file: File;
@@ -253,11 +254,11 @@ export function initPdfCrop(): void {
       const document = await PDFDocument.load(await loaded.file.arrayBuffer());
       const pages = document.getPages();
       for (const page of pages) {
-        const { width, height } = page.getSize();
+        const { x, y, width, height } = visibleArea(page);
         const rotation = normalizeRotation(page.getRotation().angle);
         const box = cropBoxFor(width, height, rotation, m);
-        page.setCropBox(box.x, box.y, box.width, box.height);
-        page.setMediaBox(box.x, box.y, box.width, box.height);
+        page.setCropBox(x + box.x, y + box.y, box.width, box.height);
+        page.setMediaBox(x + box.x, y + box.y, box.width, box.height);
       }
 
       const bytes = await document.save();
