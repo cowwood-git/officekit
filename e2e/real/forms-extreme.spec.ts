@@ -62,7 +62,7 @@ function overlaps(lines: Line[]): string[] {
 }
 
 /**
- * 칸 크기가 정해진 전표·카드. 최대 길이까지 채우면 끝이 «…»로 줄 수밖에 없어, 실제로 흔한 길이(24자)로 본다.
+ * 칸 크기가 정해진 전표·카드. 최대 길이까지 채우면 끝이 «…»로 줄 수밖에 없어, 실제로 흔한 길이(주소·상호 24자, 나머지 14자)로 본다.
  */
 const FIXED = new Set([
   'dictation-notebook',
@@ -97,65 +97,69 @@ for (const slug of slugs) {
       }
     }
 
-    const marks = await page.evaluate(
-      (cap) => {
-        const filler = '가나다라마바사 아자차카타파하 ';
-        const list: { mark: string; where: string }[] = [];
-        let seq = 0;
-        const set = (el: HTMLInputElement | HTMLTextAreaElement, value: string) => {
-          el.value = value;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        };
-        const visible = (el: HTMLElement) => el.offsetParent !== null && !el.closest('[hidden]');
-        const cells = [
-          ...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-            'input[data-field], textarea[data-field], input[data-row-field], textarea[data-row-field]',
-          ),
-        ].filter(visible);
-        for (const el of cells) {
-          const type = el.dataset.rowType ?? el.type;
-          const where = el.dataset.field ?? el.getAttribute('aria-label') ?? '';
-          if (type === 'number' && !el.value) {
-            set(el, '1');
-            continue;
-          }
-          if (type === 'date' && !el.value && el.dataset.rowField) {
-            set(el, '2026-11-18');
-            continue;
-          }
-          if (type === 'money') {
-            set(el, '123456789');
-            continue;
-          }
-          if (!['text', 'textarea'].includes(type)) continue;
-          // 숫자·날짜·시각처럼 형식이 정해진 칸은 예시 값을 그대로 둔다.
-          const example = el.placeholder.replace(/^예:/, '').trim();
-          if (example && /^[\d\s\-:.,/()%+]*$/.test(example)) continue;
-          if (el.inputMode && el.inputMode !== 'text') continue;
-          const max = Math.min(cap, el.maxLength > 0 ? el.maxLength : 80);
-          if (max < 12) continue;
-          seq += 1;
-          const mark = `끝${String(seq).padStart(3, '0')}Z`;
-          set(
-            el,
-            (filler.repeat(Math.ceil(max / filler.length)) + '').slice(0, max - mark.length) + mark,
-          );
-          list.push({ mark, where });
+    const marks = await page.evaluate((fixed) => {
+      const filler = '가나다라마바사 아자차카타파하 ';
+      const list: { mark: string; where: string }[] = [];
+      let seq = 0;
+      const set = (el: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      const visible = (el: HTMLElement) => el.offsetParent !== null && !el.closest('[hidden]');
+      const cells = [
+        ...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+          'input[data-field], textarea[data-field], input[data-row-field], textarea[data-row-field]',
+        ),
+      ].filter(visible);
+      for (const el of cells) {
+        const type = el.dataset.rowType ?? el.type;
+        const where = el.dataset.field ?? el.getAttribute('aria-label') ?? '';
+        if (type === 'number' && !el.value) {
+          set(el, '1');
+          continue;
         }
-        for (const el of document.querySelectorAll<HTMLSelectElement>(
-          'select[data-field], select[data-row-field]',
-        )) {
-          const choice = [...el.options].find((option) => option.value);
-          if (!visible(el) || el.value || !choice) continue;
-          el.value = choice.value;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
+        if (type === 'date' && !el.value && el.dataset.rowField) {
+          set(el, '2026-11-18');
+          continue;
         }
-        return list;
-      },
-      FIXED.has(slug) ? 24 : 5000,
-    );
+        if (type === 'money') {
+          set(el, '123456789');
+          continue;
+        }
+        if (!['text', 'textarea'].includes(type)) continue;
+        // 숫자·날짜·시각처럼 형식이 정해진 칸은 예시 값을 그대로 둔다.
+        const example = el.placeholder.replace(/^예:/, '').trim();
+        if (example && /^[\d\s\-:.,/()%+]*$/.test(example)) continue;
+        if (el.inputMode && el.inputMode !== 'text') continue;
+        const max = Math.min(
+          fixed
+            ? /주소|상호|행사|품목$|받는|보내는|place|address|company/i.test(where)
+              ? 24
+              : 14
+            : 5000,
+          el.maxLength > 0 ? el.maxLength : 80,
+        );
+        if (max < 12) continue;
+        seq += 1;
+        const mark = `끝${String(seq).padStart(3, '0')}Z`;
+        set(
+          el,
+          (filler.repeat(Math.ceil(max / filler.length)) + '').slice(0, max - mark.length) + mark,
+        );
+        list.push({ mark, where });
+      }
+      for (const el of document.querySelectorAll<HTMLSelectElement>(
+        'select[data-field], select[data-row-field]',
+      )) {
+        const choice = [...el.options].find((option) => option.value);
+        if (!visible(el) || el.value || !choice) continue;
+        el.value = choice.value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return list;
+    }, FIXED.has(slug));
 
     const waiting = page.waitForEvent('download', { timeout: 60_000 }).catch(() => null);
     await page.locator('button[data-download]').first().click();
@@ -169,7 +173,10 @@ for (const slug of slugs) {
     ]);
     const problems: string[] = [];
     let pages = 0;
-    if (first === 'error') problems.push(`안내: ${(await error.innerText()).slice(0, 120)}`);
+    const notice = first === 'error' ? (await error.innerText()).slice(0, 120) : '';
+    // 줄마다 연차를 채우면 부여 연차를 넘는다 — 바른 안내다.
+    if (first === 'error' && /부여 연차를 넘/.test(notice)) pages = 0;
+    else if (first === 'error') problems.push(`안내: ${notice}`);
     else if (!first) problems.push('PDF가 나오지 않음');
     else {
       const result = await pdfLines(readFileSync((await first.path()) as string));
@@ -199,7 +206,11 @@ for (const slug of slugs) {
         .join('|')
         .replace(/\s+/g, '');
       // 문서번호는 머리글 한 줄이라 줄여 적는 것이 맞다.
-      const lost = marks.filter((m) => m.where !== 'docNo' && !all.includes(m.mark));
+      // 정해진 칸의 규격·좌석은 몇 글자짜리이고, 받아쓰기 낱말은 열 글자까지라고 안내한다.
+      const short = (where: string) => FIXED.has(slug) && /규격|좌석|낱말/.test(where);
+      const lost = marks.filter(
+        (m) => m.where !== 'docNo' && !short(m.where) && !all.includes(m.mark),
+      );
       if (lost.length)
         problems.push(
           `잘림 ${lost.length}/${marks.length}: ${lost

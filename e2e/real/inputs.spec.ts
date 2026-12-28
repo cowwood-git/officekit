@@ -146,6 +146,8 @@ for (const name of [
           );
         expect(await page.locator('#docx-content img').count()).toBeGreaterThan(0);
         expect(broken).toBe(0);
+        // WMF·EMF 세 장은 자리 표시와 안내로 바뀐다.
+        await expect(page.locator('#docx-warning-list')).toContainText('그림 3개');
       }
     } else expect(shown.length).toBeGreaterThan(20);
     expect(errors).toEqual([]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSafeHref, overflowMessage } from '@/lib/word-doc';
+import { isSafeHref, overflowMessage, unreadableMessage } from '@/lib/word-doc';
 
 describe('isSafeHref', () => {
   it('웹·메일·전화·문서 안 링크만 허용한다', () => {
@@ -27,5 +27,12 @@ describe('overflowMessage', () => {
   it('잘린 쪽 번호를 알려 준다', () => {
     expect(overflowMessage([2, 3])).toContain('2, 3쪽');
     expect(overflowMessage([1, 2, 3, 4, 5, 6, 7])).toContain('1, 2, 3, 4, 5쪽 외 2곳');
+  });
+});
+
+describe('unreadableMessage', () => {
+  it('읽지 못한 그림이 있을 때만 개수를 알린다', () => {
+    expect(unreadableMessage(0)).toEqual([]);
+    expect(unreadableMessage(3)[0]).toContain('그림 3개');
   });
 });

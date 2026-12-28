@@ -102,7 +102,11 @@ export function initDocxToPdf(): void {
       const pages = word.pages;
       if (pages.length === 0) throw new Error('페이지가 없는 문서입니다.');
       docPages = pages;
-      showWarning(overflowMessage(word.overflowPages));
+      showWarning(
+        [overflowMessage(word.overflowPages), ...(word.legacy ? [] : word.warnings)]
+          .filter(Boolean)
+          .join(' '),
+      );
       if (print) print.disabled = false;
       if (info) info.textContent = `${file.name} · ${formatBytes(file.size)}`;
       if (pageCount) pageCount.textContent = `${pages.length}쪽`;

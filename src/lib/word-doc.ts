@@ -116,6 +116,7 @@ async function renderDocx(file: File, host: HTMLElement): Promise<WordPages> {
 
   sanitizeRendered(host);
   await waitForImages(host);
+  const unreadable = replaceUnreadableImages(host);
 
   const sections = Array.from(host.querySelectorAll<HTMLElement>(`:scope > section.${DOCX_CLASS}`));
   for (const section of sections) fixPageBox(section);
@@ -148,7 +149,7 @@ async function renderDocx(file: File, host: HTMLElement): Promise<WordPages> {
     .filter(Boolean)
     .join('\n\n');
 
-  return { pages, text, legacy: false, warnings: [], overflowPages };
+  return { pages, text, legacy: false, warnings: unreadableMessage(unreadable), overflowPages };
 }
 
 /** 링크·첨부를 안전하게: 허용한 주소만 남기고 실행될 수 있는 요소는 지운다. */
@@ -430,6 +431,37 @@ export function makeWordPage(number: number): { page: HTMLElement; inner: HTMLEl
   label.textContent = String(number);
   page.append(inner, label);
   return { page, inner };
+}
+
+/**
+ * 옛 Word의 WMF·EMF 그림은 브라우저가 읽지 못해 «깨진 그림» 표시만 남는다.
+ * 크기는 그대로 두고 빈자리임을 알 수 있는 상자로 바꾼다. 바꾼 개수를 돌려준다.
+ */
+function replaceUnreadableImages(root: HTMLElement): number {
+  const broken = Array.from(root.querySelectorAll('img')).filter(
+    (image) => image.complete && image.naturalWidth === 0,
+  );
+  for (const image of broken) {
+    const box = document.createElement('span');
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', '표시할 수 없는 그림');
+    box.style.cssText = image.style.cssText;
+    box.style.display = 'inline-block';
+    box.style.boxSizing = 'border-box';
+    box.style.border = '1px dashed #9aa3ad';
+    box.style.background = '#f4f5f6';
+    if (!box.style.width) box.style.width = image.width ? `${image.width}px` : '80px';
+    if (!box.style.height) box.style.height = image.height ? `${image.height}px` : '40px';
+    image.replaceWith(box);
+  }
+  return broken.length;
+}
+
+export function unreadableMessage(count: number): string[] {
+  if (count === 0) return [];
+  return [
+    `그림 ${count}개는 브라우저가 읽지 못하는 형식(WMF·EMF 등)이라 점선 상자로 자리만 표시했습니다. Word에서 PNG로 바꿔 넣으면 나옵니다.`,
+  ];
 }
 
 async function waitForImages(root: HTMLElement): Promise<void> {

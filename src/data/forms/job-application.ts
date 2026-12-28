@@ -281,21 +281,21 @@ export const jobApplication: FormTemplate = {
     { kind: 'section', title: '인적 사항' },
     {
       kind: 'kv',
-      columns: 2,
+      columns: 3,
       rows: [
         { label: '성명', field: 'name' },
         { label: '생년월일', field: 'birth' },
+        { label: '연락처', field: 'phone' },
       ],
     },
     {
       kind: 'kv',
       columns: 2,
       rows: [
-        { label: '연락처', field: 'phone' },
         { label: '이메일', field: 'email' },
+        { label: '주소', field: 'address' },
       ],
     },
-    { kind: 'kv', columns: 1, rows: [{ label: '주소', field: 'address' }] },
     { kind: 'section', title: '지원 정보' },
     {
       kind: 'kv',

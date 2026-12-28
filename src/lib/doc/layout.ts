@@ -1307,12 +1307,13 @@ function drawBadgeSlot(
     );
   }
   if (slot.tag) {
+    const tag = shrinkToFit(slot.tag, 20, 7, metrics, 'bold');
     addText(
       ctx,
-      clipText(slot.tag, 20, 7, 'bold', metrics),
+      tag.text,
       x + width - pad,
       y + band / 2 - 2.3,
-      7,
+      tag.size,
       'bold',
       theme.colors.paper,
       'right',
