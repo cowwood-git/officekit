@@ -35,8 +35,8 @@ export const RATES: Record<RateYear, InsuranceRates> = {
     pensionMax: 6_590_000,
     health: 0.03595,
     careRatio: 0.9994 / 7.19,
-    // 보험료징수법 시행령 제12조 실업급여 1천분의 18(근로자 절반). 1천분의 20 개정이 확정되면 0.01 로.
-    employment: 0.009,
+    // 보험료징수법 시행령 제12조 실업급여 1천분의 20(대통령령 제37053호, 2027. 1. 1. 시행)의 절반.
+    employment: 0.01,
   },
 };
 

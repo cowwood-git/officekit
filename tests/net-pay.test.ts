@@ -46,8 +46,8 @@ describe('insurance — 근로자 몫', () => {
       pension: 150_000,
       health: 107_850,
       care: 14_990,
-      employment: 27_000,
-      total: 299_840,
+      employment: 30_000,
+      total: 302_840,
     });
   });
 
@@ -63,17 +63,17 @@ describe('insurance — 근로자 몫', () => {
 });
 
 describe('calculateNetPay', () => {
-  it('월 300만 원, 1인 → 2,618,380원', () => {
+  it('월 300만 원, 1인 → 2,615,380원', () => {
     const result = calculateNetPay({ gross: 3_000_000 });
     expect(result?.incomeTax).toBe(74_350);
     expect(result?.localTax).toBe(7_430);
-    expect(result?.net).toBe(2_618_380);
+    expect(result?.net).toBe(2_615_380);
   });
 
   it('비과세는 보험료·세금 기준에서 뺀다', () => {
     const result = calculateNetPay({ gross: 3_200_000, nonTaxable: 200_000 });
     expect(result?.taxable).toBe(3_000_000);
-    expect(result?.net).toBe(2_818_380);
+    expect(result?.net).toBe(2_815_380);
   });
 
   it('잘못된 입력은 null', () => {
